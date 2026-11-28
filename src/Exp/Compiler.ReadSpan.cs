@@ -878,17 +878,22 @@ public partial class Interpreter
                 Read<SetSymbolSpan>();
 
                 // read full type name
-                string typeName = Read<StringSpan>().Text;
+                StringSpan typeNameSpan = Read<StringSpan>();
+                string typeName = typeNameSpan.Text;
 
                 // get the actual type
                 Type type = typeof(object);
                 try
                 {
-                    type = Extensions.GetTypeByName(typeName) ?? throw new Exception($"Could not find external type '{typeName}'.");
+                    type = CSharpTypeNameParser.Parse(typeName).Resolve();
                 }
-                catch
+                catch (CSharpTypeName.ParseException ex)
                 {
-                    Error($"External type '{typeName}' not found.");
+                    Error($"Invalid extern type name ({ex.Message}).", typeNameSpan);
+                }
+                catch (CSharpTypeName.ResolveException ex)
+                {
+                    Error($"Failed to resolve type of extern class {refName} ({ex.Message}).", typeNameSpan);
                 }
 
                 span = new ExternClassDefSpan(refName, type);
