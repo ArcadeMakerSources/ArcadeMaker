@@ -33,8 +33,17 @@ class AndroidAdbDeployer(string deviceName, string serial) : IDeployer
             CreateNoWindow = true
         };
 
-        ExecuteCommand(startInfo);
-        InterceptDebugLogs();
+        string launchResult = ExecuteCommand(startInfo).Trim();
+        if (launchResult.StartsWith("Error type 3", StringComparison.OrdinalIgnoreCase))
+            MessageBox.Show(
+@"While developing ArcadeMaker, the Android deployment can only work if the engine's Android project
+was first deployed to the device. Build ArcadeMaker.Engines.MonoGame.Platforms.Android (in RELEASE mode it might work better)
+and run it using the 'run without debugging' button in Visual Studio (or whichever IDE you use) and then try again.
+Note that you need to do this every time you update something in the engine code (not in the game code) in order
+to keep the engine code in the PC and in the Android device synced!",
+                "Debugger is not installed in Android device", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        else
+            InterceptDebugLogs();
     }
 
     public void SetGameDataFileContent(string localFilePath)
@@ -125,7 +134,7 @@ class AndroidAdbDeployer(string deviceName, string serial) : IDeployer
         }
     }
 
-    private static void ExecuteCommand(ProcessStartInfo startInfo)
+    private static string ExecuteCommand(ProcessStartInfo startInfo)
     {
         using Process process = Process.Start(startInfo) ?? throw new Exception("No process resource is started.");
         string output = process.StandardOutput.ReadToEnd();
@@ -134,6 +143,8 @@ class AndroidAdbDeployer(string deviceName, string serial) : IDeployer
 
         if (process.ExitCode != 0)
             throw new Exception(error);
+
+        return string.IsNullOrWhiteSpace(error) ? output : error;
     }
 
     public override string ToString() => deviceName;
