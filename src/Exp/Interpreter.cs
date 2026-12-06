@@ -9,10 +9,10 @@ using Exp.Spans;
 
 namespace Exp
 {
-    internal interface ICanSetAttr
+    public interface ICanSetAttr
     {
         List<Span[]> TagsCode { get; set; }
-        Instance[] AttrInfo { get; set; }
+        List<Instance> AttrInfo { get; }
     }
 
     internal interface IClassMember : ICanSetAttr
@@ -37,7 +37,7 @@ namespace Exp
         internal bool Const { get; }
         internal bool Private { get; }
         internal Span[] InitValueReadText;
-        public Instance[] AttrInfo { get; set; }
+        public List<Instance> AttrInfo { get; set; } = [];
         public List<Span[]> TagsCode { get; set; }
         public ClassDefSpan Def { get; set; }
 
@@ -212,6 +212,7 @@ namespace Exp
             definations.Add(AttributeDefSpan.ReadOnlyAttr);
             definations.Add(AttributeDefSpan.DisplayNameAttr);
             definations.Add(AttributeDefSpan.NullableArgAttr);
+            definations.Add(AttributeDefSpan.SummaryAttr);
             definations.AddRange(defsToImport ?? []);
             AddAllExternFuncsInAssembly(typeof(Interpreter).Assembly);
 
@@ -291,7 +292,7 @@ namespace Exp
             ClassDefSpan.ExpStringDef = CatchClass(STD_NAMESPACE, "string");
             ClassDefSpan.ExpTypeDef = CatchClass(STD_NAMESPACE, "Type");
             ClassDefSpan.ExpExceptionDef = CatchClass(STD_NAMESPACE, "Exception");
-            ClassDefSpan.ExpAttrInfoDef = CatchClass(Builtins.Reflection.Impl.NS, "AttributeInfo");
+            //ClassDefSpan.ExpAttrInfoDef = CatchClass(Builtins.Reflection.Impl.NS, "AttributeInfo");
             ClassDefSpan.ExternTypeValueDef = CatchClass(STD_NAMESPACE, "ExternTypeValue");
 
             // functions
@@ -304,7 +305,7 @@ namespace Exp
             AttributeDefSpan.IterableAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "Iterable");
             AttributeDefSpan.IteratorAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "Iterator");
             AttributeDefSpan.StackTraceHiddenAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "StackTraceHidden");
-            
+
             ClassDefSpan CatchClass(string? ns, string name) => Catch<ClassDefSpan>(ns, name);
 
             T Catch<T>(string? ns, string name) where T : class, IDefination, IExpItem =>
@@ -644,10 +645,9 @@ namespace Exp
         {
             if (taggedItem.TagsCode == null)
             {
-                taggedItem.AttrInfo = [];
                 return;
             }
-            taggedItem.AttrInfo = new Instance[taggedItem.TagsCode.Count];
+
             int counter = 0;
             foreach (var code in taggedItem.TagsCode)
             {
@@ -803,7 +803,7 @@ namespace Exp
                     }
                 }
 
-                taggedItem.AttrInfo[counter++] = CreateAttrInfo(attr, args.ToArray());
+                taggedItem.AttrInfo.Add(CreateAttrInfo(attr, args.ToArray()));
 
                 // if it's @AllowFor set AllowFor_X properties
                 if (attr == AttributeDefSpan.AllowFor)
@@ -1133,13 +1133,13 @@ namespace Exp
         public const string STACK_OVERFLOW = "STACK_OVERFLOW";
         public const string INIT_ERR = "INIT_ERR";
         public const string INVALID_SYNTAX = "INVALID_SYNTAX";
-        
+
         public string msg, type, source;
         public int line, col;
         public Instance ex;
         public bool ByExpThrowStmt { get; }
         public List<StackTraceNode> StackTrace { get; } = [];
-        
+
         public readonly record struct StackTraceNode(FuncDefSpan Func, string Source, int Line, int Col);
 
         internal RuntimeException
@@ -1156,7 +1156,7 @@ namespace Exp
             this.col = col;
             this.ByExpThrowStmt = byExpThrowStmt;
         }
-        
+
         public string ReadStackTrace(bool clear = true, bool includeHiddens = false)
         {
             // TODO: spot long recursive cycles and mark them ("The last 3 nodes were repeated 5342 times")

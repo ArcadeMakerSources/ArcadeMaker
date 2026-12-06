@@ -54,13 +54,13 @@ class XmlNode (name, const attr, const content)
     func getAttrStr()
     {
         var str = ""
-        for (var i = 0; i < attr.keys.count(); i++)
+        foreach pair in attr
         {
             str +=
                 " " +
-                escape("" + attr.keys.get(i)) +
+                escape("" + pair.key) +
                 "=\"" +
-                escape("" + attr.values.get(i)) +
+                escape("" + pair.value) +
                 "\""
         }
         return str
@@ -742,13 +742,13 @@ class XmlProcInstr (name, const attr)
     {
         var str = "<?" + name
         
-        foreach key in attr.keys : counter c
+        foreach pair in attr
         {
             str +=
                 " " +
-                XmlNode.escape(key) +
+                XmlNode.escape("" + pair.key) +
                 "=\"" +
-                XmlNode.escape(attr.values.get(c)) +
+                XmlNode.escape("" + pair.value) +
                 "\""
         }
         

@@ -175,7 +175,7 @@ class CountSpan : Span
     }
 }
 
-class EllipsisSpan(): Span(Symbol), ISymbol { public static string Symbol => "..."; }
+class EllipsisSpan() : Span(Symbol), ISymbol { public static string Symbol => "..."; }
 
 class NamespaceWordSpan : WordSpan, IKeyword
 {
@@ -283,7 +283,8 @@ class DefNameSpan : WordSpan
                 IsUnknownItem = true;
             }
             Resolved?.Invoke(this, null);
-        };
+        }
+        ;
 
         if (!CancelResolveForNewOnes && resolve)
         {
@@ -954,38 +955,38 @@ public class ForEachLoopSpan : WordSpan, ILoopContext, IKeyword, IExpItem
         get;
         set { field = value; SetContainer(ArrReadText, value); }
     }
-    
+
     public ref struct Enumerator : IEnumerator<IValue>
     {
         public Interpreter Interpreter { get; }
         public Instance ExpIterator { get; }
         public ForEachLoopSpan? RequestingLoopSpan { get; }
-        
+
         private FuncDefSpan _next, _getValue;
-        
+
         public Enumerator(Interpreter interpreter, Instance iterator, ForEachLoopSpan? requesting)
         {
             this.Interpreter = interpreter;
             ExpIterator = iterator;
             RequestingLoopSpan = requesting;
-            
+
             if (!iterator.def.HasTag(AttributeDefSpan.IteratorAttr, out var _))
                 interpreter.ThrowRuntime($"getIterator() returned {iterator.def.GetExpTypeName(false)} which is not marked as @Iterator.", RuntimeException.INVALID_OPERATION);
-            
-            _next     = iterator.def.Funcs.First(f => f is { Name: "next", Args.Length: 0, Static: false });
+
+            _next = iterator.def.Funcs.First(f => f is { Name: "next", Args.Length: 0, Static: false });
             _getValue = iterator.def.Funcs.First(f => f is { Name: "getValue", Args.Length: 0, Static: false });
         }
-        
+
         public bool MoveNext() =>
             Interpreter.FuncCall(ExpIterator, _next, null, out bool _, [], RequestingLoopSpan).Bool;
-            
+
         public IValue Current =>
             Interpreter.FuncCall(ExpIterator, _getValue, null, out bool _, [], RequestingLoopSpan);
-        
+
         object System.Collections.IEnumerator.Current => Current;
-        
+
         public void Reset() => throw new NotSupportedException();
-            
+
         public void Dispose() { }
     }
 }
@@ -1145,7 +1146,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
     public IValue Value => throw new Exception("A function value can only be accessed by calling it.");
     public bool IsVar => false;
     internal bool Static { get; set; }
-    internal ArgumentSpan[] Args { get; private protected set; }
+    public ArgumentSpan[] Args { get; private protected set; }
     internal bool Return { get; set; } = false;
     internal IValue? Returns { get; set; }
     internal bool SpanItselfIsReadedAsValue { get; set; }
@@ -1156,7 +1157,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
     public string TypeName => ItemName;
 
     public List<Span[]> TagsCode { get; set; } = [];
-    public Instance[] AttrInfo { get; set; }
+    public List<Instance> AttrInfo { get; } = [];
 
     internal static FuncDefSpan ArrayIndexGetter, ArrayIndexSetter;
 
@@ -1184,14 +1185,23 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
             IValue? value = ExternPropGetSet.ParamVariables[3].Value;
             bool set = ExternPropGetSet.ParamVariables[4].Value!.Bool;
 
-            if (set)
+            try
             {
-                pinfo.SetValue(inst, Interpreter.ExpValToCsVal(value));
-                return Void.Return;
+                if (set)
+                {
+                    pinfo.SetValue(inst, Interpreter.ExpValToCsVal(value));
+                    return Void.Return;
+                }
+                else
+                {
+                    return Interpreter.CsValToExpVal(pinfo.GetValue(inst));
+                }
             }
-            else
+            catch (Exception ex) when (ex is not RuntimeException)
             {
-                return Interpreter.CsValToExpVal(pinfo.GetValue(inst));
+                ex = ex.InnerException ?? ex;
+                Interpreter.Activated.ThrowRuntime(ex.Message, ex.GetType().Name);
+                throw null;
             }
         }) , null)];
     }
@@ -1249,10 +1259,10 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
 
     string IDefination.FullName => FullNameWithoutParamsCount + (Args.Length == 0 ? "()" : ("(.." + Args.Length + ")"));
     public override string ToString() => Keyword + " " + ((IDefination)this).FullName;
-    
+
     private string FullNameWithoutParamsCount =>
         (DefinedAt != null ? (DefinedAt.GetExpTypeName(false) + ".") : (Namespace == null ? "" : (Namespace + NamespaceSpecificationSpan.Symbol))) + Name;
-    
+
     public string FullSignature
     {
         get
@@ -1262,7 +1272,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
             foreach (var p in Args)
             {
                 i++;
-                
+
                 str += p.Name;
                 if (!p.NotNull)
                     str += '?';
@@ -1270,7 +1280,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
                     str += ", ";
             }
             str += ")";
-            
+
             return str;
         }
     }
@@ -1433,7 +1443,7 @@ public class ConstructorDefSpan : FuncDefSpan, IKeyword, IExpItem
     }
 }
 
-public class ArgumentSpan : WordSpan, IExpItem
+public class ArgumentSpan : WordSpan, IExpItem, ICanSetAttr
 {
     public static string ItemName { get; } = "argument";
     internal const string PropertyPointerParamNamePrefix = "this.";
@@ -1454,9 +1464,13 @@ public class ArgumentSpan : WordSpan, IExpItem
                 PropertyPointerName = Name.Substring(PropertyPointerParamNamePrefix.Length);
             }
         }
-    
+
     }
     internal string? PropertyPointerName { get; private init; }
+
+    public List<Span[]> TagsCode { get; set; }
+    public List<Instance> AttrInfo { get; } = [];
+
     internal ArgumentSpan(string name, bool notNull = false) : base(name)
     {
         this.Name = name;
@@ -1507,22 +1521,27 @@ class NullWordSpan : WordSpan, IKeyword
 
 public class ClassDefSpan : WordSpan, IDefination, IVarSystem, IKeyword, ICanSetAttr, IExpItem
 {
-    private static ClassDefSpan Create(string name, Property[] props)
+    private static ClassDefSpan Create(string ns, string name, Property[] props)
     {
-        var n = new ClassDefSpan(name, props);
+        var n = new ClassDefSpan(name, props) { Namespace = ns };
         //n.Props.ForEach(pr => pr.Def = n); now done at constructor
         return n;
     }
 
     public static ClassDefSpan ExpArrayDef { get; internal set; } = new("Array", [new(null, false, "csType", prvt: true)]);
-    public static ClassDefSpan ExpStringDef { get; internal set; } = Create("string", [new Property(null, true, "chars", true)]);
+    public static ClassDefSpan ExpStringDef { get; internal set; } = Create(Interpreter.STD_NAMESPACE, "string", [new Property(null, true, "chars", true)]);
     public static ClassDefSpan ExpExceptionDef { get; internal set; } = new("Exception", []);
     public static ClassDefSpan ExternTypeValueDef { get; internal set; } = new("ExternTypeValue", []);
     public static ClassDefSpan ExpTypeDef { get; internal set; } = new("Type", []);
-    public static ClassDefSpan ExpAttrInfoDef { get; internal set; } = new("AttrInfo", []);
+    public static ClassDefSpan ExpAttrInfoDef { get; } = Create(Builtins.Reflection.Impl.NS, "AttributeInfo",
+                                                                                 [new Property(null, true, "type", false),
+                                                                                  new Property(null, true, "ns", false),
+                                                                                  new Property(null, true, "name", false),
+                                                                                  new Property(null, true, "values", false)]);
 
-    public static string Keyword { get; } = "class";
-    public static string ItemName { get; } = "class";
+    internal const string Const_Keyword = "class";
+    public static string Keyword => Const_Keyword;
+    public static string ItemName => Const_Keyword;
     public string? Namespace { get; set; }
     public string Name { get; }
     public List<Variable> Vars { get; } = []; // static props
@@ -1546,7 +1565,7 @@ public class ClassDefSpan : WordSpan, IDefination, IVarSystem, IKeyword, ICanSet
     }
     private Instance _expType;
     public List<Span[]> TagsCode { get; set; } = [];
-    public Instance[] AttrInfo { get; set; }
+    public List<Instance> AttrInfo { get; } = [];
 
     internal new FuncDefSpan ToString { get; set; }
     internal FuncDefSpan Equalizer { get; set; }
@@ -1557,7 +1576,8 @@ public class ClassDefSpan : WordSpan, IDefination, IVarSystem, IKeyword, ICanSet
         this.Props = props;
         props.ForEach(p => p.Def = this);
         this.Funcs = funcs ?? [];
-        this.AttrInfo = attr ?? [];
+        if (attr is not null)
+            this.AttrInfo.AddRange(attr);
     }
 
     internal override string FullText
@@ -1589,7 +1609,7 @@ class EnumDefSpan : WordSpan, IDefination, ICanSetAttr, IKeyword, IExpItem
     public string Namespace { get; set; }
     internal EnumValueSpan[] Values { get; }
     public List<Span[]> TagsCode { get; set; } = [];
-    public Instance[] AttrInfo { get; set; }
+    public List<Instance> AttrInfo { get; set; } = [];
     internal EnumDefSpan(string name, EnumValueSpan[] values) : base(Keyword)
     {
         this.Name = name;
@@ -1616,7 +1636,7 @@ class EnumValueSpan : WordSpan, ICanSetAttr, IExpItem
     internal double Value { get; set; }
     internal bool CustomValue { get; }
     public List<Span[]> TagsCode { get; set; } = [];
-    public Instance[] AttrInfo { get; set; }
+    public List<Instance> AttrInfo { get; set; } = [];
     internal EnumValueSpan(string name, double value, bool customValue) : base(name)
     {
         this.Name = name;
@@ -1814,33 +1834,36 @@ class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IExpItem
         new(typeof(NumberValue), "paramsCount"),
         new(typeof(BoolValue), "sttc")])
     { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowMultiple = true };
-    
+
+    internal static AttributeDefSpan SummaryAttr { get; } = new("Summary",
+        [new((Interpreter.STD_NAMESPACE, "string"), "summary")])
+    { Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan ReadOnlyAttr { get; } = new("ReadOnly", [])
     { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false };
 
     internal static AttributeDefSpan IterableAttr { get; set; } /*= new("Iterable", [])
     { AllowFor_Class = true, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowFor_Attr = false }*/
-    
+
     internal static AttributeDefSpan IteratorAttr { get; set; } /*= new("Iterable", [])
     { AllowFor_Class = true, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowFor_Attr = false }*/
-    
+
     internal static AttributeDefSpan StackTraceHiddenAttr { get; set; } /*= new("Iterable", [])
     { AllowFor_Class = true, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowFor_Attr = false }*/
-    
+
     internal static AttributeDefSpan DisplayNameAttr { get; } = new("DisplayName", [new((Interpreter.STD_NAMESPACE, "string"), "name")])
     { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = true, AllowFor_Attr = false, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan NullableArgAttr { get; } = new("NullableArg", [])
     { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = true, AllowFor_Attr = false, Namespace = Interpreter.STD_NAMESPACE };
-    
+
     public static string Keyword { get; } = "attribute";
     public static string ItemName { get; } = "attribute";
     public string Name { get; }
     public string Namespace { get; set; }
     internal AttributeParamSpan[] Params { get; }
     public List<Span[]> TagsCode { get; set; } = [];
-    public Instance[] AttrInfo { get; set; }
+    public List<Instance> AttrInfo { get; set; } = [];
     internal bool AllowFor_Class { get; set; } = true;
     internal bool AllowFor_Property { get; set; } = true;
     internal bool AllowFor_Func { get; set; } = true;

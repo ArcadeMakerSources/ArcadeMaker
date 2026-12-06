@@ -20,8 +20,11 @@ enum StaticRequirements
     doNotRequire
 }
 
+/// Initializes a new LINQ query (`linq::Query`) of the given collection.
+/// Example: `const admins = q(users).where(func(user) => user.isAdmin).toArr()`.
 func q(col) { return new linq::Query(col) }
 
+/// Represents a collection of objects with a fixed size.
 @Iterable
 class Array (const csType private) 
 {
@@ -98,9 +101,39 @@ class ArrayIterator (arr, i)
     func getValue() => arr[i]
 }
 
+/// Represents text as a read-only sequence of UTF-16 units.
 @Iterable
 class string (@Iterator const chars private) 
 {
+    static const empty = ""
+    
+    /// initializes a new string from the given char array.
+    constructor(carr)
+    {
+        if carr is not Array
+        { 
+            throw new Exception ("Argument must be an array.") 
+        } 
+        foreach c in carr 
+        { 
+            if c is not char 
+            { 
+                throw new Exception ("Argument must be an array of chars.") 
+            } 
+        } 
+        chars = carr
+    }
+    
+    /// Initializes a new empty string.
+    constructor() 
+    { 
+        chars = []
+    }
+    
+    /// Gets an object that can iterate on the chars of this string.
+    func getIterator() => chars.getIterator()
+    
+    /// Returns whether the given value is a string which its text equals the text of this instance.
     @Equalizer
     func equals(obj?)
     {
@@ -119,28 +152,10 @@ class string (@Iterator const chars private)
         return true
     }
     
-    constructor (carr)
+    func equalsIgnoreCase(obj?)
     {
-        if carr is not Array
-        { 
-            throw new Exception ("Argument must be an array.") 
-        } 
-        foreach c in carr 
-        { 
-            if c is not char 
-            { 
-                throw new Exception ("Argument must be an array of chars.") 
-            } 
-        } 
-        chars = carr
+        return StringComparer.ordinalIgnoreCase(this, obj) == 0
     }
-    
-    constructor() 
-    { 
-        chars = new Array(0)
-    }
-
-    func getIterator() => chars.getIterator()
     
     func charAt(index) 
     {
@@ -221,6 +236,64 @@ class string (@Iterator const chars private)
         return ls.toArray()
     }
     
+    static func nullOrEmpty(str?) => str == null | str.length() == 0
+    
+    static func nullOrWhiteSpace(str?)
+    {
+        if str == null { return true }
+        
+        foreach c in str
+        {
+            if c != ' ' & c != '\n' & c != '\t'
+            {
+                return false
+            }
+        }
+        
+        return true
+    }
+    
+    static func join(strings) => join(strings, empty)
+    
+    static func join(strings, splitWith)
+    {
+        if !q(strings).any() { return empty }
+        splitWith += empty
+        
+        // allocate an array which its size is the total
+        // length of all of the substrings + the splitter's
+        // length for each substring except for the last one
+        const splitterLen = splitWith.length()
+        const carr = new Array(
+            q(strings)
+            .select(func(str) => str.length() + splitterLen)
+            .sum() - splitterLen)
+            
+        // fill the array
+        var offset = 0
+        foreach str in strings : counter main
+        {
+            if main >= 1
+            {
+                // add the splitter
+                foreach c in splitWith : counter i
+                {
+                    carr[offset + i] = c
+                }
+                offset += splitterLen
+            }
+            
+            // write the substring
+            foreach c in str : counter i
+            {
+                carr[offset + i] = c
+            }
+            offset += str.length()
+        }
+        
+        return new string(carr)
+    }
+    
     func toNum()
     {
         var result = 0.0
@@ -277,6 +350,7 @@ class string (@Iterator const chars private)
     }
 }
 
+/// Defines different types of string comparers.
 class StringComparer ()
 {
     private constructor() {}
@@ -288,6 +362,7 @@ class StringComparer ()
     static func ordinalIgnoreCase(a?, b?) {}
 }
 
+/// Represents an error message which can be thrown using a `throw` statement.
 class Exception (msg, type, const source, const line, const col, data)
 {
     static const INDEX_OUT_OF_RANGE      = "INDEX_OUT_OF_RANGE"
@@ -300,13 +375,15 @@ class Exception (msg, type, const source, const line, const col, data)
     static const DIVIDE_BY_ZERO          = "DIVIDE_BY_ZERO"
     static const STACK_OVERFLOW          = "STACK_OVERFLOW"
     
-    constructor (this.type?, this.msg);
+    constructor(this.type?, this.msg);
 
     constructor(this.msg);
 
     constructor(this.type?, this.msg, this.data?);
 }
 
+/// Represents an instance of a .NET class / struct.
+@Iterable
 class ExternTypeValue ()
 {
     private constructor() {}
@@ -317,10 +394,36 @@ class ExternTypeValue ()
         const _this = this
         return _this.toString()
     }
+    
+    func getIterator() => new ExternTypeValueIterator(this)
 }
 
+extern class DotnetIEnumerable = "System.Collections.IEnumerable"
+
+@Iterator
+class ExternTypeValueIterator (const value, const it)
+{
+    constructor(this.value)
+    {
+        if value is not DotnetIEnumerable
+        {
+            throw new Exception(Exception.INVALID_OPERATION,
+                "Iterating over instances of extern types is only possible on types " + 
+                "that implement 'System.Collections.IEnumerable'. The given value was " +
+                "instance of " + value.getType().name + " which does not fill this requirement.")
+        }
+        
+        it = value.getEnumerator()
+    }
+    
+    func next() => it.moveNext()
+    
+    func getValue() => it.current
+}
+
+/// Represents a class.
 #If XMLLIB
-@OverridesXmlSerialization
+@xml::OverridesXmlSerialization
 #EndIf
 class Type (const name, const fullName, const def private)
 {
@@ -334,7 +437,7 @@ class Type (const name, const fullName, const def private)
 #If XMLLIB
     func toXmlNode()
     {
-        const node = new XmlNode("std::Type")
+        const node = new xml::XmlNode("std::Type")
         node.attr.set("fullName", fullName)
         return node
     }
@@ -352,6 +455,7 @@ class Type (const name, const fullName, const def private)
 #EndIf
 }
 
+/// Represents a muttable collection.
 @Iterable
 class List (@Iterator array private) 
 {
@@ -485,13 +589,183 @@ class List (@Iterator array private)
     }
 }
 
+class LinkedListNode(@NullableArg value, @NullableArg next) { constructor(...); }
+
+@Iterable
+class LinkedList (first)
+{
+    constructor(){}
+    
+    constructor(range)
+    {
+        insertRange(0, range)
+    }
+    
+    // returns an iterable object that iterates over the nodes
+    func getNodes() =>
+        new LinkedListNodesIteratorFactory(this)
+    
+    func getLastNode() => q(getNodes()).lastOrNull()
+    
+    func get(i) => q(this).elementAt(i)
+    
+    func set(i, val?)
+    {
+        q(getNodes()).elementAt(i).value = val
+    }
+    
+    func add(val?)
+    {
+        const newNode = new LinkedListNode(val, null)
+        if first == null
+        {
+            first = newNode
+        }
+        else
+        {
+            getLastNode().next = newNode
+        }
+    }
+    
+    func addRange(range)
+    {
+        insertRange(count(), range)
+    }
+    
+    func insert(i, val?)
+    {
+        insertRange(i, [val])
+    }
+    
+    func insertRange(i, range)
+    {
+        if !q(range).any()
+        {
+            if i < 0 | i > count() // if i == count it's ok
+            {
+                throw new Exception(Exception.INDEX_OUT_OF_RANGE, "Index [" + i + "] was out of range.")
+            }
+            return null
+        }
+            
+        // first we need to have the range as linked
+        // nodes, then just connect the first and last
+        // nodes to the rest of the list at the right index
+        var rangeFirstNode
+        var rangeLastNode
+        
+        // if the given range is a linked list it can save us a lot of time
+        if range is LinkedList
+        {
+            rangeFirstNode = range.first
+            rangeLastNode = range.getLastNode()
+        }
+        
+        // if it's not, build the nodes row
+        else
+        {
+            var node = null
+            foreach x in range
+            {
+                var newNode = new LinkedListNode(x, null)
+                
+                if node == null
+                    { rangeFirstNode = newNode }
+                else
+                    { node.next = newNode }
+                    
+                node = newNode
+            }
+            rangeLastNode = node
+        }
+        
+        // insert
+        if first == null
+        {
+            if i != 0
+            {
+                throw new Exception(Exception.INDEX_OUT_OF_RANGE, "The list was empty, so the only valid index for inserting was 0.")
+            }
+            first = rangeFirstNode
+        }
+        else
+        {
+            const nodeAtI = q(getNodes()).elementAt(i)
+            rangeLastNode.next = nodeAtI.next
+            nodeAtI.next = rangeFirstNode
+        }
+    }
+    
+    func removeAt(i)
+    {
+        if first == null
+        {
+            throw new Exception(Exception.INDEX_OUT_OF_RANGE, "The list was empty.")
+        }
+        
+        if i == 0
+        {
+            first = first.next
+        }
+        else
+        {
+            const nodeBefore = q(getNodes()).elementAt(i - 1)
+            nodeBefore.next = nodeBefore.next.next
+        }
+    }
+    
+    func clear()
+    {
+        first = null
+    }
+    
+    func count() => q(getNodes()).count() // q(getNodes()) might be a bit faster than q(this) in long lists
+    
+    func getIterator()
+    {
+        const futile = new LinkedListNode(null, first)
+        return new LinkedListIterator(futile)
+    }
+}
+
+@Iterable
+class LinkedListNodesIteratorFactory (const ls)
+{
+    constructor(...);
+    
+    func getIterator()
+    {
+        const futile = new LinkedListNode(null, ls.first)
+        return new LinkedListIterator(futile, true)
+    }
+}
+
+@Iterator
+class LinkedListIterator (node, iterateNodes)
+{
+    constructor(this.node)
+    {
+        iterateNodes = false
+    }
+    
+    constructor(...);
+    
+    func next()
+    {
+        node = node.next
+        return node != null
+    }
+    
+    func getValue() => iterateNodes ? node : node.value
+}
+
 class KeyValuePair (key, @NullableArg value)
 {
     constructor(...);
 }
 
 @Iterable
-class Dictionary (const keys private, @Iterator const values private)
+class Dictionary (const keys private, const values private)
 {
     constructor()
     {
@@ -499,7 +773,7 @@ class Dictionary (const keys private, @Iterator const values private)
         values = new List()
     }
     
-    func getIterator() => values.getIterator()
+    func getIterator() => new DictionaryIterator(this)
 
     func set(key, val?)
     {
@@ -530,14 +804,22 @@ class Dictionary (const keys private, @Iterator const values private)
         return q(keys).contains(key)
     }
     
-    func pairs()
+    func remove(key)
     {
-        const arr = new Array(keys.count())
-        foreach key in keys : counter c
+        const index = q(keys).indexOf(key)
+        if index != null
         {
-            arr[c] = new KeyValuePair(key, values.get(c))
+            keys.removeAt(index)
+            values.removeAt(index)
+            return true
         }
-        return arr
+        return false
+    }
+    
+    func clear()
+    {
+        keys.clear()
+        values.clear()
     }
 
     @Translator
@@ -556,6 +838,23 @@ class Dictionary (const keys private, @Iterator const values private)
     }
 }
 
+@Iterator
+class DictionaryIterator(const dictionary, i)
+{
+    constructor(this.dictionary)
+    {
+        i = 0 - 1
+    }
+    
+    func next()
+    {
+        i++
+        return i < dictionary.values.length()
+    }
+    
+    func getValue() => new KeyValuePair(dictionary.keys[i], dictionary.values[i])
+}
+
 enum Primitive
 {
     _bool,
@@ -564,6 +863,7 @@ enum Primitive
     _func
 }
 
+/// Represents a specific date and time.
 class Date (year, month, day, hour, minute, sec, millis, nanos)
 {
     constructor(...);
@@ -660,13 +960,16 @@ class cs ()
     static func exp(o) {}
 }
 
+/// Returns whether the given object references are pointing to the same object.
 @ExternImpl
 func refEquals(a?, b?) {}
 
+/// Returns a string representation of the given value.
 @ReadOnly
-func str(obj?) => obj + ""
+func str(obj?) => obj + string.empty
 
-
+/// Prints the given text to the console, followed by a new line.
+/// @text: The value to print. Can be any value.
 func println(text?)
 {
     print text + "\n"

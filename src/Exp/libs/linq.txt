@@ -94,6 +94,12 @@ class Query (col, it, expr, end, lastExpr)
         return this
     }
     
+    func join(range, sel1, sel2, resultSel)
+    {
+        addExpr(new JoinExpr(lastExpr, end, range, sel1, sel2, resultSel))
+        return this
+    }
+    
     func reverse()
     {
         addExpr(new ReverseExpr(lastExpr, end))
@@ -106,20 +112,23 @@ class Query (col, it, expr, end, lastExpr)
         return this
     }
     
-    func toArr() => toList().array
+    func toList() => new List(toArr())
     
-    func toList()
+    func toArr()
     {
+        // perform 2 iterations: 1 for counting
+        // and 1 for filling the array
+        
+        const arr = new Array(count())
+        
         reset()
-
-        const ls = new List(), next = lastExpr
-        while true
+        
+        const next = lastExpr
+        foreach x in arr : counter c
         {
-            const x = next.exec()
-            if x == end { break }
-            ls.add(x)
+            arr[c] = next.exec()
         }
-        return ls
+        return arr
     }
     
     func count()
@@ -151,7 +160,7 @@ class Query (col, it, expr, end, lastExpr)
         {
             const val = nxt.exec()
             if val == end { return c }
-            if d(c) { c++ }
+            if d(val) { c++ }
         }
     }
     
@@ -182,7 +191,7 @@ class Query (col, it, expr, end, lastExpr)
         
         const item = lastExpr.exec()
         if item == end
-            { throw new Exception("The collection was empty.", Exception.INVALID_OPERATION) }
+            { throw new Exception(Exception.INVALID_OPERATION, "The collection was empty.") }
         return item
     }
     
@@ -205,7 +214,7 @@ class Query (col, it, expr, end, lastExpr)
         {
             const item = e.exec()
             if item == end
-                { throw new Exception("No item in the collection has matched the given condition.", Exception.INVALID_OPERATION) }
+                { throw new Exception(Exception.INVALID_OPERATION, "No item in the collection has matched the given condition.") }
             if d(item)
                 { return item }
         }
@@ -226,6 +235,45 @@ class Query (col, it, expr, end, lastExpr)
                 { return item }
         }
     }
+    
+    private func tryGetLast(orNull)
+    {
+        reset()
+        
+        const next = new ReverseExpr(lastExpr, end)
+        const x = next.exec()
+        if x == end
+        {
+            if orNull { return null }
+            throw new Exception(Exception.INVALID_OPERATION, "The collection was empty.")
+        }
+        return x
+    }
+    
+    private func tryGetLast(_where, orNull)
+    {
+        reset()
+        
+        const next = new ReverseExpr(lastExpr, end)
+        while true
+        {
+            const x = next.exec()
+            if x == end
+            {
+                if orNull { return null }
+                throw new Exception(Exception.NOT_FOUND, "No item has matched the condition.")
+            }
+            if _where(x) { return x }
+        }
+    }
+    
+    func last() => tryGetLast(false)
+    
+    func lastOrNull() => tryGetLast(true)
+    
+    func last(d) => tryGetLast(d, false)
+    
+    func lastOrNull(d) => tryGetLast(d, true)
     
     func contains(val?) => indexOf(val) != null
     
@@ -309,13 +357,17 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
-    func elementAt(i)
+    func elementAt(i) => elementAt(i, false)
+    
+    func elementAtOrNull(i) => elementAt(i, true)
+    
+    private func elementAt(i, orNull)
     {
         if i < 0
         {
             throw new Exception(
                 Exception.INDEX_OUT_OF_RANGE,
-                "Negative values are not valid indeces."
+                "Negative values are not valid indices."
             )
         }
         
@@ -335,6 +387,7 @@ class Query (col, it, expr, end, lastExpr)
             const x = nxt.exec()
             if x == end
             {
+                if orNull { return null }
                 throw new Exception(
                     Exception.INDEX_OUT_OF_RANGE,
                     c == 0 ?
@@ -457,6 +510,30 @@ class OrderByExpr (next, end, d, comparer, orderedLs, i)
         }
         
         return end
+    }
+}
+
+class JoinExpr (next, end, range2, selector1, selector2, resultSel)
+{
+    constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel);
+    
+    func exec()
+    {
+        while true
+        {
+            const x = next.exec()
+            if x == end { return x }
+            
+            const xKey = selector1(x)
+            
+            foreach y in range2
+            {
+                if xKey == selector2(y)
+                {
+                    return resultSel(x, y)
+                }
+            }
+        }
     }
 }
 
