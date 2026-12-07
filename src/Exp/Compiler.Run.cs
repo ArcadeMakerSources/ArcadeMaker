@@ -849,6 +849,11 @@ public partial class Interpreter
         // all attributes tag should now be resolved
         definations.OfType<ICanSetAttr>().ForEach(d => { if (d is not AttributeDefSpan) LoadAttributes(d); });
         definations.OfType<ClassDefSpan>().ForEach(c => { c.Props.ForEach(LoadAttributes); c.Vars.OfType<ICanSetAttr>().ForEach(LoadAttributes); c.Funcs.ForEach(LoadAttributes); });
+
+        foreach (var summary in summaries)
+        {
+            summary.Key.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [summary.Value.ToExpString()]));
+        }
     }
 
     private IValue FuncCall(Instance inst, string fname, IContext context, out bool isFuncCall, FuncDefSpan[] usedFuncs, IValue[] parameters = null)

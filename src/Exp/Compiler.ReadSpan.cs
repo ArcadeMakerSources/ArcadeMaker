@@ -11,6 +11,9 @@ public partial class Interpreter
     private bool ignoreCanSetTag = false;
     private Span lastSpan;
     internal IVarSystem ParentVs { get; private set; }
+
+    private Dictionary<ICanSetAttr, string> summaries = new();
+
     private Span ReadSpan(bool spoiler = false, bool spaces = false, ClassDefSpan def = null, bool singleWord = false, bool @throw = false)
     {
         if (CodeSpans != null)
@@ -28,7 +31,80 @@ public partial class Interpreter
 
         // skip spaces and comments
         if (string.IsNullOrWhiteSpace(textSpan.text) || textSpan.type == SpanType.Space || textSpan.type == SpanType.Comment || textSpan.type == SpanType.MultiLineComment)
-            return ReadSpan(spoiler, spaces, def, singleWord, @throw);
+        {
+            // read summary comments
+            string? summaryOfNext = null;
+            Dictionary<string, string> paramsSums = new();
+            int i;
+            for (i = spansCursor - 1; i < SourceSpans.Length; i++)
+            {
+                TextSpan itextSpan = SourceSpans[i];
+                if (itextSpan.type == SpanType.Space)
+                    continue;
+                string itext = itextSpan.text;
+                if (itextSpan.type == SpanType.Comment)
+                {
+                    if (itext.StartsWith("///")) // summary comment
+                    {
+                        if (summaryOfNext is null)
+                            summaryOfNext = "";
+                        else
+                            summaryOfNext += '\n';
+                        string? line =
+                            itext.Length >= 4 ?
+                            itext.Substring(3).Trim() :
+                            null;
+                        if (string.IsNullOrWhiteSpace(line))
+                            line = "\n";
+                        else if (line[0] is '@')
+                        {
+                            // read param name
+                            string pname = "";
+                            int j;
+                            for (j = 1; j < line.Length;)
+                            {
+                                if (line[j] is ':')
+                                    break;
+                                else if ((pname + line[j]).IsLiterallyValidName())
+                                    pname += line[j++];
+                                else
+                                {
+                                    line = null;
+                                    break;
+                                }
+                            }
+
+                            if (line is not null && j < line.Length - 1 && !string.IsNullOrEmpty(pname))
+                            {
+                                paramsSums[pname] = line.Substring(j + 1).Trim();
+                                line = "";
+                            }
+                        }
+
+                        summaryOfNext += line;
+                        spansCursor = i + 1;
+                    }
+                }
+                else break;
+            }
+
+            var nextSpan = ReadSpan(spoiler, spaces, def, singleWord, @throw);
+            if (summaryOfNext is not null && nextSpan is ICanSetAttr summarizable)
+            {
+                if (summarizable is FuncDefSpan fn)
+                {
+                    foreach (var psum in paramsSums)
+                    {
+                        var paramSpan = fn.Args.FirstOrDefault(p => p.Name == psum.Key);
+                        if (paramSpan is not null)
+                            summaries.TryAdd(paramSpan, psum.Value);
+                    }
+                }
+                summaries.TryAdd(summarizable, summaryOfNext);
+            }
+
+            return nextSpan;
+        }
 
         bool recording = readValue_codeRecord != null;
         var record_bu = readValue_codeRecord;
@@ -379,7 +455,7 @@ public partial class Interpreter
                             if (args.Any(a => a.Name == argsp?.FullText || a.PropertyPointerName == argsp?.FullText))
                                 Error($"The parameter name '{argsp?.FullText}' is a duplicate.");
 
-                            string pname = (isPropPntr ? ArgumentSpan.PropertyPointerParamNamePrefix : "") + (argsp?.FullText  ?? "<<Invalid Param>>");
+                            string pname = (isPropPntr ? ArgumentSpan.PropertyPointerParamNamePrefix : "") + (argsp?.FullText ?? "<<Invalid Param>>");
                             args.Add(new ArgumentSpan(pname, notnull) { IsPropertyPointer = isPropPntr });
                             argsp = ReadSpan();
                             if (argsp is CommaSpan)
@@ -432,7 +508,7 @@ public partial class Interpreter
                         span = new FuncDefSpan(name, args.ToArray(), innerSource, def) { Static = true }; // see comment above
                 }
             }
-            else if (text == ClassDefSpan.Keyword)
+            else if (text == ClassDefSpan.Const_Keyword)
             {
                 List<Property> props = [];
                 List<FuncDefSpan> funcs = [];
@@ -568,7 +644,7 @@ public partial class Interpreter
 
                         // static ctors errors
                         if (func is ConstructorDefSpan { Static: true } staticCtor)
-                        { 
+                        {
                             // error if a static constructor has parameters
                             if (staticCtor.Args.Length > 0)
                                 Error("A static constructor must be parameterless.", staticCtor);

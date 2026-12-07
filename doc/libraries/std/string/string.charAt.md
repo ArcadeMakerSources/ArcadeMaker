@@ -1,0 +1,13 @@
+# string\.charAt \(Function\)
+**Instance Function Of:** `std::string`
+
+### charAt\(index\)
+Gets the char at the given index\.
+
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|index|No||
+
+

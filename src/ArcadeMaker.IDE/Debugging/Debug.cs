@@ -19,21 +19,6 @@ internal static class Debug
         HashSet<ProjectError> errors = [];
         try
         {
-            //List<ScriptDocument> sources = Environment.project.items.OfType<GameScript>().Map(gs => {
-            //    var doc = ScriptDocument.FromString(gs.Script, gs.name);
-            //    doc.Namespace ??= ExpSrc.GameNamespace;
-            //    doc.Usings.AddRange(ExpSrc.GlobalUsings);
-            //    return doc;
-            //});
-
-            //// ArcadeMaker library sources
-            //sources.AddRange(GameRunner.GetScripts());
-
-            //// create an interpreter instance
-            //var objs = Environment.project.items.OfType<GameObject>();
-            //var defs = objs.Map(go => ObjectModel.GetClass(go.name, [..go.ExtraProperties]));
-            //GameRunner.AddFuncsToInterpreter(Interpreter, null, defs, Environment.project.items.OfType<GameSound>().Map(s => s.name));
-
             if (Environment.isGameRunning)
             {
                 return true;
@@ -84,25 +69,6 @@ internal static class Debug
             {
                 room.InitMap.Items.ForEach(i => { ExpError[] errors = null!; i.CreationCodeDoc?.TryPrepare(GameRunner.Interpreter, out errors); CatchErrors(errors?.Map(e => new ProjectError(e)) ?? []); });
             });
-
-            //Interpreter.Build(ScriptDocument.FromString("", "main.script"), defs, [..sources]);
-
-            // objects classes & event scripts
-            //int i = 0;
-            //foreach (var obj in objs)
-            //{
-            //    ExpError[]? createErrors = null, stepErrors = null, drawErrors = null;
-            //    if (obj.createEventScript != null)
-            //        ExpSrc.CreateInstanceScriptDocument($"{obj.name}.CreateEvent", defs[i], obj.createEventScript.Script).TryPrepare(Interpreter, out createErrors);
-            //    if (obj.stepEventScript != null)
-            //        ExpSrc.CreateInstanceScriptDocument($"{obj.name}.StepEvent", defs[i], obj.stepEventScript.Script).TryPrepare(Interpreter, out stepErrors);
-            //    if (obj.drawEventScript != null)
-            //        ExpSrc.CreateInstanceScriptDocument($"{obj.name}.DrawEvent", defs[i], obj.drawEventScript.Script).TryPrepare(Interpreter, out drawErrors);
-
-            //    CatchErrors(createErrors);
-            //    CatchErrors(stepErrors);
-            //    CatchErrors(drawErrors);
-            //}
 
             // validate object events:
             foreach (var obj in Environment.Project.items.OfType<GameObject>())

@@ -74,6 +74,38 @@ namespace ArcadeMaker.IDE
             // load project tree
             projectTree.ImageList = treeImages;
             treeImages.Images.Add(folderKey, Properties.Resources.folder);
+
+#if DEBUG
+            static void GenerateLibDoc(object? s, EventArgs e)
+            {
+                var yesNoCancel = MessageBox.Show("Clear the current doc/libraries directory before?", "Validation", MessageBoxButtons.YesNoCancel);
+                if (yesNoCancel == DialogResult.Cancel)
+                    return;
+
+                if (yesNoCancel == DialogResult.Yes)
+                {
+                    try
+                    {
+                        Directory.Delete(Documentation.Document.LibrariesDocDirectory, true);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.Assert(false);
+                    }
+                }
+
+                try
+                {
+                    Debug.TryBuild();
+                    Documentation.Document.GenerateAll(Debug.GameRunner.Interpreter);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Failed to generate documentation files:\n\n" + ex.Message);
+                }
+            }
+            documentationToolStripMenuItem.DropDownItems.Add("[DEBUG MODE] Generate Libraries Documentation", null, GenerateLibDoc);
+#endif
         }
 
         private void SetFormTitle(GameProject forProject = null)
@@ -625,7 +657,8 @@ namespace ArcadeMaker.IDE
             // disable the debug button for 2 seconds
             debugBtn.Enabled = false;
             System.Windows.Forms.Timer timer = new() { Interval = 2000 };
-            timer.Tick += (s, ea) => {
+            timer.Tick += (s, ea) =>
+            {
                 try
                 {
                     debugBtn.Enabled = true;
@@ -1035,7 +1068,7 @@ namespace ArcadeMaker.IDE
                     debugConsoleBox.SelectionLength = 1;
                     debugConsoleBox.SelectionFont = debugConsoleBox.Font;
                 }
-                
+
                 string prefix = (debugConsoleTimestampBox.Checked ? time.ToString(@"hh\:mm\:ss\.fff") : "") + "> ";
 
                 // we want all the lines of the debug message to start in the same x, so we'll insert
@@ -1153,6 +1186,13 @@ Do you want to copy this message to the clipboard?";
                     MessageBox.Show("Could not copy to clipboard.");
                 }
             }
+        }
+
+        private void librariesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Documentation.Explorers.MainDocExplorer docExpl = new();
+            docExpl.MdiParent = this;
+            docExpl.Show();
         }
     }
 

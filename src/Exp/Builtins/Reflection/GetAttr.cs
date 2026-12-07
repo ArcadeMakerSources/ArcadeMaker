@@ -10,7 +10,7 @@ static partial class Impl
     {
         Instance type = args[0]!.Inst;
         type.ThrowIfNotType();
-        
+
         if (args.Length == 2) // for property
         {
             ClassDefSpan cls = type.GetClassFromExpTypeInstanceOrThrowRuntime(Interpreter.Activated);
@@ -22,7 +22,7 @@ static partial class Impl
             if (prop.AttrInfo == null)
                 Interpreter.Activated.ThrowRuntime($"{((IDefination)cls).FullName}.{propName} does not have tags.", RuntimeException.INVALID_ARGUMENT);
 
-            return prop.AttrInfo.ToExpArray();
+            return prop.AttrInfo.ToArray().ToExpArray();
         }
         else if (args.Length == 3) // for funcs
         {
@@ -36,13 +36,13 @@ static partial class Impl
             if (fn.AttrInfo == null)
                 Interpreter.Activated.ThrowRuntime($"{((IDefination)cls).FullName}.{funcName}(..{paramsCount}) does not have tags.", RuntimeException.INVALID_ARGUMENT);
 
-            return fn.AttrInfo.ToExpArray();
+            return fn.AttrInfo.ToArray().ToExpArray();
         }
         else if (args.Length == 1) // for class
         {
             ClassDefSpan cls = type.GetClassFromExpTypeInstanceOrThrowRuntime(Interpreter.Activated);
 
-            return cls.AttrInfo.ToExpArray();
+            return cls.AttrInfo.ToArray().ToExpArray();
         }
 
         throw new Exception("Args length must be lower than 4.");

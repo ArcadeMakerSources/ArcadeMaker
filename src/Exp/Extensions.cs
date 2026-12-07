@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -46,13 +47,15 @@ public static class Extensions
         return item == null ? null : [item];
     }
 
-    public static List<TResult> Map<T, TResult>(this IEnumerable<T> collection, Func<T, TResult> mapper)
-    {
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static List<TResult> Map<T, TResult>(this IEnumerable<T> collection, Func<T, TResult> mapper) =>
+        collection.Select(mapper).ToList();
+    /*{
         List<TResult> ls = [];
         foreach (var item in collection)
             ls.Add(mapper(item));
         return ls;
-    }
+    }*/
 
     public static int CountOf(this string src, char c, int startIndex = 0, int endIndex = -1, bool ignoreCase = false)
     {
@@ -242,6 +245,9 @@ public static class Extensions
             return ValueHelper.tnum;
         return $"{type} (C#)";
     }
+
+    public static string? GetSummary(this ICanSetAttr summarizable) =>
+        summarizable.GetAttrInfoOf(AttributeDefSpan.SummaryAttr).FirstOrDefault()?.Vars.First(v => v.Name == "values").Value.Inst.ArrayValues.First().ToString();
 
     internal static IEnumerable<Instance> GetAttrInfoOf(this ICanSetAttr item, AttributeDefSpan attr) =>
         item.AttrInfo.Where(i => i != null && i.Vars[1].Value?.ToString() == attr.Namespace && i?.Vars[2].Value!.ToString() == attr.Name);

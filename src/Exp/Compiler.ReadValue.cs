@@ -431,11 +431,17 @@ public partial class Interpreter
 
     private object ReadInstInitSpan(InstInitSpan init)
     {
+        ArgumentNullException.ThrowIfNull(init);
+
         // get the class span
         ClassDefSpan cls = init.DefName.Class;
         ExternClassDefSpan ext = init.DefName.Extern;
+
         if (cls == null && ext == null)
-            Error($"Class name was expected, but {(init.DefName as IExpItem).GetItemName()} received.");
+        {
+            Error($"Class name was expected, but {init.DefName} received.");
+            return null;
+        }
 
         // read param list
         var param = ReadParamList();
