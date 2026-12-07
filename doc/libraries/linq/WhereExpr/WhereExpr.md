@@ -1,0 +1,24 @@
+# WhereExpr \(class\)
+**Namespace:** `linq`
+
+A query expression which filters items by a condition\.
+
+
+
+
+## Instance Members:
+|Name|Summary|
+|------|------|
+|exec\(\)|Gets the next item that matches the condition, or the end sentinel if there are no more items\.|
+|WhereExpr\.ctor\(this\.next, this\.end, this\.d\)|Initializes a new where expression\.
+
+
+|
+|d||
+|end||
+|next||
+
+
+## Static Members:
+|Name|Summary|
+|------|------|

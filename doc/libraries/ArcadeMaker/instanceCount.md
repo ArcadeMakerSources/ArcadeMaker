@@ -1,0 +1,19 @@
+# instanceCount \(function\)
+**Namespace:** `ArcadeMaker`
+
+
+## instanceCount\(\)
+
+
+**Parameters:**
+_This overload does not take any argument._
+
+## instanceCount\(p1?\)
+
+
+**Parameters:**
+|Name|Nullable|Description|
+|------|------|------|
+|p1|Yes||
+
+

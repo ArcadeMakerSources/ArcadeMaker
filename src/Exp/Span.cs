@@ -19,7 +19,7 @@ interface ISymbol
     static abstract string Symbol { get; }
 }
 
-interface IExpItem
+public interface IExpItem
 {
     static abstract string ItemName { get; }
     string GetItemName()
@@ -1145,7 +1145,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
     public bool Private { get; set; }
     public IValue Value => throw new Exception("A function value can only be accessed by calling it.");
     public bool IsVar => false;
-    internal bool Static { get; set; }
+    public bool Static { get; set; }
     public ArgumentSpan[] Args { get; private protected set; }
     internal bool Return { get; set; } = false;
     internal IValue? Returns { get; set; }
@@ -1263,26 +1263,23 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
     private string FullNameWithoutParamsCount =>
         (DefinedAt != null ? (DefinedAt.GetExpTypeName(false) + ".") : (Namespace == null ? "" : (Namespace + NamespaceSpecificationSpan.Symbol))) + Name;
 
-    public string FullSignature
+    public string GetSignature(bool fullName)
     {
-        get
+        string str = (fullName ? FullNameWithoutParamsCount : Name) + "(";
+        int i = -1;
+        foreach (var p in Args)
         {
-            string str = FullNameWithoutParamsCount + "(";
-            int i = -1;
-            foreach (var p in Args)
-            {
-                i++;
+            i++;
 
-                str += p.Name;
-                if (!p.NotNull)
-                    str += '?';
-                if (i < Args.Length - 1)
-                    str += ", ";
-            }
-            str += ")";
-
-            return str;
+            str += p.Name;
+            if (!p.NotNull)
+                str += '?';
+            if (i < Args.Length - 1)
+                str += ", ";
         }
+        str += ")";
+
+        return str;
     }
 }
 
@@ -1448,8 +1445,8 @@ public class ArgumentSpan : WordSpan, IExpItem, ICanSetAttr
     public static string ItemName { get; } = "argument";
     internal const string PropertyPointerParamNamePrefix = "this.";
 
-    internal string Name { get; }
-    internal bool NotNull { get; set; } // mutable bc @NullableArg attr modifies it
+    public string Name { get; }
+    public bool NotNull { get; set; } // mutable bc @NullableArg attr modifies it
     internal bool IsPropertyPointer
     {
         get;
@@ -1797,7 +1794,7 @@ class SectionWordSpan : WordSpan, IContext, IKeyword, IExpItem
     internal override string FullText => $"{Keyword}\n{{\n\t{InnerSource.ToString(" ")}\n}}";
 }
 
-class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IExpItem
+public class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IExpItem
 {
     internal static AttributeDefSpan ExternImplAttr { get; } = new("ExternImpl", [])
     { AllowFor_Class = false, AllowFor_Constructor = true, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false, Namespace = Interpreter.STD_NAMESPACE };
@@ -1861,7 +1858,7 @@ class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IExpItem
     public static string ItemName { get; } = "attribute";
     public string Name { get; }
     public string Namespace { get; set; }
-    internal AttributeParamSpan[] Params { get; }
+    public AttributeParamSpan[] Params { get; }
     public List<Span[]> TagsCode { get; set; } = [];
     public List<Instance> AttrInfo { get; set; } = [];
     internal bool AllowFor_Class { get; set; } = true;
@@ -1901,10 +1898,10 @@ class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IExpItem
     }
 }
 
-class AttributeParamSpan : WordSpan, IExpItem
+public class AttributeParamSpan : WordSpan, IExpItem
 {
     public static string ItemName => "attribute parameter";
-    internal string Name { get; }
+    public string Name { get; }
     internal Instance? ExpType { get; private set; }
     internal DefNameSpan? ExpTypeName { get; }
     internal (string? ns, string? defName)? TypeName { get; }
@@ -1968,6 +1965,33 @@ class AttributeParamSpan : WordSpan, IExpItem
 
         interpreter.Error("Attribute parameter must be of premitive / non-extern class type.", this);
         return false;
+    }
+
+    public string GetPrintableTypeName()
+    {
+        if (TypeName is not null)
+        {
+            string t = TypeName.Value.defName!;
+            if (TypeName.Value.ns is not null)
+                t = TypeName.Value.ns + NamespaceSpecificationSpan.Symbol + t;
+            return t;
+        }
+        else if (ExpType is not null)
+            return ExpType.Vars.First(v => v.Name == "fullName").Value!.ToString()!;
+        else if (Type is not null)
+        {
+            if (Type == typeof(BoolValue))
+                return ValueHelper.tbool;
+            else if (Type == typeof(CharValue))
+                return ValueHelper.tchar;
+            else if (Type == typeof(NumberValue))
+                return ValueHelper.tnum;
+            else if (Type == typeof(FuncPntr))
+                return ValueHelper.tfunc;
+        }
+
+        Debug.Assert(false);
+        return "unknown";
     }
 }
 

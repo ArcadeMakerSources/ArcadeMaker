@@ -74,7 +74,7 @@ public partial class Interpreter
                                 }
                             }
 
-                            if (j < line.Length - 1 && !string.IsNullOrEmpty(pname))
+                            if (line is not null && j < line.Length - 1 && !string.IsNullOrEmpty(pname))
                             {
                                 paramsSums[pname] = line.Substring(j + 1).Trim();
                                 line = "";

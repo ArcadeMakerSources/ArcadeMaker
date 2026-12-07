@@ -2,9 +2,19 @@ using std
 using math
 namespace linq:
 
+/// Represents a lazily evaluated query over a collection. Query operators such as `where` and `select` are chained
+/// and executed only when the query is iterated or when a terminal operator (e.g. `toArr`, `count`) is called.
+/// Usually created using `std::q(col)`.
+/// @col: The collection being queried.
+/// @it: The iterator of the source collection, used during execution.
+/// @expr: The list of query expressions added so far.
+/// @end: A sentinel value returned by expressions when there are no more items.
+/// @lastExpr: The last expression in the chain, which is executed to get the next item of the query.
 @Iterable
 class Query (col, it, expr, end, lastExpr)
 {
+    /// Initializes a new query of the given collection.
+    /// @this.col: The collection to query.
     constructor(this.col)
     {
         expr = new List()
@@ -12,34 +22,46 @@ class Query (col, it, expr, end, lastExpr)
         lastExpr = this
     }
 
+    /// Restarts the iteration of the source collection.
     func reset() { it = col.getIterator() }
     
+    /// Gets an object that can iterate on the results of the query.
     func getIterator()
     {
         reset()
         return new QueryIterator(lastExpr, end)
     }
     
+    /// Gets the next item of the source collection, or the end sentinel if there are no more items.
     func exec() => it.next() ? it.getValue() : end
     
+    /// Adds an expression to the end of the query chain.
+    /// @e: The expression to add.
     func addExpr(e)
     {
         expr.add(e)
         lastExpr = e
     }
     
+    /// Projects each item of the query into a new form.
+    /// @d: A function that receives an item and returns the projected value.
     func select(d)
     {
         addExpr(new SelectExpr(lastExpr, end, d))
         return this
     }
     
+    /// Filters the items of the query by a condition.
+    /// @d: A function that receives an item and returns whether it should be kept.
     func where(d)
     {
         addExpr(new WhereExpr(lastExpr, end, d))
         return this
     }
     
+    /// Filters the items of the query, keeping only items of the given type.
+    /// Throws an `Exception` if the given number is not a valid `std::Primitive` value.
+    /// @type: The type to keep. Either a `std::Type` or a `std::Primitive` value.
     func ofType(type)
     {
         var d
@@ -66,54 +88,76 @@ class Query (col, it, expr, end, lastExpr)
         return where(d)
     }
     
+    /// Keeps only the items that also appear in the given collection. Each item of the given collection can match only once.
+    /// @col: The collection to intersect with.
     func intersect(col)
     {
         addExpr(new IntersectExpr(lastExpr, end, col))
         return this
     }
     
+    /// Appends a value to the end of the query.
+    /// @val: The value to append.
     func append(val?) => appendRange([val])
     
+    /// Appends a collection of values to the end of the query.
+    /// @range: The values to append.
     func appendRange(range)
     {
         addExpr(new AppendRangeExpr(lastExpr, end, range))
         return this
     }
     
+    /// Sorts the items of the query in ascending order, using the default comparison.
+    /// @d: A function that receives an item and returns the value to sort by.
     func orderBy(d) => orderBy(d, null)
     
+    /// Sorts the items of the query in ascending order, using a custom comparer.
+    /// @d: A function that receives an item and returns the value to sort by.
+    /// @comparer: A function that receives two sort values and returns a number which is negative, zero or positive. If null, the default comparison is used.
     func orderBy(d, comparer?)
     {
         addExpr(new OrderByExpr(lastExpr, end, d, comparer))
         return this
     }
     
+    /// Groups the items of the query by a key. The query then yields `Group` objects.
+    /// @keySel: A function that receives an item and returns its key.
     func groupBy(keySel)
     {
         addExpr(new GroupByExpr(lastExpr, end, keySel))
         return this
     }
     
+    /// Correlates the items of the query with the items of another collection, based on matching keys.
+    /// @range: The collection to join with.
+    /// @sel1: A function that receives an item of the query and returns its key.
+    /// @sel2: A function that receives an item of the given collection and returns its key.
+    /// @resultSel: A function that receives a matching pair of items (one from each collection) and returns the result.
     func join(range, sel1, sel2, resultSel)
     {
         addExpr(new JoinExpr(lastExpr, end, range, sel1, sel2, resultSel))
         return this
     }
     
+    /// Reverses the order of the items of the query.
     func reverse()
     {
         addExpr(new ReverseExpr(lastExpr, end))
         return this
     }
     
+    /// Randomizes the order of the items of the query.
     func shuffle()
     {
         addExpr(new ShuffleExpr(lastExpr, end))
         return this
     }
     
+    /// Executes the query and returns the results as a `List`.
     func toList() => new List(toArr())
     
+    /// Executes the query and returns the results as an `Array`.
     func toArr()
     {
         // perform 2 iterations: 1 for counting
@@ -131,6 +175,7 @@ class Query (col, it, expr, end, lastExpr)
         return arr
     }
     
+    /// Gets the number of items in the query.
     func count()
     {
         // let's try to avoid the iteration
@@ -150,6 +195,8 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the number of items in the query that match a condition.
+    /// @d: A function that receives an item and returns whether it should be counted.
     func count(d)
     {
         reset()
@@ -164,12 +211,15 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Returns whether the query contains any items.
     func any()
     {
         reset()
         return lastExpr.exec() != end
     }
     
+    /// Returns whether any item of the query matches a condition.
+    /// @d: A function that receives an item and returns whether it matches.
     func any(d)
     {
         reset()
@@ -185,6 +235,7 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the first item of the query. Throws an `Exception` if the query is empty.
     func first()
     {
         reset()
@@ -195,6 +246,7 @@ class Query (col, it, expr, end, lastExpr)
         return item
     }
     
+    /// Gets the first item of the query, or null if the query is empty.
     func firstOrNull()
     {
         reset()
@@ -205,6 +257,8 @@ class Query (col, it, expr, end, lastExpr)
         return item
     }
     
+    /// Gets the first item that matches a condition. Throws an `Exception` if no item matches.
+    /// @d: A function that receives an item and returns whether it matches.
     func first(d)
     {
         reset()
@@ -220,6 +274,8 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the first item that matches a condition, or null if no item matches.
+    /// @d: A function that receives an item and returns whether it matches.
     func firstOrNull(d)
     {
         reset()
@@ -236,6 +292,8 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the last item of the query.
+    /// @orNull: Whether to return null (true) or throw an `Exception` (false) if the query is empty.
     private func tryGetLast(orNull)
     {
         reset()
@@ -250,6 +308,9 @@ class Query (col, it, expr, end, lastExpr)
         return x
     }
     
+    /// Gets the last item that matches a condition.
+    /// @_where: A function that receives an item and returns whether it matches.
+    /// @orNull: Whether to return null (true) or throw an `Exception` (false) if no item matches.
     private func tryGetLast(_where, orNull)
     {
         reset()
@@ -267,16 +328,26 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the last item of the query. Throws an `Exception` if the query is empty.
     func last() => tryGetLast(false)
     
+    /// Gets the last item of the query, or null if the query is empty.
     func lastOrNull() => tryGetLast(true)
     
+    /// Gets the last item that matches a condition. Throws an `Exception` if no item matches.
+    /// @d: A function that receives an item and returns whether it matches.
     func last(d) => tryGetLast(d, false)
     
+    /// Gets the last item that matches a condition, or null if no item matches.
+    /// @d: A function that receives an item and returns whether it matches.
     func lastOrNull(d) => tryGetLast(d, true)
     
+    /// Returns whether the query contains the given value.
+    /// @val: The value to look for.
     func contains(val?) => indexOf(val) != null
     
+    /// Gets the index of the first occurrence of the given value in the query, or null if it was not found.
+    /// @val: The value to look for.
     func indexOf(val?)
     {
         reset()
@@ -290,6 +361,7 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the minimum item of the query.
     func min()
     {
         reset()
@@ -308,6 +380,7 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the maximum item of the query.
     func max()
     {
         reset()
@@ -326,6 +399,7 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the sum of the items of the query.
     func sum()
     {
         reset()
@@ -341,6 +415,7 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the average of the items of the query.
     func average()
     {
         reset()
@@ -357,10 +432,18 @@ class Query (col, it, expr, end, lastExpr)
         }
     }
     
+    /// Gets the item at the given index. Throws an `Exception` if the index is out of range.
+    /// @i: The index of the item to get.
     func elementAt(i) => elementAt(i, false)
     
+    /// Gets the item at the given index, or null if the index is out of range.
+    /// @i: The index of the item to get.
     func elementAtOrNull(i) => elementAt(i, true)
     
+    /// Gets the item at the given index.
+    /// Throws an `Exception` if the index is negative, or if it is out of range and `orNull` is false.
+    /// @i: The index of the item to get.
+    /// @orNull: Whether to return null (true) or throw an `Exception` (false) if the index is out of range.
     private func elementAt(i, orNull)
     {
         if i < 0
@@ -400,26 +483,45 @@ class Query (col, it, expr, end, lastExpr)
     }
 }
 
+/// The type of the sentinel value which marks the end of a query.
 class QueryEndResult () {}
 
+/// Iterates over the results of a query.
+/// @expr: The expression to execute to get the next item.
+/// @end: The sentinel value returned by the expression when there are no more items.
+/// @current: The current item.
 @Iterator
 class QueryIterator (expr, end, current)
 {
+    /// Initializes a new iterator of a query.
+    /// @expr: The expression to execute to get the next item.
+    /// @end: The sentinel value returned by the expression when there are no more items.
     constructor(this.expr, this.end);
 
+    /// Moves to the next item. Returns whether there is a current item.
     func next()
     {
         current = expr.exec()
         return current != end
     }
 
+    /// Gets the current item.
     func getValue() => current
 }
 
+/// A query expression which projects each item into a new form.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @d: The projection function.
 class SelectExpr (next, end, d)
 {
+    /// Initializes a new select expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
+    /// @d: The projection function.
     constructor(...);
     
+    /// Gets the next projected item, or the end sentinel if there are no more items.
     func exec()
     {
         const x = next.exec()
@@ -427,10 +529,19 @@ class SelectExpr (next, end, d)
     }
 }
 
+/// A query expression which filters items by a condition.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @d: The condition function.
 class WhereExpr (next, end, d)
 {
+    /// Initializes a new where expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
+    /// @d: The condition function.
     constructor(...);
     
+    /// Gets the next item that matches the condition, or the end sentinel if there are no more items.
     func exec()
     {
         var x = next.exec()
@@ -442,10 +553,20 @@ class WhereExpr (next, end, d)
     }
 }
 
+/// A query expression which appends a collection of values to the end of the query.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @col: The collection of values to append.
+/// @colIt: The iterator of the appended collection. Null until the previous expression is exhausted.
 class AppendRangeExpr (next, end, col, colIt)
 {
+    /// Initializes a new append expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
+    /// @col: The collection of values to append.
     constructor(this.next, this.end, this.col);
     
+    /// Gets the next item, first from the previous expression and then from the appended collection, or the end sentinel if there are no more items.
     func exec()
     {
         if colIt != null
@@ -462,13 +583,27 @@ class AppendRangeExpr (next, end, col, colIt)
     }
 }
 
+/// A query expression which sorts the items in ascending order.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @d: A function that returns the value to sort by for an item.
+/// @comparer: A custom comparison function, or null to use the default comparison.
+/// @orderedLs: The list of sorted key-value pairs. Null until the first execution.
+/// @i: The index of the next item to return.
 class OrderByExpr (next, end, d, comparer, orderedLs, i)
 {
+    /// Initializes a new order-by expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
+    /// @d: A function that returns the value to sort by for an item.
+    /// @comparer: A custom comparison function. Can be null.
     constructor(this.next, this.end, this.d, this.comparer?)
     {
         i = 0
     }
     
+    /// Gets the next item in sorted order, or the end sentinel if there are no more items.
+    /// On the first call, all of the items are loaded and sorted.
     func exec()
     {
         // TODO: consider using a linked list insead of an array list
@@ -513,10 +648,25 @@ class OrderByExpr (next, end, d, comparer, orderedLs, i)
     }
 }
 
+/// A query expression which correlates items with the items of another collection, based on matching keys.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @range2: The collection to join with.
+/// @selector1: A function that returns the key of an item of the query.
+/// @selector2: A function that returns the key of an item of the joined collection.
+/// @resultSel: A function that returns the result for a matching pair of items.
 class JoinExpr (next, end, range2, selector1, selector2, resultSel)
 {
+    /// Initializes a new join expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
+    /// @range2: The collection to join with.
+    /// @selector1: A function that returns the key of an item of the query.
+    /// @selector2: A function that returns the key of an item of the joined collection.
+    /// @resultSel: A function that returns the result for a matching pair of items.
     constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel);
     
+    /// Gets the next joined result, or the end sentinel if there are no more items.
     func exec()
     {
         while true
@@ -537,8 +687,16 @@ class JoinExpr (next, end, range2, selector1, selector2, resultSel)
     }
 }
 
+/// A query expression which keeps only the items that also appear in another collection.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @other: The collection to intersect with. After construction it holds the values of the collection, without duplicates.
 class IntersectExpr (next, end, other)
 {
+    /// Initializes a new intersect expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
+    /// @other: The collection to intersect with.
     constructor(...)
     {
         // convert other to a list, excluding duplicates
@@ -550,6 +708,7 @@ class IntersectExpr (next, end, other)
         other = ls
     }
     
+    /// Gets the next item that also appears in the other collection, or the end sentinel if there are no more items.
     func exec()
     {
         while true
@@ -567,15 +726,36 @@ class IntersectExpr (next, end, other)
     }
 }
 
-class Group (key, items) { constructor(...); }
+/// Represents a group of items which share the same key.
+/// @key: The key shared by the items of the group.
+/// @items: The items of the group.
+class Group (key, items) 
+{ 
+    /// Initializes a new group.
+    /// @key: The key shared by the items of the group.
+    /// @items: The items of the group.
+    constructor(...); 
+}
 
+/// A query expression which groups the items by a key.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @keySel: A function that returns the key of an item.
+/// @groups: The list of groups. Null until the first execution.
+/// @i: The index of the next group to return.
 class GroupByExpr (next, end, keySel, groups, i)
 {
+    /// Initializes a new group-by expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
+    /// @keySel: A function that returns the key of an item.
     constructor(this.next, this.end, this.keySel)
     {
         i = 0
     }
     
+    /// Gets the next `Group`, or the end sentinel if there are no more groups.
+    /// On the first call, all of the items are loaded and grouped.
     func exec()
     {
         if groups == null
@@ -593,6 +773,7 @@ class GroupByExpr (next, end, keySel, groups, i)
         return end
     }
     
+    /// Reads all of the items from the previous expression and distributes them into groups by key.
     func group()
     {
         while true
@@ -614,10 +795,20 @@ class GroupByExpr (next, end, keySel, groups, i)
     }
 }
 
+/// A query expression which reverses the order of the items.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @buffer: The list of loaded items. Null until the first execution.
+/// @i: The index of the next item to return.
 class ReverseExpr (next, end, buffer, i)
 {
+    /// Initializes a new reverse expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
     constructor(this.next, this.end);
     
+    /// Gets the next item in reversed order, or the end sentinel if there are no more items.
+    /// On the first call, all of the items are loaded.
     func exec()
     {
         if buffer == null
@@ -635,6 +826,7 @@ class ReverseExpr (next, end, buffer, i)
         return end
     }
     
+    /// Reads all of the items from the previous expression into the buffer.
     func loadBuffer()
     {
         while true
@@ -648,10 +840,20 @@ class ReverseExpr (next, end, buffer, i)
     }
 }
 
+/// A query expression which randomizes the order of the items.
+/// @next: The previous expression in the chain.
+/// @end: The sentinel value which marks the end of the query.
+/// @buffer: The list of items not yet returned. Null until the first execution.
+/// @blen: The number of items left in the buffer.
 class ShuffleExpr (next, end, buffer, blen)
 {
+    /// Initializes a new shuffle expression.
+    /// @next: The previous expression in the chain.
+    /// @end: The sentinel value which marks the end of the query.
     constructor(this.next, this.end);
     
+    /// Gets a random item out of the items not yet returned, or the end sentinel if there are no more items.
+    /// On the first call, all of the items are loaded.
     func exec()
     {
         if buffer == null
@@ -672,6 +874,7 @@ class ShuffleExpr (next, end, buffer, blen)
         return end
     }
     
+    /// Reads all of the items from the previous expression into the buffer.
     func loadBuffer()
     {
         while true

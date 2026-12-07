@@ -32,6 +32,7 @@
 
   <ItemGroup>
 	<!-- Added to resolve Windows.Media library -->
+	<PackageReference Include="DocSharp.Markdown" Version="0.21.0" />
 	<PackageReference Include="Microsoft.Windows.SDK.NET" Version="10.0.18362.6-preview" />
 	  
     <PackageReference Include="Mono.Cecil" Version="0.11.6" />

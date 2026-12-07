@@ -1,0 +1,16 @@
+# ExternTypeValue \(class\)
+**Namespace:** `std`
+
+Represents an instance of a \.NET class / struct\.
+
+## Instance Members:
+|Name|Summary|
+|------|------|
+|ExternTypeValue\.ctor\(\)||
+|str\(\)||
+|getIterator\(\)|Gets an object that can iterate on the underlying \.NET value\. It must implement \`System\.Collections\.IEnumerable\`\.|
+
+
+## Static Members:
+|Name|Summary|
+|------|------|

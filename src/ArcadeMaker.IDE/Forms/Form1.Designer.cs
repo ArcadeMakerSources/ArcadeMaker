@@ -89,6 +89,8 @@ namespace ArcadeMaker.IDE
             splitter2 = new Splitter();
             debugInputBoxBalloon = new ToolTip(components);
             debugInputErrorProvider = new ErrorProvider(components);
+            documentationToolStripMenuItem = new ToolStripMenuItem();
+            librariesToolStripMenuItem = new ToolStripMenuItem();
             toolStrip1.SuspendLayout();
             mainMenuStrip.SuspendLayout();
             errorsPanel.SuspendLayout();
@@ -270,7 +272,7 @@ namespace ArcadeMaker.IDE
             // 
             // mainMenuStrip
             // 
-            mainMenuStrip.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, editToolStripMenuItem, toolsToolStripMenuItem });
+            mainMenuStrip.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, editToolStripMenuItem, toolsToolStripMenuItem, documentationToolStripMenuItem });
             mainMenuStrip.Location = new Point(0, 0);
             mainMenuStrip.Name = "mainMenuStrip";
             mainMenuStrip.Padding = new Padding(7, 2, 0, 2);
@@ -351,7 +353,7 @@ namespace ArcadeMaker.IDE
             // assemblyManagerBtn
             // 
             assemblyManagerBtn.Name = "assemblyManagerBtn";
-            assemblyManagerBtn.Size = new Size(175, 22);
+            assemblyManagerBtn.Size = new Size(180, 22);
             assemblyManagerBtn.Text = "Assembly Manager";
             assemblyManagerBtn.Click += assemblyManagerBtn_Click;
             // 
@@ -523,6 +525,20 @@ namespace ArcadeMaker.IDE
             debugInputErrorProvider.BlinkStyle = ErrorBlinkStyle.NeverBlink;
             debugInputErrorProvider.ContainerControl = this;
             // 
+            // documentationToolStripMenuItem
+            // 
+            documentationToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { librariesToolStripMenuItem });
+            documentationToolStripMenuItem.Name = "documentationToolStripMenuItem";
+            documentationToolStripMenuItem.Size = new Size(102, 20);
+            documentationToolStripMenuItem.Text = "Documentation";
+            // 
+            // librariesToolStripMenuItem
+            // 
+            librariesToolStripMenuItem.Name = "librariesToolStripMenuItem";
+            librariesToolStripMenuItem.Size = new Size(180, 22);
+            librariesToolStripMenuItem.Text = "Libraries";
+            librariesToolStripMenuItem.Click += librariesToolStripMenuItem_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -606,6 +622,8 @@ namespace ArcadeMaker.IDE
         private ErrorProvider debugInputErrorProvider;
         private ToolStripLabel toolStripLabel1;
         private ToolStripComboBox deployTargetBox;
+        private ToolStripMenuItem documentationToolStripMenuItem;
+        private ToolStripMenuItem librariesToolStripMenuItem;
     }
 }
 

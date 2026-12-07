@@ -1,33 +1,48 @@
 namespace std:
 
+/// Marks a class as an iterator. Iterators are expected to implement `getValue()` and `next()`.
+/// Can only be applied to classes and properties, and only once per class.
 @AllowFor(classes: true, props: true, funcs: false, ctors: false, attr: false)
 @ExpectFunc("getValue", 0, sttc: false)
 @ExpectFunc("next"    , 0, sttc: false)
 @OneInClass
 attribute Iterator()
 
+/// Marks a class as iterable, meaning it can be used in `foreach` loops. Iterable classes are expected to implement `getIterator()`.
+/// Can only be applied to classes.
 @AllowFor(classes: true, props: false, funcs: false, ctors: false, attr: false)
 @ExpectFunc("getIterator", 0, sttc: false)
 attribute Iterable()
 
+/// Hides the annotated function or constructor from stack traces.
+/// Can only be applied to functions and constructors.
 @AllowFor(classes: false, props: false, funcs: true, ctors: true, attr: false)
 attribute StackTraceHidden()
 
+/// Defines whether a static or non-static member is required.
 enum StaticRequirements
 {
+    /// The member must be static.
     requireStatic,
+
+    /// The member must be non-static.
     requireNonStatic,
+
+    /// There is no requirement regarding the member being static.
     doNotRequire
 }
 
 /// Initializes a new LINQ query (`linq::Query`) of the given collection.
 /// Example: `const admins = q(users).where(func(user) => user.isAdmin).toArr()`.
+/// @col: The collection to query.
 func q(col) { return new linq::Query(col) }
 
 /// Represents a collection of objects with a fixed size.
 @Iterable
 class Array (const csType private) 
 {
+    /// Initializes a new array with the given length.
+    /// @len: The number of elements in the array.
     @ExternImpl
     constructor(len) {}
     
@@ -39,11 +54,15 @@ class Array (const csType private)
     @ExternImpl
     func get(i) {}
     
+    /// Gets the number of elements in the array.
     func length() 
     {
         return lenof this
     }
     
+    /// Inserts a value at the given index by shifting elements within the array. The size of the array does not change.
+    /// @i: The index to insert the value at.
+    /// @val: The value to insert.
     func shiftAndInsert(i, val?)
     {
         const len = lenof this
@@ -58,6 +77,7 @@ class Array (const csType private)
     }
 
     
+    /// Creates a shallow copy of the array.
     func copy() 
     {
         const cpy = new Array(lenof this)
@@ -68,6 +88,8 @@ class Array (const csType private)
         return cpy
     }
 
+    /// Invokes the given action for each element of the array.
+    /// @action: The function to invoke. It receives the element and its index.
     func forEach(action)
     {
         foreach item in this : counter i
@@ -81,33 +103,44 @@ class Array (const csType private)
     // but we still want the iterator logic to work as expected so users
     // can use LINQ for example, so we will implement here
     // ArrayIterator but it won't actually be used in direct foreach loops.
+    /// Gets an object that can iterate on the elements of this array.
     func getIterator() => new ArrayIterator(this)
 }
 
+/// Iterates over the elements of an `Array`.
+/// @arr: The array to iterate over.
+/// @i: The index of the current element.
 @Iterator
 class ArrayIterator (arr, i)
 {
+    /// Initializes a new iterator positioned before the first element of the given array.
+    /// @arr: The array to iterate over.
     constructor(this.arr)
     {
         i = 0 - 1
     }
     
+    /// Moves to the next element. Returns whether there is a current element.
     func next()
     {
         i++
         return i < lenof arr
     }
     
+    /// Gets the current element.
     func getValue() => arr[i]
 }
 
 /// Represents text as a read-only sequence of UTF-16 units.
+/// @chars: The characters of the string.
 @Iterable
 class string (@Iterator const chars private) 
 {
+    /// An empty string.
     static const empty = ""
     
     /// initializes a new string from the given char array.
+    /// @carr: The array of chars to build the string from.
     constructor(carr)
     {
         if carr is not Array
@@ -134,6 +167,7 @@ class string (@Iterator const chars private)
     func getIterator() => chars.getIterator()
     
     /// Returns whether the given value is a string which its text equals the text of this instance.
+    /// @obj: The value to compare with.
     @Equalizer
     func equals(obj?)
     {
@@ -152,21 +186,29 @@ class string (@Iterator const chars private)
         return true
     }
     
+    /// Returns whether the given value is a string which its text equals the text of this instance, ignoring case.
+    /// @obj: The value to compare with.
     func equalsIgnoreCase(obj?)
     {
         return StringComparer.ordinalIgnoreCase(this, obj) == 0
     }
     
+    /// Gets the char at the given index.
+    /// @index: The index of the char to get.
     func charAt(index) 
     {
         return chars[index]
     }
     
+    /// Gets the number of chars in the string.
     func length() 
     {
         return lenof chars
     }
     
+    /// Returns a substring of this string.
+    /// @stind: The index of the first char of the substring.
+    /// @len: The number of chars in the substring.
     func substr(stind, len)
     {
         var str = ""
@@ -177,6 +219,9 @@ class string (@Iterator const chars private)
         return str
     }
 
+    /// Returns a new string with the given range of chars removed. This string is not modified.
+    /// @start: The index of the first char to remove.
+    /// @count: The number of chars to remove.
     @ReadOnly
     func remove(start, count)
     {
@@ -193,6 +238,9 @@ class string (@Iterator const chars private)
         return str
     }
     
+    /// Returns a new string in which the occurrences of the given text are replaced with another text. This string is not modified.
+    /// @fromm: The text to search for.
+    /// @too: The text to replace each occurrence with.
     @ReadOnly
     func replace(fromm, too)
     {
@@ -212,8 +260,11 @@ class string (@Iterator const chars private)
         return str
     }
     
+    /// Returns a copy of the chars of this string as an array.
     func toCharArr() => chars.copy()
     
+    /// Splits the string into an array of substrings, separated by the given char.
+    /// @c: The char to split by.
     func split(c)
     {
         const ls = new List()
@@ -236,8 +287,12 @@ class string (@Iterator const chars private)
         return ls.toArray()
     }
     
+    /// Returns whether the given string is null or has no chars.
+    /// @str: The string to check.
     static func nullOrEmpty(str?) => str == null | str.length() == 0
     
+    /// Returns whether the given string is null or contains only white space chars (space, new line and tab).
+    /// @str: The string to check.
     static func nullOrWhiteSpace(str?)
     {
         if str == null { return true }
@@ -253,8 +308,13 @@ class string (@Iterator const chars private)
         return true
     }
     
+    /// Concatenates the given strings into one string.
+    /// @strings: The collection of strings to concatenate.
     static func join(strings) => join(strings, empty)
     
+    /// Concatenates the given strings into one string, placing the given separator between each two strings.
+    /// @strings: The collection of strings to concatenate.
+    /// @splitWith: The separator to place between the strings.
     static func join(strings, splitWith)
     {
         if !q(strings).any() { return empty }
@@ -294,6 +354,8 @@ class string (@Iterator const chars private)
         return new string(carr)
     }
     
+    /// Parses the string as a number. Supports an optional leading sign and a single decimal point.
+    /// Throws an `Exception` if the string contains invalid characters or multiple decimal points.
     func toNum()
     {
         var result = 0.0
@@ -353,32 +415,63 @@ class string (@Iterator const chars private)
 /// Defines different types of string comparers.
 class StringComparer ()
 {
+    /// Prevents instantiation of this class.
     private constructor() {}
     
+    /// Compares two strings using ordinal (binary) sort rules. Returns 0 if they are equal.
+    /// @a: The first string to compare.
+    /// @b: The second string to compare.
     @ExternImpl
     static func ordinal(a?, b?) {}
     
+    /// Compares two strings using ordinal (binary) sort rules, ignoring case. Returns 0 if they are equal.
+    /// @a: The first string to compare.
+    /// @b: The second string to compare.
     @ExternImpl
     static func ordinalIgnoreCase(a?, b?) {}
 }
 
 /// Represents an error message which can be thrown using a `throw` statement.
+/// @msg: The error message.
+/// @type: The kind of the error. Usually one of the constants declared in this class.
+/// @source: The source of the error.
+/// @line: The line in the source in which the error occurred.
+/// @col: The column in the source in which the error occurred.
+/// @data: Additional data attached to the error.
 class Exception (msg, type, const source, const line, const col, data)
 {
+    /// An index was outside the valid range.
     static const INDEX_OUT_OF_RANGE      = "INDEX_OUT_OF_RANGE"
+    /// An argument that cannot be null was null.
     static const ARGUMENT_NULL           = "ARGUMENT_NULL"
+    /// A member was accessed on a null value.
     static const NULL_REFERENCE          = "NULL_REFERENCE"
+    /// An argument had an invalid value.
     static const INVALID_ARGUMENT        = "INVALID_ARGUMENT"
+    /// An operation was not valid in the current state.
     static const INVALID_OPERATION       = "INVALID_OPERATION"
+    /// An operation implemented externally (by the host) failed.
     static const EXTERN_OPERATION_FAILED = "EXTERN_OPERATION_FAILED"
+    /// A requested item was not found.
     static const NOT_FOUND               = "NOT_FOUND"
+    /// An attempt to divide by zero was made.
     static const DIVIDE_BY_ZERO          = "DIVIDE_BY_ZERO"
+    /// The call stack overflowed.
     static const STACK_OVERFLOW          = "STACK_OVERFLOW"
     
+    /// Initializes a new exception with a type and a message.
+    /// @type: The kind of the error.
+    /// @msg: The error message.
     constructor(this.type?, this.msg);
 
+    /// Initializes a new exception with a message.
+    /// @msg: The error message.
     constructor(this.msg);
 
+    /// Initializes a new exception with a type, a message and additional data.
+    /// @type: The kind of the error.
+    /// @msg: The error message.
+    /// @data: Additional data to attach to the error.
     constructor(this.type?, this.msg, this.data?);
 }
 
@@ -386,8 +479,10 @@ class Exception (msg, type, const source, const line, const col, data)
 @Iterable
 class ExternTypeValue ()
 {
+    /// Prevents instantiation of this class.
     private constructor() {}
     
+    /// Returns the string representation of the underlying .NET value.
     @Translator
     private func str()
     {
@@ -395,14 +490,22 @@ class ExternTypeValue ()
         return _this.toString()
     }
     
+    /// Gets an object that can iterate on the underlying .NET value. It must implement `System.Collections.IEnumerable`.
     func getIterator() => new ExternTypeValueIterator(this)
 }
 
+/// Represents the .NET interface `System.Collections.IEnumerable`.
 extern class DotnetIEnumerable = "System.Collections.IEnumerable"
 
+/// Iterates over an instance of a .NET type which implements `System.Collections.IEnumerable`.
+/// @value: The .NET value to iterate over.
+/// @it: The .NET enumerator used for the iteration.
 @Iterator
 class ExternTypeValueIterator (const value, const it)
 {
+    /// Initializes a new iterator for the given .NET value.
+    /// Throws an `Exception` if the value does not implement `System.Collections.IEnumerable`.
+    /// @value: The .NET value to iterate over.
     constructor(this.value)
     {
         if value is not DotnetIEnumerable
@@ -416,25 +519,35 @@ class ExternTypeValueIterator (const value, const it)
         it = value.getEnumerator()
     }
     
+    /// Moves to the next element. Returns whether there is a current element.
     func next() => it.moveNext()
     
+    /// Gets the current element.
     func getValue() => it.current
 }
 
 /// Represents a class.
+/// @name: The name of the class.
+/// @fullName: The full name of the class, including its namespace.
+/// @def: The definition of the class.
 #If XMLLIB
 @xml::OverridesXmlSerialization
 #EndIf
 class Type (const name, const fullName, const def private)
 {
+    /// All of the types declared in the program.
     static const all // initialized by the interpreter
     
+    /// Prevents instantiation of this class.
     private constructor() {}
 
+    /// Gets the type of the given object.
+    /// @obj: The object to get the type of.
     @ExternImpl
     static func get(obj) {}
     
 #If XMLLIB
+    /// Converts this type to an XML node.
     func toXmlNode()
     {
         const node = new xml::XmlNode("std::Type")
@@ -442,6 +555,8 @@ class Type (const name, const fullName, const def private)
         return node
     }
     
+    /// Gets the type represented by the given XML node. Throws an `Exception` if the type is not declared.
+    /// @node: The XML node to read the type from.
     static func fromXmlNode(node)
     {
         const fullName = node.attr.get("fullName")
@@ -456,21 +571,28 @@ class Type (const name, const fullName, const def private)
 }
 
 /// Represents a muttable collection.
+/// @array: The array which holds the elements of the list.
 @Iterable
 class List (@Iterator array private) 
 {
+    /// Initializes a new list which uses the given array.
+    /// @arr: The array holding the initial elements of the list.
     constructor (arr) 
     {
         array = arr
     }
     
+    /// Initializes a new empty list.
     constructor() 
     {
         array = []
     }
     
+    /// Gets an object that can iterate on the elements of this list.
     func getIterator() => array.getIterator()
     
+    /// Adds a value to the end of the list.
+    /// @val: The value to add.
     func add(val?) 
     {
         const n = new Array(array.length() + 1)
@@ -482,6 +604,8 @@ class List (@Iterator array private)
         array = n
     }
     
+    /// Adds a collection of values to the end of the list.
+    /// @arr: The values to add.
     func addRange(arr)
     {
         const n = new Array(array.length() + arr.length())
@@ -497,11 +621,17 @@ class List (@Iterator array private)
         array = n
     }
     
+    /// Inserts a value at the given index.
+    /// @i: The index to insert the value at.
+    /// @val: The value to insert.
     func insert(i, val?)
     {
         insertRange(i, [val])
     }
     
+    /// Inserts a collection of values at the given index. Throws an `Exception` if the index is out of range.
+    /// @i: The index to insert the values at.
+    /// @range: The values to insert.
     func insertRange(i, range)
     {
         const oldLen = lenof array, rangeLen = q(range).count()
@@ -524,6 +654,8 @@ class List (@Iterator array private)
         array = n
     }
     
+    /// Removes the element at the given index.
+    /// @index: The index of the element to remove.
     func removeAt(index) 
     {
         const len = array.length() 
@@ -542,32 +674,41 @@ class List (@Iterator array private)
         array = n
     }
     
+    /// Sets the element at the given index.
+    /// @i: The index of the element to set.
+    /// @val: The value to assign.
     func setAt(i, val?) 
     {
         array[i] = val
     }
     
+    /// Gets the element at the given index.
+    /// @i: The index of the element to get.
     func get(i) 
     {
         return array[i] 
     }
 
+    /// Removes all of the elements from the list.
     func clear()
     {
         array = []
     }
     
+    /// Returns a copy of the elements of the list as an array.
     @ReadOnly
     func toArray()
     {
         return array.copy()
     }
     
+    /// Gets the number of elements in the list.
     func count() 
     {
         return lenof array
     }
     
+    /// Returns a string representation of the list, in the format `[a, b, c]`.
     @Translator
     func toString()
     {
@@ -583,37 +724,55 @@ class List (@Iterator array private)
         return s + "]"
     }
     
+    /// Prints the string representation of the list to the console.
     func print()
     {
         print toString()
     }
 }
 
+/// Represents a node in a `LinkedList`.
+/// @value: The value held by the node.
+/// @next: The next node in the list, or null if this is the last node.
 class LinkedListNode(@NullableArg value, @NullableArg next) { constructor(...); }
 
+/// Represents a collection of nodes where each node points to the next one.
+/// @first: The first node of the list, or null if the list is empty.
 @Iterable
 class LinkedList (first)
 {
+    /// Initializes a new empty linked list.
     constructor(){}
     
+    /// Initializes a new linked list containing the values of the given collection.
+    /// @range: The values to initialize the list with.
     constructor(range)
     {
         insertRange(0, range)
     }
     
     // returns an iterable object that iterates over the nodes
+    /// Gets an iterable object that iterates over the nodes of the list, instead of over their values.
     func getNodes() =>
         new LinkedListNodesIteratorFactory(this)
     
+    /// Gets the last node of the list, or null if the list is empty.
     func getLastNode() => q(getNodes()).lastOrNull()
     
+    /// Gets the value at the given index.
+    /// @i: The index of the value to get.
     func get(i) => q(this).elementAt(i)
     
+    /// Sets the value at the given index.
+    /// @i: The index of the value to set.
+    /// @val: The value to assign.
     func set(i, val?)
     {
         q(getNodes()).elementAt(i).value = val
     }
     
+    /// Adds a value to the end of the list.
+    /// @val: The value to add.
     func add(val?)
     {
         const newNode = new LinkedListNode(val, null)
@@ -627,16 +786,24 @@ class LinkedList (first)
         }
     }
     
+    /// Adds a collection of values to the end of the list.
+    /// @range: The values to add.
     func addRange(range)
     {
         insertRange(count(), range)
     }
     
+    /// Inserts a value at the given index.
+    /// @i: The index to insert the value at.
+    /// @val: The value to insert.
     func insert(i, val?)
     {
         insertRange(i, [val])
     }
     
+    /// Inserts a collection of values at the given index. Throws an `Exception` if the index is out of range.
+    /// @i: The index to insert the values at.
+    /// @range: The values to insert. If it is a `LinkedList`, its nodes are linked directly into this list.
     func insertRange(i, range)
     {
         if !q(range).any()
@@ -696,6 +863,8 @@ class LinkedList (first)
         }
     }
     
+    /// Removes the element at the given index. Throws an `Exception` if the list is empty.
+    /// @i: The index of the element to remove.
     func removeAt(i)
     {
         if first == null
@@ -714,13 +883,16 @@ class LinkedList (first)
         }
     }
     
+    /// Removes all of the elements from the list.
     func clear()
     {
         first = null
     }
     
+    /// Gets the number of elements in the list.
     func count() => q(getNodes()).count() // q(getNodes()) might be a bit faster than q(this) in long lists
     
+    /// Gets an object that can iterate on the values of this list.
     func getIterator()
     {
         const futile = new LinkedListNode(null, first)
@@ -728,11 +900,16 @@ class LinkedList (first)
     }
 }
 
+/// An iterable object that iterates over the nodes of a `LinkedList`, instead of over their values.
+/// @ls: The linked list whose nodes are iterated.
 @Iterable
 class LinkedListNodesIteratorFactory (const ls)
 {
+    /// Initializes a new factory for the given linked list.
+    /// @ls: The linked list whose nodes are iterated.
     constructor(...);
     
+    /// Gets an object that can iterate on the nodes of the list.
     func getIterator()
     {
         const futile = new LinkedListNode(null, ls.first)
@@ -740,41 +917,65 @@ class LinkedListNodesIteratorFactory (const ls)
     }
 }
 
+/// Iterates over the values or the nodes of a `LinkedList`.
+/// @node: The current node.
+/// @iterateNodes: Whether the iterator yields the nodes themselves (true) or their values (false).
 @Iterator
 class LinkedListIterator (node, iterateNodes)
 {
+    /// Initializes a new iterator that yields values, starting from the given node.
+    /// @node: The node before the first element to iterate.
     constructor(this.node)
     {
         iterateNodes = false
     }
     
+    /// Initializes a new iterator starting from the given node.
+    /// @node: The node before the first element to iterate.
+    /// @iterateNodes: Whether the iterator yields the nodes themselves (true) or their values (false).
     constructor(...);
     
+    /// Moves to the next node. Returns whether there is a current node.
     func next()
     {
         node = node.next
         return node != null
     }
     
+    /// Gets the current node, or its value, depending on `iterateNodes`.
     func getValue() => iterateNodes ? node : node.value
 }
 
+/// Represents a key and its associated value.
+/// @key: The key.
+/// @value: The value associated with the key.
 class KeyValuePair (key, @NullableArg value)
 {
+    /// Initializes a new key-value pair.
+    /// @key: The key.
+    /// @value: The value associated with the key.
     constructor(...);
 }
 
+/// Represents a collection of keys and their associated values.
+/// @keys: The keys of the dictionary.
+/// @values: The values of the dictionary, in the same order as the keys.
 @Iterable
 class Dictionary (const keys private, const values private)
 {
+    /// Initializes a new empty dictionary.
     constructor()
     {
         keys = new List()
         values = new List()
     }
     
+    /// Gets an object that can iterate on the key-value pairs of this dictionary.
     func getIterator() => new DictionaryIterator(this)
 
+    /// Sets the value associated with the given key. Adds the key if it does not exist yet.
+    /// @key: The key to set the value for.
+    /// @val: The value to associate with the key.
     func set(key, val?)
     {
         const index = q(keys).indexOf(key)
@@ -789,6 +990,8 @@ class Dictionary (const keys private, const values private)
         }
     }
 
+    /// Gets the value associated with the given key. Throws an `Exception` if the key was not found.
+    /// @key: The key to get the value of.
     func get(key)
     {
         const index = q(keys).indexOf(key)
@@ -799,11 +1002,15 @@ class Dictionary (const keys private, const values private)
         return values.get(index)
     }
 
+    /// Returns whether the dictionary contains the given key.
+    /// @key: The key to look for.
     func containsKey(key)
     {
         return q(keys).contains(key)
     }
     
+    /// Removes the given key and its value. Returns whether the key was found and removed.
+    /// @key: The key to remove.
     func remove(key)
     {
         const index = q(keys).indexOf(key)
@@ -816,12 +1023,14 @@ class Dictionary (const keys private, const values private)
         return false
     }
     
+    /// Removes all of the keys and values from the dictionary.
     func clear()
     {
         keys.clear()
         values.clear()
     }
 
+    /// Returns a string representation of the dictionary, in the format `[key: value, key: value]`.
     @Translator
     func toString()
     {
@@ -838,36 +1047,71 @@ class Dictionary (const keys private, const values private)
     }
 }
 
+/// Iterates over the key-value pairs of a `Dictionary`.
+/// @dictionary: The dictionary to iterate over.
+/// @i: The index of the current key-value pair.
 @Iterator
 class DictionaryIterator(const dictionary, i)
 {
+    /// Initializes a new iterator positioned before the first pair of the given dictionary.
+    /// @dictionary: The dictionary to iterate over.
     constructor(this.dictionary)
     {
         i = 0 - 1
     }
     
+    /// Moves to the next key-value pair. Returns whether there is a current pair.
     func next()
     {
         i++
         return i < dictionary.values.length()
     }
     
+    /// Gets the current key-value pair as a `KeyValuePair`.
     func getValue() => new KeyValuePair(dictionary.keys[i], dictionary.values[i])
 }
 
+/// Defines the primitive types of the language.
 enum Primitive
 {
+    /// A boolean value.
     _bool,
+    /// A single character.
     _char,
+    /// A number.
     _number,
+    /// A function.
     _func
 }
 
 /// Represents a specific date and time.
+/// @year: The year.
+/// @month: The month.
+/// @day: The day of the month.
+/// @hour: The hour.
+/// @minute: The minute.
+/// @sec: The second.
+/// @millis: The millisecond.
+/// @nanos: The nanosecond.
 class Date (year, month, day, hour, minute, sec, millis, nanos)
 {
+    /// Initializes a new date with all of its fields.
+    /// @year: The year.
+    /// @month: The month.
+    /// @day: The day of the month.
+    /// @hour: The hour.
+    /// @minute: The minute.
+    /// @sec: The second.
+    /// @millis: The millisecond.
+    /// @nanos: The nanosecond.
     constructor(...);
 
+    /// Initializes a new date from the given year, month, day, hour and minute. The seconds, milliseconds and nanoseconds are set to 0.
+    /// @year: The year.
+    /// @month: The month.
+    /// @day: The day of the month.
+    /// @hour: The hour.
+    /// @minute: The minute.
     constructor(this.year, this.month, this.day, this.hour, this.minute)
     {
         sec = 0
@@ -875,11 +1119,14 @@ class Date (year, month, day, hour, minute, sec, millis, nanos)
         nanos = 0
     }
 
+    /// Initializes an empty date. Used internally by `now()`.
     private constructor() {}
     
+    /// Sets this date to the current date and time.
     @ExternImpl
     func setToNow() {}
     
+    /// Gets a new date set to the current date and time.
     @ReadOnly
     static func now()
     {
@@ -888,6 +1135,7 @@ class Date (year, month, day, hour, minute, sec, millis, nanos)
         return d
     }
     
+    /// Returns a string representation of the date, in the format `day.month.year hour:minute`.
     @Translator
     func toString()
     {
@@ -904,6 +1152,7 @@ class Date (year, month, day, hour, minute, sec, millis, nanos)
         return day + "." + month + "." + year + " " + h + ":" + m
     }
 
+    /// Returns a string representation of the date including seconds, milliseconds and nanoseconds.
     func toFullString()
     {
         var s = sec
@@ -915,56 +1164,84 @@ class Date (year, month, day, hour, minute, sec, millis, nanos)
     }
 }
 
+/// Provides information about the operating system the program is running on.
 class OS ()
 {
     // the following constants are initialized at build-time in Exp.Builtins.STD.OSInit class
+    /// Whether the program is running on Windows.
     static const isWindows
+    /// Whether the program is running on macOS.
     static const isMacOS
+    /// Whether the program is running on Mac Catalyst.
     static const isMacCatalyst
+    /// Whether the program is running on Linux.
     static const isLinux
+    /// Whether the program is running on Android.
     static const isAndroid
+    /// Whether the program is running on iOS.
     static const isIOS
+    /// Whether the program is running in a browser.
     static const isBrowser
+    /// The char used to separate directories in a path on the current operating system.
     static const dirSepChar
+    /// The alternative char used to separate directories in a path on the current operating system.
     static const altDirSepChar
 
+    /// Prevents instantiation of this class.
     private constructor() {}
 }
 
+/// Provides conversions of values to C# / .NET types.
 class cs ()
 {
+    /// Prevents instantiation of this class.
     private constructor() {}
 
+    /// Converts the given number to a C# `int`.
+    /// @n: The number to convert.
     @ExternImpl
     @ReadOnly
     static func int(n) {}
 
+    /// Converts the given number to a C# `byte`.
+    /// @n: The number to convert.
     @ExternImpl
     @ReadOnly
     static func byte(n) {}
 
+    /// Converts the given number to a C# `float`.
+    /// @n: The number to convert.
     @ExternImpl
     @ReadOnly
     static func float(n) {}
 
+    /// Converts the given number to a C# `long`.
+    /// @n: The number to convert.
     @ExternImpl
     @ReadOnly
     static func long(n) {}
 
+    /// Converts the given function to a C# `Action`.
+    /// @f: The function to convert.
     @ExternImpl
     @ReadOnly
     static func action(f) {}
 
+    /// Converts the given object to a C# `Exp` value.
+    /// @o: The object to convert.
     @ExternImpl
     @ReadOnly
     static func exp(o) {}
 }
 
 /// Returns whether the given object references are pointing to the same object.
+/// @a: The first object.
+/// @b: The second object.
 @ExternImpl
 func refEquals(a?, b?) {}
 
 /// Returns a string representation of the given value.
+/// @obj: The value to convert to a string.
 @ReadOnly
 func str(obj?) => obj + string.empty
 
@@ -975,20 +1252,32 @@ func println(text?)
     print text + "\n"
 }
 
+/// Invokes the given action after the given amount of time has passed.
+/// @millis: The time to wait before invoking the action, in milliseconds.
+/// @action: The function to invoke.
 @ExternImpl
 func setTimeout(millis, action) {}
 
+/// Runs the given action asynchronously, and invokes a callback when it completes.
+/// @action: The function to run asynchronously.
+/// @onComplete: The function to invoke when the action completes. Can be null.
 @ExternImpl
 func runAsync(action, onComplete?) {}
 
+/// Runs the given action asynchronously.
+/// @action: The function to run asynchronously.
 func runAsync(action)
 {
     runAsync(action, null)
 }
 
 // ---- some basic math functions we want to be accessible without using math ----
+/// Rounds the given number down to the nearest integer.
+/// @num: The number to round.
 func floor(num) => num - num % 1
 
+/// Rounds the given number to the nearest integer. Values with a fraction of 0.5 or more are rounded up.
+/// @num: The number to round.
 func round(num)
 {
     const up = num % 1 >= 0.5
@@ -1000,6 +1289,9 @@ func round(num)
     return num
 }
 
+/// Raises a number to the given power.
+/// @a: The base.
+/// @b: The exponent.
 func pow(a, b)
 {
     if (b == 0)
@@ -1016,6 +1308,8 @@ func pow(a, b)
     return a
 }
 
+/// Returns the sign of the given number: 1 if it is positive, -1 if it is negative, or 0 if it is zero.
+/// @n: The number to get the sign of.
 func sign(n)
 {
     if n > 0 { return 1 }

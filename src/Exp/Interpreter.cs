@@ -15,7 +15,7 @@ namespace Exp
         List<Instance> AttrInfo { get; }
     }
 
-    internal interface IClassMember : ICanSetAttr
+    public interface IClassMember : ICanSetAttr
     {
         ClassDefSpan Def { get; }
         string Name { get; }
@@ -1169,7 +1169,7 @@ namespace Exp
                     if (includeHiddens || !next.Func.HasTag(AttributeDefSpan.StackTraceHiddenAttr, out var _))
                     {
                         text.Append("\nat " +
-                            next.Func.FullSignature + " -> " +
+                            next.Func.GetSignature(true) + " -> " +
                             $"{loc.src} ({loc.line}, {loc.col})");
                     }
                     loc = (next.Source, next.Line, next.Col);
