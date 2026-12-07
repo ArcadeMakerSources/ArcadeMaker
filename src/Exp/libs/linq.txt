@@ -12,7 +12,14 @@ class Query (col, it, expr, end, lastExpr)
         lastExpr = this
     }
 
-    func reset() { it = col.getIterator() }
+    func reset()
+    {
+        it = col.getIterator()
+        foreach e in expr
+        {
+            if e is TakeExpr | e is DistinctExpr | e is JoinExpr { e.reset() }
+        }
+    }
     
     func getIterator()
     {
@@ -69,6 +76,32 @@ class Query (col, it, expr, end, lastExpr)
     func intersect(col)
     {
         addExpr(new IntersectExpr(lastExpr, end, col))
+        return this
+    }
+
+    func distinct()
+    {
+        addExpr(new DistinctExpr(lastExpr, end, null))
+        return this
+    }
+
+    func union(other)
+    {
+        if other == this { return distinct() }
+        addExpr(new DistinctExpr(lastExpr, end, other))
+        return this
+    }
+
+    func take(count)
+    {
+        addExpr(new TakeExpr(lastExpr, end, count))
+        return this
+    }
+
+    func join(other, outerKey, innerKey, resultSelector)
+    {
+        if other == this { other = toList() }
+        addExpr(new JoinExpr(lastExpr, end, other, outerKey, innerKey, resultSelector))
         return this
     }
     
@@ -174,6 +207,57 @@ class Query (col, it, expr, end, lastExpr)
             if d(item)
                 { return true }
         }
+    }
+
+    func sequenceEquals(other)
+    {
+        if other == this { return true }
+        reset()
+
+        const right = other.getIterator()
+        while true
+        {
+            const leftValue = lastExpr.exec()
+            if leftValue == end { return !right.next() }
+            if !right.next() { return false }
+            if leftValue != right.getValue() { return false }
+        }
+    }
+
+    func aggregate(d)
+    {
+        reset()
+        const firstValue = lastExpr.exec()
+        if firstValue == end
+            { throw new Exception(Exception.INVALID_OPERATION, "The collection was empty.") }
+        return aggregateRemaining(firstValue, d)
+    }
+
+    func aggregate(seed?, d)
+    {
+        reset()
+        return aggregateRemaining(seed, d)
+    }
+
+    private func aggregateRemaining(result?, d)
+    {
+        while true
+        {
+            const item = lastExpr.exec()
+            if item == end { return result }
+            result = d(result, item)
+        }
+    }
+
+    func single()
+    {
+        reset()
+        const item = lastExpr.exec()
+        if item == end
+            { throw new Exception(Exception.INVALID_OPERATION, "The collection was empty.") }
+        if lastExpr.exec() != end
+            { throw new Exception(Exception.INVALID_OPERATION, "The collection contained more than one item.") }
+        return item
     }
     
     func first()
@@ -386,6 +470,93 @@ class WhereExpr (next, end, d)
             x = next.exec()
         }
         return x
+    }
+}
+
+class TakeExpr (next, end, count, remaining)
+{
+    constructor(this.next, this.end, this.count);
+
+    func reset() { remaining = count }
+
+    func exec()
+    {
+        if remaining < 1 { return end }
+        remaining--
+        return next.exec()
+    }
+}
+
+class DistinctExpr (next, end, other, seen, right)
+{
+    constructor(this.next, this.end, this.other?);
+
+    func reset()
+    {
+        seen = new List()
+        right = null
+    }
+
+    func exec()
+    {
+        while true
+        {
+            const item = readNext()
+            if item == end { return end }
+            if !q(seen).contains(item)
+            {
+                seen.add(item)
+                return item
+            }
+        }
+    }
+
+    private func readNext()
+    {
+        if right == null
+        {
+            const item = next.exec()
+            if item != end | other == null { return item }
+            right = other.getIterator()
+        }
+        return right.next() ? right.getValue() : end
+    }
+}
+
+class JoinExpr (next, end, other, outerKey, innerKey, resultSelector, groups, matches, outer)
+{
+    constructor(this.next, this.end, this.other, this.outerKey, this.innerKey, this.resultSelector);
+
+    func reset()
+    {
+        groups = null
+        matches = null
+    }
+
+    func exec()
+    {
+        while true
+        {
+            if matches != null & matches.next()
+                { return resultSelector(outer, matches.getValue()[1]) }
+
+            outer = next.exec()
+            if outer == end { return end }
+
+            if groups == null { groups = groupInnerItems() }
+            const key = outerKey(outer)
+            const group = q(groups).firstOrNull(func(g) => g.key == key)
+            matches = group == null ? null : group.items.getIterator()
+        }
+    }
+
+    private func groupInnerItems()
+    {
+        return q(other)
+            .select(func(item?) => [innerKey(item), item])
+            .where(func(pair) => pair[0] != null)
+            .groupBy(func(pair) => pair[0])
+            .toList()
     }
 }
 
