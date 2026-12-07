@@ -1,12 +1,12 @@
 # XmlSerializer\.serArr \(Function\)
 **Instance Function Of:** `xml::XmlSerializer`
 
-## serArr\(arr\)
+### serArr\(arr\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |arr|No||
 
 

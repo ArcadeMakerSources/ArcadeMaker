@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-## ceiling\(p1?\)
+### ceiling\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 

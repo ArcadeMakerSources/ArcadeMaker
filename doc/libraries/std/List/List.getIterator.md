@@ -1,7 +1,7 @@
 # List\.getIterator \(Function\)
 **Instance Function Of:** `std::List`
 
-## getIterator\(\)
+### getIterator\(\)
 Gets an object that can iterate on the elements of this list\.
 
 **Parameters:**

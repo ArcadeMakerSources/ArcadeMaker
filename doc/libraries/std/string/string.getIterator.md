@@ -1,7 +1,7 @@
 # string\.getIterator \(Function\)
 **Instance Function Of:** `std::string`
 
-## getIterator\(\)
+### getIterator\(\)
 Gets an object that can iterate on the chars of this string\.
 
 **Parameters:**

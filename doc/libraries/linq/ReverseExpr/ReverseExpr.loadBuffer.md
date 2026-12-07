@@ -1,7 +1,7 @@
 # ReverseExpr\.loadBuffer \(Function\)
 **Instance Function Of:** `linq::ReverseExpr`
 
-## loadBuffer\(\)
+### loadBuffer\(\)
 Reads all of the items from the previous expression into the buffer\.
 
 **Parameters:**

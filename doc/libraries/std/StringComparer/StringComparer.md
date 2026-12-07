@@ -3,14 +3,17 @@
 
 Defines different types of string comparers\.
 
+## Constructors:
+_This class does not define public constructors._
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
-|StringComparer\.ctor\(\)||
+|---------|---------|
 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |ordinal\(a?, b?\)||
 |ordinalIgnoreCase\(a?, b?\)||

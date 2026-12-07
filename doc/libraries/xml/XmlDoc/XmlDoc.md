@@ -3,15 +3,21 @@
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(row)||
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |getContent\(\)||
 |toString\(\)||
-|XmlDoc\.ctor\(row\)||
 |row||
 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

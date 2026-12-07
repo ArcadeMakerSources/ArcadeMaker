@@ -1,7 +1,7 @@
 # XmlReader\.expectNext \(Function\)
 **Instance Function Of:** `xml::XmlReader`
 
-## expectNext\(\)
+### expectNext\(\)
 
 
 **Parameters:**

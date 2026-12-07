@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-## floor\(p1?\)
+### floor\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 

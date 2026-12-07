@@ -1,7 +1,7 @@
 # Query\.average \(Function\)
 **Instance Function Of:** `linq::Query`
 
-## average\(\)
+### average\(\)
 Gets the average of the items of the query\.
 
 **Parameters:**

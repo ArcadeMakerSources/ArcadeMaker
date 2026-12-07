@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-## log2\(p1?\)
+### log2\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 

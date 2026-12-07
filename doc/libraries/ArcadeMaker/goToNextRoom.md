@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## goToNextRoom\(\)
+### goToNextRoom\(\)
 
 
 **Parameters:**

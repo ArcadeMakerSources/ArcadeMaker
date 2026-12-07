@@ -1,7 +1,7 @@
 # IntersectExpr\.exec \(Function\)
 **Instance Function Of:** `linq::IntersectExpr`
 
-## exec\(\)
+### exec\(\)
 Gets the next item that also appears in the other collection, or the end sentinel if there are no more items\.
 
 **Parameters:**

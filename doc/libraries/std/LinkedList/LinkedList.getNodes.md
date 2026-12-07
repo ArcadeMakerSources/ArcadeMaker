@@ -1,7 +1,7 @@
 # LinkedList\.getNodes \(Function\)
 **Instance Function Of:** `std::LinkedList`
 
-## getNodes\(\)
+### getNodes\(\)
 Gets an iterable object that iterates over the nodes of the list, instead of over their values\.
 
 **Parameters:**

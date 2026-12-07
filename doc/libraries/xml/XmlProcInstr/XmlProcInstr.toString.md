@@ -1,7 +1,7 @@
 # XmlProcInstr\.toString \(Function\)
 **Instance Function Of:** `xml::XmlProcInstr`
 
-## toString\(\)
+### toString\(\)
 
 
 **Parameters:**

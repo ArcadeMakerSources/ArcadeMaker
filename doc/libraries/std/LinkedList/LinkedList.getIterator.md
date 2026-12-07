@@ -1,7 +1,7 @@
 # LinkedList\.getIterator \(Function\)
 **Instance Function Of:** `std::LinkedList`
 
-## getIterator\(\)
+### getIterator\(\)
 Gets an object that can iterate on the values of this list\.
 
 **Parameters:**

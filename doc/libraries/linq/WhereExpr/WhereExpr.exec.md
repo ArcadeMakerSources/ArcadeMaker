@@ -1,7 +1,7 @@
 # WhereExpr\.exec \(Function\)
 **Instance Function Of:** `linq::WhereExpr`
 
-## exec\(\)
+### exec\(\)
 Gets the next item that matches the condition, or the end sentinel if there are no more items\.
 
 **Parameters:**

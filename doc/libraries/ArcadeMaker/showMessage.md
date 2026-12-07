@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-## showMessage\(p1?\)
+### showMessage\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 

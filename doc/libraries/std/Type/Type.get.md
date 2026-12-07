@@ -1,12 +1,12 @@
 # Type\.get \(Function\)
 **Static Function Of:** `std::Type`
 
-## get\(obj\)
+### get\(obj\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |obj|No||
 
 

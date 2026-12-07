@@ -1,7 +1,7 @@
 # List\.clear \(Function\)
 **Instance Function Of:** `std::List`
 
-## clear\(\)
+### clear\(\)
 Removes all of the elements from the list\.
 
 **Parameters:**

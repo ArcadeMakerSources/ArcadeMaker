@@ -3,9 +3,16 @@
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor()|(Default constructor).|
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |pause\(\)||
 |resume\(\)||
 |pan||
@@ -15,4 +22,4 @@
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

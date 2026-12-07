@@ -5,6 +5,6 @@
 
 ## Parameters:
 |Name|Type|
-|------|------|
+|---------|---------|
 |stat|number|
 |params|number|

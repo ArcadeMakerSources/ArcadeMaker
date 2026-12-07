@@ -1,7 +1,7 @@
 # ExternTypeValueIterator\.getValue \(Function\)
 **Instance Function Of:** `std::ExternTypeValueIterator`
 
-## getValue\(\)
+### getValue\(\)
 Gets the current element\.
 
 **Parameters:**

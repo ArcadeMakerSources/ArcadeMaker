@@ -1263,9 +1263,9 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
     private string FullNameWithoutParamsCount =>
         (DefinedAt != null ? (DefinedAt.GetExpTypeName(false) + ".") : (Namespace == null ? "" : (Namespace + NamespaceSpecificationSpan.Symbol))) + Name;
 
-    public string GetSignature(bool fullName)
+    public string GetParamsSignature()
     {
-        string str = (fullName ? FullNameWithoutParamsCount : Name) + "(";
+        string str = "(";
         int i = -1;
         foreach (var p in Args)
         {
@@ -1281,6 +1281,9 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
 
         return str;
     }
+
+    public string GetSignature(bool fullName) =>
+        (fullName ? FullNameWithoutParamsCount : Name) + GetParamsSignature();
 }
 
 public class ConstructorDefSpan : FuncDefSpan, IKeyword, IExpItem

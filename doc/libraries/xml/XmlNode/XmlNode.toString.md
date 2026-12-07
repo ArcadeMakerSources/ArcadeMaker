@@ -1,18 +1,18 @@
 # XmlNode\.toString \(Function\)
 **Instance Function Of:** `xml::XmlNode`
 
-## toString\(\)
+### toString\(\)
 
 
 **Parameters:**
 _This overload does not take any argument._
 
-## toString\(depth\)
+### toString\(depth\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |depth|No||
 
 

@@ -78,6 +78,22 @@ namespace ArcadeMaker.IDE
 #if DEBUG
             static void GenerateLibDoc(object? s, EventArgs e)
             {
+                var yesNoCancel = MessageBox.Show("Clear the current doc/libraries directory before?", "Validation", MessageBoxButtons.YesNoCancel);
+                if (yesNoCancel == DialogResult.Cancel)
+                    return;
+
+                if (yesNoCancel == DialogResult.Yes)
+                {
+                    try
+                    {
+                        Directory.Delete(Documentation.Document.LibrariesDocDirectory, true);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.Assert(false);
+                    }
+                }
+
                 try
                 {
                     Debug.TryBuild();

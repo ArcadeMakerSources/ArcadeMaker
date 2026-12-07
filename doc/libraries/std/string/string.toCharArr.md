@@ -1,7 +1,7 @@
 # string\.toCharArr \(Function\)
 **Instance Function Of:** `std::string`
 
-## toCharArr\(\)
+### toCharArr\(\)
 Returns a copy of the chars of this string as an array\.
 
 **Parameters:**

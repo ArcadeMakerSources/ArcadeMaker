@@ -1119,7 +1119,6 @@ class Date (year, month, day, hour, minute, sec, millis, nanos)
         nanos = 0
     }
 
-    /// Initializes an empty date. Used internally by `now()`.
     private constructor() {}
     
     /// Sets this date to the current date and time.
@@ -1170,24 +1169,31 @@ class OS ()
     // the following constants are initialized at build-time in Exp.Builtins.STD.OSInit class
     /// Whether the program is running on Windows.
     static const isWindows
+
     /// Whether the program is running on macOS.
     static const isMacOS
+
     /// Whether the program is running on Mac Catalyst.
     static const isMacCatalyst
+
     /// Whether the program is running on Linux.
     static const isLinux
+
     /// Whether the program is running on Android.
     static const isAndroid
+
     /// Whether the program is running on iOS.
     static const isIOS
+
     /// Whether the program is running in a browser.
     static const isBrowser
+
     /// The char used to separate directories in a path on the current operating system.
     static const dirSepChar
+
     /// The alternative char used to separate directories in a path on the current operating system.
     static const altDirSepChar
 
-    /// Prevents instantiation of this class.
     private constructor() {}
 }
 

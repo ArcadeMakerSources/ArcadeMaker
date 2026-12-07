@@ -1,7 +1,7 @@
 # XmlSerializer\.initAllTypeNames \(Function\)
 **Instance Function Of:** `xml::XmlSerializer`
 
-## initAllTypeNames\(\)
+### initAllTypeNames\(\)
 
 
 **Parameters:**

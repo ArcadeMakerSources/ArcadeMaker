@@ -1,7 +1,7 @@
 # Dictionary\.toString \(Function\)
 **Instance Function Of:** `std::Dictionary`
 
-## toString\(\)
+### toString\(\)
 
 
 **Parameters:**

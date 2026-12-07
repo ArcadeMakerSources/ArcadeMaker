@@ -5,5 +5,5 @@
 
 ## Parameters:
 |Name|Type|
-|------|------|
+|---------|---------|
 |summary|std::string|

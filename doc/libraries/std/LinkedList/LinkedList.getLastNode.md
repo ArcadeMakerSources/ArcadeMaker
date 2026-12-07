@@ -1,7 +1,7 @@
 # LinkedList\.getLastNode \(Function\)
 **Instance Function Of:** `std::LinkedList`
 
-## getLastNode\(\)
+### getLastNode\(\)
 Gets the last node of the list, or null if the list is empty\.
 
 **Parameters:**

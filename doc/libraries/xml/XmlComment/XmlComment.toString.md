@@ -1,7 +1,7 @@
 # XmlComment\.toString \(Function\)
 **Instance Function Of:** `xml::XmlComment`
 
-## toString\(\)
+### toString\(\)
 
 
 **Parameters:**

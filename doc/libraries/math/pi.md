@@ -2,7 +2,7 @@
 **Namespace:** `math`
 
 
-## pi\(\)
+### pi\(\)
 
 
 **Parameters:**

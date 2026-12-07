@@ -1,7 +1,7 @@
 # Array\.getIterator \(Function\)
 **Instance Function Of:** `std::Array`
 
-## getIterator\(\)
+### getIterator\(\)
 Gets an object that can iterate on the elements of this array\.
 
 **Parameters:**

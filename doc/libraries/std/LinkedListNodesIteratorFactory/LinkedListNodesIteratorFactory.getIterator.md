@@ -1,7 +1,7 @@
 # LinkedListNodesIteratorFactory\.getIterator \(Function\)
 **Instance Function Of:** `std::LinkedListNodesIteratorFactory`
 
-## getIterator\(\)
+### getIterator\(\)
 Gets an object that can iterate on the nodes of the list\.
 
 **Parameters:**

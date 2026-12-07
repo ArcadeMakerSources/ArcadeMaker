@@ -1,7 +1,7 @@
 # Query\.reverse \(Function\)
 **Instance Function Of:** `linq::Query`
 
-## reverse\(\)
+### reverse\(\)
 Reverses the order of the items of the query\.
 
 **Parameters:**

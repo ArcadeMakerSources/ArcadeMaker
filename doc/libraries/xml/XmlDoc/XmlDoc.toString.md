@@ -1,7 +1,7 @@
 # XmlDoc\.toString \(Function\)
 **Instance Function Of:** `xml::XmlDoc`
 
-## toString\(\)
+### toString\(\)
 
 
 **Parameters:**

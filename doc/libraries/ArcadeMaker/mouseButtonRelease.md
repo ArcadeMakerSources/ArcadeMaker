@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-## mouseButtonRelease\(p1?\)
+### mouseButtonRelease\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 

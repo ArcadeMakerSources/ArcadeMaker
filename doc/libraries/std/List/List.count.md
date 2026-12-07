@@ -1,7 +1,7 @@
 # List\.count \(Function\)
 **Instance Function Of:** `std::List`
 
-## count\(\)
+### count\(\)
 Gets the number of elements in the list\.
 
 **Parameters:**

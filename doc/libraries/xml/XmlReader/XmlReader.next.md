@@ -1,7 +1,7 @@
 # XmlReader\.next \(Function\)
 **Instance Function Of:** `xml::XmlReader`
 
-## next\(\)
+### next\(\)
 
 
 **Parameters:**

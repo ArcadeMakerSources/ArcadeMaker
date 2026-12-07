@@ -1,7 +1,7 @@
 # JoinExpr\.exec \(Function\)
 **Instance Function Of:** `linq::JoinExpr`
 
-## exec\(\)
+### exec\(\)
 Gets the next joined result, or the end sentinel if there are no more items\.
 
 **Parameters:**

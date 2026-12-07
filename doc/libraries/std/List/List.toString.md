@@ -1,7 +1,7 @@
 # List\.toString \(Function\)
 **Instance Function Of:** `std::List`
 
-## toString\(\)
+### toString\(\)
 
 
 **Parameters:**

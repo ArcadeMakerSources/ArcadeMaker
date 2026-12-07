@@ -2,7 +2,7 @@
 **Namespace:** `math`
 
 
-## tau\(\)
+### tau\(\)
 
 
 **Parameters:**

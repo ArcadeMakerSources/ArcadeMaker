@@ -1,7 +1,7 @@
 # XmlNode\.getInnerNodes \(Function\)
 **Instance Function Of:** `xml::XmlNode`
 
-## getInnerNodes\(\)
+### getInnerNodes\(\)
 
 
 **Parameters:**

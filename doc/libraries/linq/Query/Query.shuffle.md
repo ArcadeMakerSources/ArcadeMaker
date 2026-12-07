@@ -1,7 +1,7 @@
 # Query\.shuffle \(Function\)
 **Instance Function Of:** `linq::Query`
 
-## shuffle\(\)
+### shuffle\(\)
 Randomizes the order of the items of the query\.
 
 **Parameters:**

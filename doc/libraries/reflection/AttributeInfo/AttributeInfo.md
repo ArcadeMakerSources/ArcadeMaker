@@ -3,10 +3,13 @@
 
 
 
+## Constructors:
+_This class does not define public constructors._
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
-|AttributeInfo\.ctor\(\)||
+|---------|---------|
 |name||
 |ns||
 |type||
@@ -15,4 +18,4 @@
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

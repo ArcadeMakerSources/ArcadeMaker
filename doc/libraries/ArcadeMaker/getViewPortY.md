@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-## getViewPortY\(p1?\)
+### getViewPortY\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 

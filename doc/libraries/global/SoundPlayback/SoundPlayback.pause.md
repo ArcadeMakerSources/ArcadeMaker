@@ -1,7 +1,7 @@
 # SoundPlayback\.pause \(Function\)
 **Instance Function Of:** `SoundPlayback`
 
-## pause\(\)
+### pause\(\)
 
 
 **Parameters:**

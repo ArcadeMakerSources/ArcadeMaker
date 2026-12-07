@@ -1,7 +1,7 @@
 # Date\.now \(Function\)
 **Static Function Of:** `std::Date`
 
-## now\(\)
+### now\(\)
 
 
 **Parameters:**

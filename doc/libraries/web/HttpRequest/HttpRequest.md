@@ -3,11 +3,20 @@
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.url, this.method, this.headers?, this.body?)||
+|constructor(this.url)||
+|constructor(this.url, this.method)||
+|constructor(this.url, this.method, this.headers?)||
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |wait\(\)||
-|HttpRequest\.ctor\(this\.url\) \(\+3 overloads\)||
 |send\(onComplete?, onError?\)||
 |body||
 |headers||
@@ -17,4 +26,4 @@
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

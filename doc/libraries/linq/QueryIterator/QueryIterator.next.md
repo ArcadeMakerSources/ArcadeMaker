@@ -1,7 +1,7 @@
 # QueryIterator\.next \(Function\)
 **Instance Function Of:** `linq::QueryIterator`
 
-## next\(\)
+### next\(\)
 Moves to the next item\. Returns whether there is a current item\.
 
 **Parameters:**

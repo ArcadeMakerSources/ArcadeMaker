@@ -1,7 +1,7 @@
 # ArrayIterator\.next \(Function\)
 **Instance Function Of:** `std::ArrayIterator`
 
-## next\(\)
+### next\(\)
 Moves to the next element\. Returns whether there is a current element\.
 
 **Parameters:**

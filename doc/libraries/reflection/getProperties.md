@@ -2,12 +2,12 @@
 **Namespace:** `reflection`
 
 
-## getProperties\(inst\)
+### getProperties\(inst\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |inst|No||
 
 

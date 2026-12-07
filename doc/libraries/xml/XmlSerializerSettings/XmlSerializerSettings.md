@@ -3,13 +3,19 @@
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.primitivesIdentifying)||
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
-|XmlSerializerSettings\.ctor\(this\.primitivesIdentifying\)||
+|---------|---------|
 |primitivesIdentifying||
 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

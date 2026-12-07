@@ -6,14 +6,17 @@ A query expression which filters items by a condition\.
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.next, this.end, this.d)|Initializes a new where expression.   |
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |exec\(\)|Gets the next item that matches the condition, or the end sentinel if there are no more items\.|
-|WhereExpr\.ctor\(this\.next, this\.end, this\.d\)|Initializes a new where expression\.
-
-
-|
 |d||
 |end||
 |next||
@@ -21,4 +24,4 @@ A query expression which filters items by a condition\.
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

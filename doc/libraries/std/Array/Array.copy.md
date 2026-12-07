@@ -1,7 +1,7 @@
 # Array\.copy \(Function\)
 **Instance Function Of:** `std::Array`
 
-## copy\(\)
+### copy\(\)
 Creates a shallow copy of the array\.
 
 **Parameters:**

@@ -1,12 +1,12 @@
 # string\.nullOrWhiteSpace \(Function\)
 **Static Function Of:** `std::string`
 
-## nullOrWhiteSpace\(str?\)
+### nullOrWhiteSpace\(str?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |str|Yes||
 
 

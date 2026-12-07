@@ -1,7 +1,7 @@
 # LinkedList\.count \(Function\)
 **Instance Function Of:** `std::LinkedList`
 
-## count\(\)
+### count\(\)
 Gets the number of elements in the list\.
 
 **Parameters:**

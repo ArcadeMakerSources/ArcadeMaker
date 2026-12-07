@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## getRoomWidth\(\)
+### getRoomWidth\(\)
 
 
 **Parameters:**

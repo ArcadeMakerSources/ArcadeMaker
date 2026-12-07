@@ -3,15 +3,18 @@
 
 Provides conversions of values to C\# / \.NET types\.
 
+## Constructors:
+_This class does not define public constructors._
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
-|cs\.ctor\(\)||
+|---------|---------|
 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |int\(n\)||
 |byte\(n\)||
 |float\(n\)||

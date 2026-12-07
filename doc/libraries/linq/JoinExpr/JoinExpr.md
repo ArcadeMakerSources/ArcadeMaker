@@ -9,17 +9,17 @@ A query expression which correlates items with the items of another collection, 
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel)|Initializes a new join expression.      |
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |exec\(\)|Gets the next joined result, or the end sentinel if there are no more items\.|
-|JoinExpr\.ctor\(this\.next, this\.end, this\.range2, this\.selector1, this\.selector2, this\.resultSel\)|Initializes a new join expression\.
-
-
-
-
-
-|
 |end||
 |next||
 |range2||
@@ -30,4 +30,4 @@ A query expression which correlates items with the items of another collection, 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

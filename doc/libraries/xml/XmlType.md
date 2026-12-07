@@ -5,5 +5,5 @@
 
 ## Parameters:
 |Name|Type|
-|------|------|
+|---------|---------|
 |type|number|

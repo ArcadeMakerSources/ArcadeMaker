@@ -3,10 +3,17 @@
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor()||
+|constructor(this.settings)||
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
-|XmlSerializer\.ctor\(\) \(\+1 overloads\)||
+|---------|---------|
 |initAllTypeNames\(\)||
 |serialize\(val\)||
 |serPremitive\(val\)||
@@ -18,11 +25,10 @@
 |strToBool\(str\)||
 |err\(msg\)||
 |strToPrim\(value, prType\)||
-|allTypeNames||
 |settings||
 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |deserialize\_overriding\_func\_name||

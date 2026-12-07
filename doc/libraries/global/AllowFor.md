@@ -5,7 +5,7 @@
 
 ## Parameters:
 |Name|Type|
-|------|------|
+|---------|---------|
 |classes|bool|
 |props|bool|
 |funcs|bool|

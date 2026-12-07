@@ -2,31 +2,31 @@
 **Namespace:** `reflection`
 
 
-## getAttr\(type\)
+### getAttr\(type\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |type|No||
 
 
-## getAttr\(type, prop\)
+### getAttr\(type, prop\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |type|No||
 |prop|No||
 
 
-## getAttr\(type, fnc, paramsCount\)
+### getAttr\(type, fnc, paramsCount\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |type|No||
 |fnc|No||
 |paramsCount|No||

@@ -1,7 +1,7 @@
 # XmlProcInstr\.validateName \(Function\)
 **Instance Function Of:** `xml::XmlProcInstr`
 
-## validateName\(\)
+### validateName\(\)
 
 
 **Parameters:**

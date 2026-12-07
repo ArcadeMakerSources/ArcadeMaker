@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## getPressedKey\(\)
+### getPressedKey\(\)
 
 
 **Parameters:**

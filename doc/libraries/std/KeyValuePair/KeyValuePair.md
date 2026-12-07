@@ -5,16 +5,20 @@ Represents a key and its associated value\.
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.key, this.value?)|Initializes a new key-value pair.  |
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
-|KeyValuePair\.ctor\(this\.key, this\.value?\)|Initializes a new key\-value pair\.
-
-|
+|---------|---------|
 |key||
 |value||
 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

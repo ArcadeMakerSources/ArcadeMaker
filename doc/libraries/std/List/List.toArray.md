@@ -1,7 +1,7 @@
 # List\.toArray \(Function\)
 **Instance Function Of:** `std::List`
 
-## toArray\(\)
+### toArray\(\)
 
 
 **Parameters:**

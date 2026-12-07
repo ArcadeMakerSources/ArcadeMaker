@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## getMouseX\(\)
+### getMouseX\(\)
 
 
 **Parameters:**

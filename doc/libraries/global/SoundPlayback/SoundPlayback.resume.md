@@ -1,7 +1,7 @@
 # SoundPlayback\.resume \(Function\)
 **Instance Function Of:** `SoundPlayback`
 
-## resume\(\)
+### resume\(\)
 
 
 **Parameters:**

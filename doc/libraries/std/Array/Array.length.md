@@ -1,7 +1,7 @@
 # Array\.length \(Function\)
 **Instance Function Of:** `std::Array`
 
-## length\(\)
+### length\(\)
 Gets the number of elements in the array\.
 
 **Parameters:**

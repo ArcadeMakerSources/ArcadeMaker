@@ -1,7 +1,7 @@
 # List\.print \(Function\)
 **Instance Function Of:** `std::List`
 
-## print\(\)
+### print\(\)
 Prints the string representation of the list to the console\.
 
 **Parameters:**

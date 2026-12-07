@@ -14,9 +14,7 @@ namespace ArcadeMaker.IDE.Documentation.Explorers
         {
             InitializeComponent();
 
-            _docDir = Path.Combine(
-                Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent!.ToString(),
-                "doc");
+            _docDir = Document.LibrariesDocDirectory;
         }
 
         private void searchBox_SelectedIndexChanged(object sender, EventArgs e)

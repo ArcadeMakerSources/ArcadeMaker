@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## getClipboardText\(\)
+### getClipboardText\(\)
 
 
 **Parameters:**

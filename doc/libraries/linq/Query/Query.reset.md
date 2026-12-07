@@ -1,7 +1,7 @@
 # Query\.reset \(Function\)
 **Instance Function Of:** `linq::Query`
 
-## reset\(\)
+### reset\(\)
 Restarts the iteration of the source collection\.
 
 **Parameters:**

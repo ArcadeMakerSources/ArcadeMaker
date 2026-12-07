@@ -3,16 +3,23 @@
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.name, this.attr)||
+|constructor(this.name)||
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |validateName\(\)||
 |toString\(\)||
-|XmlProcInstr\.ctor\(this\.name\) \(\+1 overloads\)||
 |attr||
 |name||
 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

@@ -1,7 +1,7 @@
 # SelectExpr\.exec \(Function\)
 **Instance Function Of:** `linq::SelectExpr`
 
-## exec\(\)
+### exec\(\)
 Gets the next projected item, or the end sentinel if there are no more items\.
 
 **Parameters:**

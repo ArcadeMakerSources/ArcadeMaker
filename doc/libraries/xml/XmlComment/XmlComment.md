@@ -3,14 +3,20 @@
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.text)||
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |toString\(\)||
-|XmlComment\.ctor\(this\.text\)||
 |text||
 
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

@@ -1,19 +1,26 @@
 # Exception \(class\)
 **Namespace:** `std`
 
-Represents an error message which can be thrown using a \`throw\` statement\.
+Represents an error message which can be thrown using a `throw` statement\.
 
 
 
 
+
+
+
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.type?, this.msg)|Initializes a new exception with a type and a message.  |
+|constructor(this.msg)|Initializes a new exception with a message. |
+|constructor(this.type?, this.msg, this.data?)|Initializes a new exception with a type, a message and additional data.   |
 
 
 
 ## Instance Members:
 |Name|Summary|
-|------|------|
-|Exception\.ctor\(this\.msg\) \(\+2 overloads\)|Initializes a new exception with a message\.
-|
+|---------|---------|
 |col||
 |data||
 |line||
@@ -24,7 +31,7 @@ Represents an error message which can be thrown using a \`throw\` statement\.
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |ARGUMENT\_NULL||
 |DIVIDE\_BY\_ZERO||
 |EXTERN\_OPERATION\_FAILED||

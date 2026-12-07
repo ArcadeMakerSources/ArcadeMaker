@@ -35,7 +35,7 @@ namespace Exp
         public static string ItemName { get; } = "class property";
         public string Name { get; }
         internal bool Const { get; }
-        internal bool Private { get; }
+        public bool Private { get; }
         internal Span[] InitValueReadText;
         public List<Instance> AttrInfo { get; set; } = [];
         public List<Span[]> TagsCode { get; set; }

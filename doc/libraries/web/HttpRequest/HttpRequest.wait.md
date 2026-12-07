@@ -1,7 +1,7 @@
 # HttpRequest\.wait \(Function\)
 **Instance Function Of:** `web::HttpRequest`
 
-## wait\(\)
+### wait\(\)
 
 
 **Parameters:**

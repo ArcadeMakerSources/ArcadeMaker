@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-## exp\(p1?\)
+### exp\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 

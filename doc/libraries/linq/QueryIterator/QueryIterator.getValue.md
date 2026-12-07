@@ -1,7 +1,7 @@
 # QueryIterator\.getValue \(Function\)
 **Instance Function Of:** `linq::QueryIterator`
 
-## getValue\(\)
+### getValue\(\)
 Gets the current item\.
 
 **Parameters:**

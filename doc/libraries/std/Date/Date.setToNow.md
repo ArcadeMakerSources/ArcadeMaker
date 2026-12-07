@@ -1,7 +1,7 @@
 # Date\.setToNow \(Function\)
 **Instance Function Of:** `std::Date`
 
-## setToNow\(\)
+### setToNow\(\)
 
 
 **Parameters:**

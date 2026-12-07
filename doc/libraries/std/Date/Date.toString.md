@@ -1,7 +1,7 @@
 # Date\.toString \(Function\)
 **Instance Function Of:** `std::Date`
 
-## toString\(\)
+### toString\(\)
 
 
 **Parameters:**

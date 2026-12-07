@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## resumeAllSounds\(\)
+### resumeAllSounds\(\)
 
 
 **Parameters:**

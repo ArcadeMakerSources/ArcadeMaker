@@ -1,7 +1,7 @@
 # ArrayIterator\.getValue \(Function\)
 **Instance Function Of:** `std::ArrayIterator`
 
-## getValue\(\)
+### getValue\(\)
 Gets the current element\.
 
 **Parameters:**

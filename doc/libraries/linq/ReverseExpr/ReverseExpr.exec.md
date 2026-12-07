@@ -1,7 +1,7 @@
 # ReverseExpr\.exec \(Function\)
 **Instance Function Of:** `linq::ReverseExpr`
 
-## exec\(\)
+### exec\(\)
 Gets the next item in reversed order, or the end sentinel if there are no more items\.
 On the first call, all of the items are loaded\.
 

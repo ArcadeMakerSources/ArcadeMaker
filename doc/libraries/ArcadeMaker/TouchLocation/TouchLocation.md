@@ -3,10 +3,13 @@
 
 
 
+## Constructors:
+_This class does not define public constructors._
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
-|TouchLocation\.ctor\(\)||
+|---------|---------|
 |id||
 |state||
 |x||
@@ -15,4 +18,4 @@
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|

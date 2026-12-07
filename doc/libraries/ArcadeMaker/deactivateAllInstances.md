@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## deactivateAllInstances\(\)
+### deactivateAllInstances\(\)
 
 
 **Parameters:**

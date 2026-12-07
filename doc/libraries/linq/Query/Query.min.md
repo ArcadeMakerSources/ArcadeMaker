@@ -1,7 +1,7 @@
 # Query\.min \(Function\)
 **Instance Function Of:** `linq::Query`
 
-## min\(\)
+### min\(\)
 Gets the minimum item of the query\.
 
 **Parameters:**

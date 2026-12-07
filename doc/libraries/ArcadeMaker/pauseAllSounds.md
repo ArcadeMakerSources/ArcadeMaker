@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## pauseAllSounds\(\)
+### pauseAllSounds\(\)
 
 
 **Parameters:**

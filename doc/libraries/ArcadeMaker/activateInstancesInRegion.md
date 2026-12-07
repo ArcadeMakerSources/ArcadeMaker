@@ -2,24 +2,24 @@
 **Namespace:** `ArcadeMaker`
 
 
-## activateInstancesInRegion\(p1?, p2?, p3?, p4?\)
+### activateInstancesInRegion\(p1?, p2?, p3?, p4?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 |p2|Yes||
 |p3|Yes||
 |p4|Yes||
 
 
-## activateInstancesInRegion\(p1?, p2?, p3?, p4?, p5?\)
+### activateInstancesInRegion\(p1?, p2?, p3?, p4?, p5?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 |p2|Yes||
 |p3|Yes||
@@ -27,12 +27,12 @@
 |p5|Yes||
 
 
-## activateInstancesInRegion\(p1?, p2?, p3?, p4?, p5?, p6?\)
+### activateInstancesInRegion\(p1?, p2?, p3?, p4?, p5?, p6?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 |p2|Yes||
 |p3|Yes||

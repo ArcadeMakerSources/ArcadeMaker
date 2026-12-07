@@ -1,12 +1,12 @@
 # XmlSerializer\.err \(Function\)
 **Instance Function Of:** `xml::XmlSerializer`
 
-## err\(msg\)
+### err\(msg\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |msg|No||
 
 

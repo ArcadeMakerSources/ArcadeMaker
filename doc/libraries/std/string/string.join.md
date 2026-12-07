@@ -1,21 +1,21 @@
 # string\.join \(Function\)
 **Static Function Of:** `std::string`
 
-## join\(strings\)
+### join\(strings\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |strings|No||
 
 
-## join\(strings, splitWith\)
+### join\(strings, splitWith\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |strings|No||
 |splitWith|No||
 

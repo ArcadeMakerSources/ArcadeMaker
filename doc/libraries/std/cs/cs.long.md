@@ -1,12 +1,12 @@
 # cs\.long \(Function\)
 **Static Function Of:** `std::cs`
 
-## long\(n\)
+### long\(n\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |n|No||
 
 

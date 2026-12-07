@@ -1,7 +1,7 @@
 # ShuffleExpr\.loadBuffer \(Function\)
 **Instance Function Of:** `linq::ShuffleExpr`
 
-## loadBuffer\(\)
+### loadBuffer\(\)
 Reads all of the items from the previous expression into the buffer\.
 
 **Parameters:**

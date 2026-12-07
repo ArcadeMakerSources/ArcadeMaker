@@ -1,7 +1,7 @@
 # XmlReader\.read \(Function\)
 **Instance Function Of:** `xml::XmlReader`
 
-## read\(\)
+### read\(\)
 
 
 **Parameters:**

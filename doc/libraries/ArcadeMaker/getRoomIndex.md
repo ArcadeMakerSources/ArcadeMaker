@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## getRoomIndex\(\)
+### getRoomIndex\(\)
 
 
 **Parameters:**

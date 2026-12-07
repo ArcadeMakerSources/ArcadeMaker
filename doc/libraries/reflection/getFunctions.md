@@ -2,12 +2,12 @@
 **Namespace:** `reflection`
 
 
-## getFunctions\(type\)
+### getFunctions\(type\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |type|No||
 
 

@@ -1,7 +1,7 @@
 # XmlNode\.getAttrStr \(Function\)
 **Instance Function Of:** `xml::XmlNode`
 
-## getAttrStr\(\)
+### getAttrStr\(\)
 
 
 **Parameters:**

@@ -2,12 +2,12 @@
 **Namespace:** `reflection`
 
 
-## getCtorAttr\(type, paramsCount\)
+### getCtorAttr\(type, paramsCount\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |type|No||
 |paramsCount|No||
 

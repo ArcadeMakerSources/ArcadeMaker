@@ -2,12 +2,12 @@
 **Namespace:** `reflection`
 
 
-## setProperty\(inst, name, value?\)
+### setProperty\(inst, name, value?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |inst|No||
 |name|No||
 |value|Yes||

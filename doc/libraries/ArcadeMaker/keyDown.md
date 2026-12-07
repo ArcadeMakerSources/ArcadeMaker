@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-## keyDown\(p1?\)
+### keyDown\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 

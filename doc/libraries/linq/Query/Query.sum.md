@@ -1,7 +1,7 @@
 # Query\.sum \(Function\)
 **Instance Function Of:** `linq::Query`
 
-## sum\(\)
+### sum\(\)
 Gets the sum of the items of the query\.
 
 **Parameters:**

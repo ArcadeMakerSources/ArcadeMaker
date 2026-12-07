@@ -3,15 +3,21 @@
 
 
 
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.stream)||
+
+
+
 ## Instance Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |readDoc\(\)||
 |parseNode\(\) \(\+1 overloads\)||
 |expectNext\(\)||
 |next\(\)||
 |read\(\)||
-|XmlReader\.ctor\(this\.stream\)||
 |parseAttr\(first?\)||
 |parseComment\(startFromI2\)||
 |err\(msg\)||
@@ -25,6 +31,6 @@
 
 ## Static Members:
 |Name|Summary|
-|------|------|
+|---------|---------|
 |isWhiteSpc\(chr\)||
 |unescape\(str\)||

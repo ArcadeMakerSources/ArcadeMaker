@@ -1,7 +1,7 @@
 # Query\.max \(Function\)
 **Instance Function Of:** `linq::Query`
 
-## max\(\)
+### max\(\)
 Gets the maximum item of the query\.
 
 **Parameters:**

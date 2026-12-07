@@ -1,7 +1,7 @@
 # LinkedList\.clear \(Function\)
 **Instance Function Of:** `std::LinkedList`
 
-## clear\(\)
+### clear\(\)
 Removes all of the elements from the list\.
 
 **Parameters:**

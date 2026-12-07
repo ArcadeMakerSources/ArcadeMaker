@@ -16,6 +16,9 @@ class Document
         Row = row;
     }
 
+    public static string LibrariesDocDirectory =>
+        Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent!.FullName, "doc", "libraries");
+
     public void Save(string filename)
     {
         string dir = Path.GetDirectoryName(filename)!;
@@ -29,8 +32,8 @@ class Document
     {
         foreach (var defsPerNs in interpreter.definations.GroupBy(d => d.Namespace))
         {
-            var mainDir = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent;
-            string nsDir = Path.Combine(mainDir!.FullName, "doc", "libraries", defsPerNs.Key ?? "global");
+            var docLibDir = LibrariesDocDirectory;
+            string nsDir = Path.Combine(docLibDir, defsPerNs.Key ?? "global");
 
             foreach (var overloads in defsPerNs.OfType<FuncDefSpan>().GroupBy(f => f.Name))
             {
@@ -55,10 +58,14 @@ class Document
                     // for classes, generate member functions
                     if (def is ClassDefSpan cls)
                     {
-                        foreach (var overloads in cls.Funcs.GroupBy(f => f.Name))
+                        foreach (var overloads in cls.Funcs
+                            .Where(f => !f.Private && f is not ConstructorDefSpan { Static: true })
+                            .GroupBy(f => f.Name))
                         {
+                            bool isCtor = overloads.First() is ConstructorDefSpan;
+
                             string overloadsDoc = GenerateForFunc(overloads);
-                            SaveDoc(new(overloadsDoc), Path.Combine(file, $"{cls.Name}.{overloads.Key}.md"));
+                            SaveDoc(new(overloadsDoc), Path.Combine(file, $"{cls.Name}.{(isCtor ? ConstructorDefSpan.Keyword : overloads.Key)}.md"));
                         }
                         file = Path.Combine(file, cls.Name + ".md");
                     }
@@ -109,6 +116,7 @@ class Document
         FuncDefSpan previewFunc =
             funcs.FirstOrDefault() ??
             throw new ArgumentException("The array must contain at least 1 function.", paramName: nameof(funcs));
+        bool isCtor = previewFunc is ConstructorDefSpan;
 
         StringBuilder sb = new();
 
@@ -120,8 +128,16 @@ class Document
         }
         else
         {
-            sb.AppendLine("# " + MD.Escape($"{definingClass.Name}.{previewFunc.Name} (Function)"));
-            sb.AppendLine($"**{(previewFunc.Static ? "Static" : "Instance")} Function Of:** `{MD.Escape(previewFunc.Def.GetExpTypeName(false))}`");
+            string parentTitle =
+                isCtor ?
+                "Constructor Of" :
+                $"{(previewFunc.Static ? "Static" : "Instance")} Function Of";
+
+            if (isCtor)
+                sb.AppendLine("# " + MD.Escape(definingClass.Name) + " Constructor");
+            else
+                sb.AppendLine("# " + MD.Escape($"{definingClass.Name}.{previewFunc.Name} (Function)"));
+            sb.AppendLine($"**{parentTitle}:** `{MD.Escape(previewFunc.Def.GetExpTypeName(false))}`");
         }
 
         // overloads
@@ -129,7 +145,7 @@ class Document
         sb.AppendLine();
         foreach (FuncDefSpan func in funcs.OrderBy(f => f.Args.Length))
         {
-            sb.AppendLine("## " + MD.Escape(func.GetSignature(false)));
+            sb.AppendLine("### " + MD.Escape(isCtor ? (ConstructorDefSpan.Keyword + func.GetParamsSignature()) : func.GetSignature(false)));
             WriteSummary(sb, func);
 
             // parameters
@@ -142,7 +158,7 @@ class Document
             {
                 if (func.Args.Length == 0)
                 {
-                    sb.AppendLine($"_This {(overloadsCount >= 2 ? "overload" : "function")} does not take any argument._");
+                    sb.AppendLine($"_This {(overloadsCount >= 2 ? "overload" : "function")} does not take any arguments._");
                     return;
                 }
 
@@ -154,9 +170,9 @@ class Document
                 // and mention the number of existing overloads
                 foreach (var param in func.Args)
                 {
-                    table.Content[NameCol].Add(MD.Escape(param.Name));
-                    table.Content[NullableCol].Add(param.NotNull ? "No" : "Yes");
-                    table.Content[SummaryCol].Add(MD.Escape(param.GetSummary() ?? ""));
+                    table.Add(NameCol, MD.Escape(param.Name));
+                    table.Add(NullableCol, param.NotNull ? "No" : "Yes");
+                    table.Add(SummaryCol, MD.Escape(param.GetSummary() ?? ""));
                 }
 
                 table.Write(sb);
@@ -177,6 +193,10 @@ class Document
 
         // members table
         sb.AppendLine();
+        sb.AppendLine("## Constructors:");
+        WriteCtorsTable();
+        sb.AppendLine();
+        sb.AppendLine();
         sb.AppendLine("## Instance Members:");
         WriteMembersTable(false);
         sb.AppendLine();
@@ -195,36 +215,74 @@ class Document
             // add the functions rows. when there are any overloads, only pick the one with the fewest params,
             // and mention the number of existing overloads
             foreach (var funcOverloads in cls.Funcs
-                .Where(f => f.Static == statics)
+                .Where(f => f.Static == statics && !f.Private && f is not ConstructorDefSpan)
                 .OrderBy(f => f.Args.Length)
                 .GroupBy(f => f.Name))
             {
                 string fname =
                     funcOverloads.First().GetSignature(false) +
                     (funcOverloads.Count() is >= 2 and var cnt ? $" (+{cnt - 1} overloads)" : "");
-                table.Content[NameCol].Add(MD.Escape(fname));
-                table.Content[SummaryCol].Add(MD.Escape(funcOverloads.First().GetSummary() ?? ""));
+                table.Add(NameCol, MD.Escape(fname));
+                table.Add(SummaryCol, MD.Escape(funcOverloads.First().GetSummary() ?? ""));
             }
 
             // add the properties rows
             if (statics)
             {
-                foreach (Variable prop in cls.Vars.OrderBy(p => p.Name))
+                foreach (Variable prop in cls.Vars.Where(p => !p.Private).OrderBy(p => p.Name))
                 {
-                    table.Content[NameCol].Add(MD.Escape(prop.Name));
-                    table.Content[SummaryCol].Add(MD.Escape((prop as ICanSetAttr)?.GetSummary() ?? ""));
+                    table.Add(NameCol, MD.Escape(prop.Name));
+                    table.Add(SummaryCol, MD.Escape((prop as ICanSetAttr)?.GetSummary() ?? ""));
                 }
             }
             else
             {
-                foreach (Property prop in cls.Props.OrderBy(p => p.Name))
+                foreach (Property prop in cls.Props.Where(p => !p.Private).OrderBy(p => p.Name))
                 {
-                    table.Content[NameCol].Add(MD.Escape(prop.Name));
-                    table.Content[SummaryCol].Add(MD.Escape(prop.GetSummary() ?? ""));
+                    table.Add(NameCol, MD.Escape(prop.Name));
+                    table.Add(SummaryCol, MD.Escape(prop.GetSummary() ?? ""));
                 }
             }
 
             table.Write(sb);
+        }
+
+        void WriteCtorsTable()
+        {
+            const string SignatureCol = "Signature", SummaryCol = "Summary";
+
+            MD.Table table = new(SignatureCol, SummaryCol);
+
+            // are there any ctors, even private ones?
+            bool hasAny = cls.Funcs.Where(f => f is ConstructorDefSpan { Static: false }).Any();
+            bool tableEmpty = true;
+
+            if (hasAny)
+            {
+                foreach (var ctor in cls.Funcs.OfType<ConstructorDefSpan>().Where(c => !c.Private))
+                {
+                    table.Add(SignatureCol, ConstructorDefSpan.Keyword + ctor.GetParamsSignature());
+                    table.Add(SummaryCol, ctor.GetSummary() ?? "");
+                    tableEmpty = false;
+                }
+            }
+            else
+            {
+                table.Add(SignatureCol, ConstructorDefSpan.Keyword + "()");
+                table.Add(SummaryCol, "(Default constructor).");
+                tableEmpty = false;
+            }
+
+            if (tableEmpty)
+            {
+                sb.Append("_This class does not define public constructors._");
+            }
+            else
+            {
+                table.Write(sb);
+            }
+
+            sb.AppendLine();
         }
     }
 
@@ -257,8 +315,8 @@ class Document
             // and mention the number of existing overloads
             foreach (var param in attr.Params)
             {
-                table.Content[NameCol].Add(MD.Escape(param.Name));
-                table.Content[TypeCol].Add(MD.Escape(param.GetPrintableTypeName()));
+                table.Add(NameCol, MD.Escape(param.Name));
+                table.Add(TypeCol, MD.Escape(param.GetPrintableTypeName()));
             }
 
             table.Write(sb);
@@ -288,19 +346,20 @@ class Document
 
     private static class MD
     {
-        public static string Escape(string text)
+        public static string Escape(string text, bool skipBacktics = true)
         {
             if (text.Length == 0)
                 return text;
 
-            const string specials = "\\`*_{}[]()#+-.!";
+            const string specials = "\\*_{}[]()#+-.!";
+            const string specialsWithBackstick = $"{specials}`";
 
             StringBuilder sb = new(text);
 
             int i = 0;
             foreach (char c in text)
             {
-                if (specials.Contains(c))
+                if ((skipBacktics ? specials : specialsWithBackstick).Contains(c))
                 {
                     sb.Insert(i, '\\');
                     i++; // we must update the index to keep sync with the original string
@@ -313,12 +372,15 @@ class Document
 
         public class Table
         {
-            public Dictionary<string, List<string>> Content { get; } = new();
+            private Dictionary<string, List<string>> Content { get; } = new();
+
+            public void Add(string col, string value) =>
+                Content[col].Add(value.Replace('\n', ' '));
+
+            public int RowsCount => Content.Count >= 1 ? Content.First().Value.Count : 0;
 
             /// <summary>
             /// Inits a new table with the given column names.
-            /// To add a new row, add a value to the end of each column,
-            /// e.g. <code>table["name"].Add("Ben"); table["age"].Add("22");</code>
             /// </summary>
             public Table(params IEnumerable<string> cols)
             {
@@ -339,7 +401,7 @@ class Document
 
                 // dashes
                 Seperator();
-                sb.AppendJoin('|', Content.Keys.Select(_ => "------"));
+                sb.AppendJoin('|', Content.Keys.Select(_ => "---------"));
                 Seperator();
                 sb.AppendLine();
 

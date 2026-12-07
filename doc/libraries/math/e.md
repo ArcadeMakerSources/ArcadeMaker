@@ -2,7 +2,7 @@
 **Namespace:** `math`
 
 
-## e\(\)
+### e\(\)
 
 
 **Parameters:**

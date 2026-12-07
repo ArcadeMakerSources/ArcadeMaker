@@ -2,12 +2,12 @@
 **Namespace:** `reflection`
 
 
-## getConstructors\(type\)
+### getConstructors\(type\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |type|No||
 
 

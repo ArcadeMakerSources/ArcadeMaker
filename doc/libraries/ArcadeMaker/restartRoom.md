@@ -2,7 +2,7 @@
 **Namespace:** `ArcadeMaker`
 
 
-## restartRoom\(\)
+### restartRoom\(\)
 
 
 **Parameters:**

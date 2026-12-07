@@ -1,7 +1,7 @@
 # Query\.exec \(Function\)
 **Instance Function Of:** `linq::Query`
 
-## exec\(\)
+### exec\(\)
 Gets the next item of the source collection, or the end sentinel if there are no more items\.
 
 **Parameters:**

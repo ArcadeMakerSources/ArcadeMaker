@@ -1,7 +1,7 @@
 # XmlDoc\.getContent \(Function\)
 **Instance Function Of:** `xml::XmlDoc`
 
-## getContent\(\)
+### getContent\(\)
 
 
 **Parameters:**

@@ -1,7 +1,7 @@
 # Dictionary\.clear \(Function\)
 **Instance Function Of:** `std::Dictionary`
 
-## clear\(\)
+### clear\(\)
 Removes all of the keys and values from the dictionary\.
 
 **Parameters:**

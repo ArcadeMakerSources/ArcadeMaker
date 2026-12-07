@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-## getViewFollowingHBor\(p1?\)
+### getViewFollowingHBor\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
-|------|------|------|
+|---------|---------|---------|
 |p1|Yes||
 
 
