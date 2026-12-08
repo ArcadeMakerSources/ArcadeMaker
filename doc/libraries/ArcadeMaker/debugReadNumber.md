@@ -6,7 +6,7 @@
 
 
 **Parameters:**
-_This overload does not take any argument._
+_This overload does not take any arguments._
 
 ### debugReadNumber\(p1?\)
 

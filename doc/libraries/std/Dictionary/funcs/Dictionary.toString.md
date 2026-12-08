@@ -1,0 +1,9 @@
+# Dictionary\.toString \(Function\)
+**Instance Function Of:** `std::Dictionary`
+
+### toString\(\)
+Returns a string representation of the dictionary, in the format `\[key: value, key: value\]`\.
+
+**Parameters:**
+_This function does not take any arguments._
+

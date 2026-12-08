@@ -9,7 +9,7 @@ A query expression which keeps only the items that also appear in another collec
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.next, this.end, this.other)|Initializes a new intersect expression.   |
+|constructor(this.next, this.end, this.other)|Initializes a new intersect expression.|
 
 
 
@@ -17,9 +17,9 @@ A query expression which keeps only the items that also appear in another collec
 |Name|Summary|
 |---------|---------|
 |exec\(\)|Gets the next item that also appears in the other collection, or the end sentinel if there are no more items\.|
-|end||
-|next||
-|other||
+|end|The sentinel value which marks the end of the query\.|
+|next|The previous expression in the chain\.|
+|other|The collection to intersect with\. After construction it holds the values of the collection, without duplicates\.|
 
 
 ## Static Members:

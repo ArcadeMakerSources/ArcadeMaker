@@ -65,7 +65,7 @@ class Document
                             bool isCtor = overloads.First() is ConstructorDefSpan;
 
                             string overloadsDoc = GenerateForFunc(overloads);
-                            SaveDoc(new(overloadsDoc), Path.Combine(file, $"{cls.Name}.{(isCtor ? ConstructorDefSpan.Keyword : overloads.Key)}.md"));
+                            SaveDoc(new(overloadsDoc), Path.Combine(file, "funcs", $"{cls.Name}.{(isCtor ? ConstructorDefSpan.Keyword : overloads.Key)}.md"));
                         }
                         file = Path.Combine(file, cls.Name + ".md");
                     }

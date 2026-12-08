@@ -8,7 +8,7 @@ Iterates over an instance of a \.NET type which implements `System\.Collections\
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.value)|Initializes a new iterator for the given .NET value. Throws an `Exception` if the value does not implement `System.Collections.IEnumerable`. |
+|constructor(this.value)|Initializes a new iterator for the given .NET value. Throws an `Exception` if the value does not implement `System.Collections.IEnumerable`.|
 
 
 
@@ -17,8 +17,8 @@ Iterates over an instance of a \.NET type which implements `System\.Collections\
 |---------|---------|
 |next\(\)|Moves to the next element\. Returns whether there is a current element\.|
 |getValue\(\)|Gets the current element\.|
-|it||
-|value||
+|it|The \.NET enumerator used for the iteration\.|
+|value|The \.NET value to iterate over\.|
 
 
 ## Static Members:

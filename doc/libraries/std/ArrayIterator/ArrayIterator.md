@@ -17,8 +17,8 @@ Iterates over the elements of an `Array`\.
 |---------|---------|
 |next\(\)|Moves to the next element\. Returns whether there is a current element\.|
 |getValue\(\)|Gets the current element\.|
-|arr||
-|i||
+|arr|The array to iterate over\.|
+|i|The index of the current element\.|
 
 
 ## Static Members:

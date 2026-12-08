@@ -415,7 +415,6 @@ class string (@Iterator const chars private)
 /// Defines different types of string comparers.
 class StringComparer ()
 {
-    /// Prevents instantiation of this class.
     private constructor() {}
     
     /// Compares two strings using ordinal (binary) sort rules. Returns 0 if they are equal.
@@ -460,18 +459,12 @@ class Exception (msg, type, const source, const line, const col, data)
     static const STACK_OVERFLOW          = "STACK_OVERFLOW"
     
     /// Initializes a new exception with a type and a message.
-    /// @type: The kind of the error.
-    /// @msg: The error message.
     constructor(this.type?, this.msg);
 
     /// Initializes a new exception with a message.
-    /// @msg: The error message.
     constructor(this.msg);
 
     /// Initializes a new exception with a type, a message and additional data.
-    /// @type: The kind of the error.
-    /// @msg: The error message.
-    /// @data: Additional data to attach to the error.
     constructor(this.type?, this.msg, this.data?);
 }
 
@@ -479,7 +472,6 @@ class Exception (msg, type, const source, const line, const col, data)
 @Iterable
 class ExternTypeValue ()
 {
-    /// Prevents instantiation of this class.
     private constructor() {}
     
     /// Returns the string representation of the underlying .NET value.
@@ -490,7 +482,8 @@ class ExternTypeValue ()
         return _this.toString()
     }
     
-    /// Gets an object that can iterate on the underlying .NET value. It must implement `System.Collections.IEnumerable`.
+    /// Gets an object that can iterate on the underlying .NET value.
+    /// It must implement `System.Collections.IEnumerable`.
     func getIterator() => new ExternTypeValueIterator(this)
 }
 
@@ -505,7 +498,6 @@ class ExternTypeValueIterator (const value, const it)
 {
     /// Initializes a new iterator for the given .NET value.
     /// Throws an `Exception` if the value does not implement `System.Collections.IEnumerable`.
-    /// @value: The .NET value to iterate over.
     constructor(this.value)
     {
         if value is not DotnetIEnumerable
@@ -575,12 +567,8 @@ class Type (const name, const fullName, const def private)
 @Iterable
 class List (@Iterator array private) 
 {
-    /// Initializes a new list which uses the given array.
-    /// @arr: The array holding the initial elements of the list.
-    constructor (arr) 
-    {
-        array = arr
-    }
+    /// Initializes a new list which uses the given array..
+    constructor(this.array);
     
     /// Initializes a new empty list.
     constructor() 
@@ -906,7 +894,6 @@ class LinkedList (first)
 class LinkedListNodesIteratorFactory (const ls)
 {
     /// Initializes a new factory for the given linked list.
-    /// @ls: The linked list whose nodes are iterated.
     constructor(...);
     
     /// Gets an object that can iterate on the nodes of the list.
@@ -931,8 +918,6 @@ class LinkedListIterator (node, iterateNodes)
     }
     
     /// Initializes a new iterator starting from the given node.
-    /// @node: The node before the first element to iterate.
-    /// @iterateNodes: Whether the iterator yields the nodes themselves (true) or their values (false).
     constructor(...);
     
     /// Moves to the next node. Returns whether there is a current node.
@@ -952,8 +937,6 @@ class LinkedListIterator (node, iterateNodes)
 class KeyValuePair (key, @NullableArg value)
 {
     /// Initializes a new key-value pair.
-    /// @key: The key.
-    /// @value: The value associated with the key.
     constructor(...);
 }
 
@@ -1054,7 +1037,6 @@ class Dictionary (const keys private, const values private)
 class DictionaryIterator(const dictionary, i)
 {
     /// Initializes a new iterator positioned before the first pair of the given dictionary.
-    /// @dictionary: The dictionary to iterate over.
     constructor(this.dictionary)
     {
         i = 0 - 1
@@ -1071,15 +1053,18 @@ class DictionaryIterator(const dictionary, i)
     func getValue() => new KeyValuePair(dictionary.keys[i], dictionary.values[i])
 }
 
-/// Defines the primitive types of the language.
+/// Represents the primitive types of the language.
 enum Primitive
 {
     /// A boolean value.
     _bool,
+
     /// A single character.
     _char,
+
     /// A number.
     _number,
+
     /// A function.
     _func
 }
@@ -1096,22 +1081,9 @@ enum Primitive
 class Date (year, month, day, hour, minute, sec, millis, nanos)
 {
     /// Initializes a new date with all of its fields.
-    /// @year: The year.
-    /// @month: The month.
-    /// @day: The day of the month.
-    /// @hour: The hour.
-    /// @minute: The minute.
-    /// @sec: The second.
-    /// @millis: The millisecond.
-    /// @nanos: The nanosecond.
     constructor(...);
 
     /// Initializes a new date from the given year, month, day, hour and minute. The seconds, milliseconds and nanoseconds are set to 0.
-    /// @year: The year.
-    /// @month: The month.
-    /// @day: The day of the month.
-    /// @hour: The hour.
-    /// @minute: The minute.
     constructor(this.year, this.month, this.day, this.hour, this.minute)
     {
         sec = 0

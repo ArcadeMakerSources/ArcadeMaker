@@ -1116,15 +1116,16 @@ class WhiteSpaceSpan : Span
     internal WhiteSpaceSpan(string txt) : base(txt) { }
 }
 
-class CommentSpan : Span
+class DocCommentSpan : Span
 {
-    private readonly bool multiLine;
-    internal CommentSpan(string comment, bool multiLine = false) : base(comment)
+    public string Summary { get; }
+    public Dictionary<string, string> ParamsSummary { get; } = [];
+    internal DocCommentSpan(string summary) : base("/// " + summary)
     {
-        this.multiLine = multiLine;
+        this.Summary = summary;
     }
 
-    internal override string FullText => multiLine ? ("/*" + Text + "*/") : ("//" + Text);
+    internal override string FullText => "/// " + Summary;
 }
 
 public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMember, IExpItem, INamedValue

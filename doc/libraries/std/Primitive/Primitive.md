@@ -1,7 +1,7 @@
 # Primitive \(class\)
 **Namespace:** `std`
 
-
+Represents the primitive types of the language\.
 
 ## Constructors:
 |Signature|Summary|
@@ -19,7 +19,7 @@
 |Name|Summary|
 |---------|---------|
 |getValueName\(p1?\)||
-|\_bool||
-|\_char||
-|\_func||
-|\_number||
+|\_bool|A boolean value\.|
+|\_char|A single character\.|
+|\_func|A function\.|
+|\_number|A number\.|

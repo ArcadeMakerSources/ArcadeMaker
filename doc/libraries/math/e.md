@@ -6,5 +6,5 @@
 
 
 **Parameters:**
-_This function does not take any argument._
+_This function does not take any arguments._
 

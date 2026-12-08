@@ -12,7 +12,7 @@ public partial class Interpreter
 {
     private bool allowThrow = false;
 
-    private List<Span> readValue_codeRecord = null;
+    private List<Span>? readValue_codeRecord = null;
     private object ReadValue(out Span[] src, Span firstSpan = null, bool allowUnknownVars = false, bool oconst = false)
     {
         bool deleteRecord = readValue_codeRecord == null;

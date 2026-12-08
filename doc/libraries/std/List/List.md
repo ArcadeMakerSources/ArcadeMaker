@@ -7,7 +7,7 @@ Represents a muttable collection\.
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(arr)|Initializes a new list which uses the given array. |
+|constructor(this.array)|Initializes a new list which uses the given array..|
 |constructor()|Initializes a new empty list.|
 
 
@@ -17,9 +17,9 @@ Represents a muttable collection\.
 |---------|---------|
 |getIterator\(\)|Gets an object that can iterate on the elements of this list\.|
 |clear\(\)|Removes all of the elements from the list\.|
-|toArray\(\)||
+|toArray\(\)|Returns a copy of the elements of the list as an array\.|
 |count\(\)|Gets the number of elements in the list\.|
-|toString\(\)||
+|toString\(\)|Returns a string representation of the list, in the format `\[a, b, c\]`\.|
 |print\(\)|Prints the string representation of the list to the console\.|
 |add\(val?\)|Adds a value to the end of the list\. |
 |addRange\(arr\)|Adds a collection of values to the end of the list\. |

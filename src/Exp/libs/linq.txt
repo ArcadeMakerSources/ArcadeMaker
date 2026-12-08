@@ -14,7 +14,6 @@ namespace linq:
 class Query (col, it, expr, end, lastExpr)
 {
     /// Initializes a new query of the given collection.
-    /// @this.col: The collection to query.
     constructor(this.col)
     {
         expr = new List()
@@ -59,8 +58,7 @@ class Query (col, it, expr, end, lastExpr)
         return this
     }
     
-    /// Filters the items of the query, keeping only items of the given type.
-    /// Throws an `Exception` if the given number is not a valid `std::Primitive` value.
+    /// Filters the items of the query, keeping only items of the given type / primitive.
     /// @type: The type to keep. Either a `std::Type` or a `std::Primitive` value.
     func ofType(type)
     {
@@ -516,9 +514,6 @@ class QueryIterator (expr, end, current)
 class SelectExpr (next, end, d)
 {
     /// Initializes a new select expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
-    /// @d: The projection function.
     constructor(...);
     
     /// Gets the next projected item, or the end sentinel if there are no more items.
@@ -536,9 +531,6 @@ class SelectExpr (next, end, d)
 class WhereExpr (next, end, d)
 {
     /// Initializes a new where expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
-    /// @d: The condition function.
     constructor(...);
     
     /// Gets the next item that matches the condition, or the end sentinel if there are no more items.
@@ -561,9 +553,6 @@ class WhereExpr (next, end, d)
 class AppendRangeExpr (next, end, col, colIt)
 {
     /// Initializes a new append expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
-    /// @col: The collection of values to append.
     constructor(this.next, this.end, this.col);
     
     /// Gets the next item, first from the previous expression and then from the appended collection, or the end sentinel if there are no more items.
@@ -593,10 +582,6 @@ class AppendRangeExpr (next, end, col, colIt)
 class OrderByExpr (next, end, d, comparer, orderedLs, i)
 {
     /// Initializes a new order-by expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
-    /// @d: A function that returns the value to sort by for an item.
-    /// @comparer: A custom comparison function. Can be null.
     constructor(this.next, this.end, this.d, this.comparer?)
     {
         i = 0
@@ -658,12 +643,6 @@ class OrderByExpr (next, end, d, comparer, orderedLs, i)
 class JoinExpr (next, end, range2, selector1, selector2, resultSel)
 {
     /// Initializes a new join expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
-    /// @range2: The collection to join with.
-    /// @selector1: A function that returns the key of an item of the query.
-    /// @selector2: A function that returns the key of an item of the joined collection.
-    /// @resultSel: A function that returns the result for a matching pair of items.
     constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel);
     
     /// Gets the next joined result, or the end sentinel if there are no more items.
@@ -694,9 +673,6 @@ class JoinExpr (next, end, range2, selector1, selector2, resultSel)
 class IntersectExpr (next, end, other)
 {
     /// Initializes a new intersect expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
-    /// @other: The collection to intersect with.
     constructor(...)
     {
         // convert other to a list, excluding duplicates
@@ -732,8 +708,6 @@ class IntersectExpr (next, end, other)
 class Group (key, items) 
 { 
     /// Initializes a new group.
-    /// @key: The key shared by the items of the group.
-    /// @items: The items of the group.
     constructor(...); 
 }
 
@@ -746,9 +720,6 @@ class Group (key, items)
 class GroupByExpr (next, end, keySel, groups, i)
 {
     /// Initializes a new group-by expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
-    /// @keySel: A function that returns the key of an item.
     constructor(this.next, this.end, this.keySel)
     {
         i = 0
@@ -803,8 +774,6 @@ class GroupByExpr (next, end, keySel, groups, i)
 class ReverseExpr (next, end, buffer, i)
 {
     /// Initializes a new reverse expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
     constructor(this.next, this.end);
     
     /// Gets the next item in reversed order, or the end sentinel if there are no more items.
@@ -848,8 +817,6 @@ class ReverseExpr (next, end, buffer, i)
 class ShuffleExpr (next, end, buffer, blen)
 {
     /// Initializes a new shuffle expression.
-    /// @next: The previous expression in the chain.
-    /// @end: The sentinel value which marks the end of the query.
     constructor(this.next, this.end);
     
     /// Gets a random item out of the items not yet returned, or the end sentinel if there are no more items.

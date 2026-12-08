@@ -12,7 +12,7 @@ public partial class Interpreter
     private Span lastSpan;
     internal IVarSystem ParentVs { get; private set; }
 
-    private Dictionary<ICanSetAttr, string> summaries = new();
+    private Dictionary<ICanSetAttr, DocCommentSpan> summaries = [];
 
     private Span ReadSpan(bool spoiler = false, bool spaces = false, ClassDefSpan def = null, bool singleWord = false, bool @throw = false)
     {
@@ -32,9 +32,64 @@ public partial class Interpreter
         // skip spaces and comments
         if (string.IsNullOrWhiteSpace(textSpan.text) || textSpan.type == SpanType.Space || textSpan.type == SpanType.Comment || textSpan.type == SpanType.MultiLineComment)
         {
+#if DEBUG
+            if (textSpan.type != SpanType.Comment || !text.StartsWith("///"))
+#endif
+                return ReadSpan(spoiler, spaces, def, singleWord, @throw);
+        }
+
+        bool recording = readValue_codeRecord != null;
+        var record_bu = readValue_codeRecord;
+        if (textSpan.type != SpanType.Comment)
+            readValue_codeRecord = null;
+
+        bool recordingOps = readOps_codeRecord != null;
+        var recordOps_bu = readOps_codeRecord;
+
+        Span? span = null;
+        if (textSpan.type == SpanType.Number)
+        {
+            bool isHex = text.StartsWith("0x", ignoreCase: true, null) && text.Length >= 3;
+            if (isHex && int.TryParse(text.Substring(2), NumberStyles.HexNumber, null, out int i))
+                span = new NumberSpan(i);
+            else if (!isHex && double.TryParse(text, out double d))
+                span = new NumberSpan(d);
+            else
+            {
+                Error("Invalid number format.");
+                span = new NumberSpan(0);
+            }
+        }
+        else if (textSpan.type == SpanType.Count)
+        {
+            if (int.TryParse(text.Substring(2), out int i))
+            {
+                span = new CountSpan(i);
+            }
+            else
+            {
+                Error("Invalid number format.");
+                span = new NumberSpan(0);
+            }
+        }
+        else if (textSpan.type == SpanType.DotDotDot)
+            span = new EllipsisSpan();
+        else if (textSpan.type == SpanType.String)
+            span = new StringSpan(text[1..^1].Replace("\\n", "\n").Replace("\\t", "\t").Replace("\\\"", "\"").Replace("\\\\", "\\"));
+        else if (textSpan.type == SpanType.EscapedString)
+            span = new StringSpan(text[2..^1], escaped: true);
+        else if (textSpan.type == SpanType.Char)
+        {
+            string row = text[1..^1].Replace("\\n", "\n").Replace("\\t", "\t").Replace("\\\"", "\"").Replace("\\\\", "\\");
+            if (row.Length != 1)
+                Error("Invalid char format: must contain a single char.", textSpan);
+            span = new CharSpan(row.FirstOrDefault());
+        }
+        else if (textSpan.type == SpanType.Comment)
+        {
             // read summary comments
             string? summaryOfNext = null;
-            Dictionary<string, string> paramsSums = new();
+            Dictionary<string, string> paramsSums = [];
             int i;
             for (i = spansCursor - 1; i < SourceSpans.Length; i++)
             {
@@ -88,69 +143,31 @@ public partial class Interpreter
                 else break;
             }
 
-            var nextSpan = ReadSpan(spoiler, spaces, def, singleWord, @throw);
-            if (summaryOfNext is not null && nextSpan is ICanSetAttr summarizable)
+            var nextSpan = Spoiler();
+            if (summaryOfNext is not null)
             {
-                if (summarizable is FuncDefSpan fn)
+                DocCommentSpan docComment = new(summaryOfNext);
+                foreach (var pair in paramsSums)
+                    docComment.ParamsSummary.TryAdd(pair.Key, pair.Value);
+
+                if (!spoiler && nextSpan is ICanSetAttr summarizable)
                 {
-                    foreach (var psum in paramsSums)
-                    {
-                        var paramSpan = fn.Args.FirstOrDefault(p => p.Name == psum.Key);
-                        if (paramSpan is not null)
-                            summaries.TryAdd(paramSpan, psum.Value);
-                    }
+                    nextSpan = ReadSpan(spoiler, spaces, def, singleWord, @throw);
+                    summarizable = (ICanSetAttr)nextSpan;
+
+                    summaries.TryAdd(summarizable, docComment);
+
+                    return nextSpan;
                 }
-                summaries.TryAdd(summarizable, summaryOfNext);
-            }
-
-            return nextSpan;
-        }
-
-        bool recording = readValue_codeRecord != null;
-        var record_bu = readValue_codeRecord;
-        readValue_codeRecord = null;
-
-        bool recordingOps = readOps_codeRecord != null;
-        var recordOps_bu = readOps_codeRecord;
-
-        Span span = null;
-        if (textSpan.type == SpanType.Number)
-        {
-            bool isHex = text.StartsWith("0x", ignoreCase: true, null) && text.Length >= 3;
-            if (isHex && int.TryParse(text.Substring(2), NumberStyles.HexNumber, null, out int i))
-                span = new NumberSpan(i);
-            else if (!isHex && double.TryParse(text, out double d))
-                span = new NumberSpan(d);
-            else
-            {
-                Error("Invalid number format.");
-                span = new NumberSpan(0);
-            }
-        }
-        else if (textSpan.type == SpanType.Count)
-        {
-            if (int.TryParse(text.Substring(2), out int i))
-            {
-                span = new CountSpan(i);
+                else if (ignoreCanSetTag)
+                {
+                    span = docComment;
+                }
+                else
+                    return ReadSpan(spoiler, spaces, def, singleWord, @throw);
             }
             else
-            {
-                Error("Invalid number format.");
-                span = new NumberSpan(0);
-            }
-        }
-        else if (textSpan.type == SpanType.DotDotDot)
-            span = new EllipsisSpan();
-        else if (textSpan.type == SpanType.String)
-            span = new StringSpan(text[1..^1].Replace("\\n", "\n").Replace("\\t", "\t").Replace("\\\"", "\"").Replace("\\\\", "\\"));
-        else if (textSpan.type == SpanType.EscapedString)
-            span = new StringSpan(text[2..^1], escaped: true);
-        else if (textSpan.type == SpanType.Char)
-        {
-            string row = text[1..^1].Replace("\\n", "\n").Replace("\\t", "\t").Replace("\\\"", "\"").Replace("\\\\", "\\");
-            if (row.Length != 1)
-                Error("Invalid char format: must contain a single char.", textSpan);
-            span = new CharSpan(row.FirstOrDefault());
+                return ReadSpan(spoiler, spaces, def, singleWord, @throw);
         }
         else if (textSpan.type == SpanType.Tag)
         {
@@ -555,7 +572,7 @@ public partial class Interpreter
                             propsp = ReadWord();
                         }
 
-                        Span[] val = null;
+                        Span[]? val = null;
                         if (propsp is SetSymbolSpan)
                         {
                             ReadValue(out val, allowUnknownVars: true);
@@ -616,9 +633,13 @@ public partial class Interpreter
                     Span? ispan = ReadSpan(spaces: false, def: cls);
                     bool statdef = false, prvtdef = false;
                     List<Span[]> tagsCode = [];
-                    while (ispan is TagSpan tag)
+                    DocCommentSpan? docComment = null;
+                    while (ispan is TagSpan or DocCommentSpan)
                     {
-                        tagsCode.Add(tag.Code);
+                        if (ispan is TagSpan tag)
+                            tagsCode.Add(tag.Code);
+                        else if (ispan is DocCommentSpan dcmnt)
+                            docComment = dcmnt;
                         ispan = ReadSpan(spaces: false, def: cls);
                     }
                     ignoreCanSetTag = false;
@@ -657,6 +678,9 @@ public partial class Interpreter
                             Error($"'{textSpan.Document.Namespace}{NamespaceSpecificationSpan.Symbol}{name}' does not contain an instance property with the name '{param.Name}'.", func);
 
                         funcs.Add(func);
+
+                        if (docComment is not null)
+                            summaries.TryAdd(func, docComment);
                     }
                     else if (statdef)
                     {
@@ -664,6 +688,9 @@ public partial class Interpreter
                         stprop.Private = prvtdef;
                         stprop.TagsCode = tagsCode;
                         cls.Vars.Add(stprop);
+
+                        if (docComment is not null)
+                            summaries.TryAdd(stprop, docComment);
                     }
                     else if (ispan == null)
                     {
@@ -723,9 +750,13 @@ public partial class Interpreter
                     ignoreCanSetTag = true;
                     next = ReadSpan();
                     List<Span[]> tagsCode = [];
-                    while (next is TagSpan tag)
+                    DocCommentSpan? docComment = null;
+                    while (next is TagSpan or DocCommentSpan)
                     {
-                        tagsCode.Add(tag.Code);
+                        if (next is TagSpan tag)
+                            tagsCode.Add(tag.Code);
+                        else if (next is DocCommentSpan comment)
+                            docComment = comment;
                         next = ReadWord();
                     }
                     ignoreCanSetTag = false;
@@ -759,7 +790,10 @@ public partial class Interpreter
                     if (evalues.Any(ev => ev.Name == vname))
                         Error(ename + $" already contains a value named '{vname}'.");
 
-                    evalues.Add(new EnumValueSpan(vname, val, specific) { TagsCode = tagsCode });
+                    EnumValueSpan value = new(vname, val, specific) { TagsCode = tagsCode };
+                    evalues.Add(value);
+                    if (docComment is not null)
+                        summaries.TryAdd(value, docComment);
 
                     // expect ',' or '}'
                     if (next is SourceCloserSpan)
@@ -1084,10 +1118,8 @@ public partial class Interpreter
             else if (text == SourceCloserSpan.Symbol)
                 span = new SourceCloserSpan();
         }
-        else if (textSpan.type == SpanType.Comment)
-            span = new CommentSpan(text[2..]);
         else if (textSpan.type == SpanType.MultiLineComment)
-            span = new CommentSpan(text[2..^2], multiLine: true);
+            throw new Exception("Multi-line comment was not skipped at " + nameof(ReadSpan) + "(...).");
         else if (textSpan.type == SpanType.Space)
             span = new WhiteSpaceSpan(text);
 

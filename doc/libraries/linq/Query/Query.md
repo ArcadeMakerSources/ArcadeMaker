@@ -13,7 +13,7 @@ Usually created using `std::q\(col\)`\.
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.col)|Initializes a new query of the given collection. |
+|constructor(this.col)|Initializes a new query of the given collection.|
 
 
 
@@ -40,7 +40,7 @@ Usually created using `std::q\(col\)`\.
 |addExpr\(e\)|Adds an expression to the end of the query chain\. |
 |select\(d\)|Projects each item of the query into a new form\. |
 |where\(d\)|Filters the items of the query by a condition\. |
-|ofType\(type\)|Filters the items of the query, keeping only items of the given type\. Throws an `Exception` if the given number is not a valid `std::Primitive` value\. |
+|ofType\(type\)|Filters the items of the query, keeping only items of the given type / primitive\. |
 |intersect\(col\)|Keeps only the items that also appear in the given collection\. Each item of the given collection can match only once\. |
 |append\(val?\)|Appends a value to the end of the query\. |
 |appendRange\(range\)|Appends a collection of values to the end of the query\. |
@@ -51,11 +51,11 @@ Usually created using `std::q\(col\)`\.
 |elementAt\(i\)|Gets the item at the given index\. Throws an `Exception` if the index is out of range\. |
 |elementAtOrNull\(i\)|Gets the item at the given index, or null if the index is out of range\. |
 |join\(range, sel1, sel2, resultSel\)|Correlates the items of the query with the items of another collection, based on matching keys\.    |
-|col||
-|end||
-|expr||
-|it||
-|lastExpr||
+|col|The collection being queried\.|
+|end|A sentinel value returned by expressions when there are no more items\.|
+|expr|The list of query expressions added so far\.|
+|it|The iterator of the source collection, used during execution\.|
+|lastExpr|The last expression in the chain, which is executed to get the next item of the query\.|
 
 
 ## Static Members:

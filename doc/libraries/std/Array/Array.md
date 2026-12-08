@@ -6,7 +6,7 @@ Represents a collection of objects with a fixed size\.
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(len)||
+|constructor(len)|Initializes a new array with the given length. |
 
 
 

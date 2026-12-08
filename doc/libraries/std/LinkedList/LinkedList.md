@@ -27,7 +27,7 @@ Represents a collection of nodes where each node points to the next one\.
 |set\(i, val?\)|Sets the value at the given index\.  |
 |insert\(i, val?\)|Inserts a value at the given index\.  |
 |insertRange\(i, range\)|Inserts a collection of values at the given index\. Throws an `Exception` if the index is out of range\.  |
-|first||
+|first|The first node of the list, or null if the list is empty\.|
 
 
 ## Static Members:
