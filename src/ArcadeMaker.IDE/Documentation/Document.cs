@@ -324,7 +324,7 @@ class Document
             foreach (var param in attr.Params)
             {
                 table.Add(NameCol, MD.Escape(param.Name));
-                table.Add(TypeCol, MD.Escape(param.GetPrintableTypeName()));
+                table.Add(TypeCol, '`' + param.GetPrintableTypeName() + '`');
             }
 
             table.Write(sb);

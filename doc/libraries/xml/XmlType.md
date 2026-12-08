@@ -6,4 +6,4 @@
 ## Parameters:
 |Name|Type|
 |---------|---------|
-|type|number|
+|type|`number`|

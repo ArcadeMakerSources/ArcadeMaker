@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### acosh\(p0?\)
+### acosh\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p0|Yes||
+|p1|Yes||
 
 

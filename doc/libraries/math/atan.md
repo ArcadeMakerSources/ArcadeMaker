@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### atan\(p0?\)
+### atan\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p0|Yes||
+|p1|Yes||
 
 

@@ -30,7 +30,7 @@ public static class Convert
         {
             var prms = new KeyValuePair<string, string?>[prmsCounts[i]];
             for (int p = 0; p < prms.Length; p++)
-                prms[p] = new($"p{p}", null);
+                prms[p] = new($"p{p + 1}", null);
             overloads[i++] = new(Summary: null, prms);
         }
         return new(invoker, overloads, invokerName, ns ?? attr?.Namespace);

@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### sinh\(p0?\)
+### sinh\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p0|Yes||
+|p1|Yes||
 
 

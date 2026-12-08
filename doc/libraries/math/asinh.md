@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### asinh\(p0?\)
+### asinh\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p0|Yes||
+|p1|Yes||
 
 

@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### sqrt\(p0?\)
+### sqrt\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p0|Yes||
+|p1|Yes||
 
 

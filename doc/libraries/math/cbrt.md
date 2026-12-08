@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### cbrt\(p0?\)
+### cbrt\(p1?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p0|Yes||
+|p1|Yes||
 
 

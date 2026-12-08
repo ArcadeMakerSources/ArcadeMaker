@@ -6,5 +6,5 @@
 ## Parameters:
 |Name|Type|
 |---------|---------|
-|stat|number|
-|params|number|
+|stat|`number`|
+|params|`number`|
