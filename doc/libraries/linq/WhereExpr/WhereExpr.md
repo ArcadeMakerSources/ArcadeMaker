@@ -9,7 +9,7 @@ A query expression which filters items by a condition\.
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.next, this.end, this.d)|Initializes a new where expression.   |
+|constructor(this.next, this.end, this.d)|Initializes a new where expression.|
 
 
 
@@ -17,11 +17,10 @@ A query expression which filters items by a condition\.
 |Name|Summary|
 |---------|---------|
 |exec\(\)|Gets the next item that matches the condition, or the end sentinel if there are no more items\.|
-|d||
-|end||
-|next||
+|d|The condition function\.|
+|end|The sentinel value which marks the end of the query\.|
+|next|The previous expression in the chain\.|
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

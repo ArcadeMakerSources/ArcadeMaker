@@ -4,4 +4,4 @@
 
 
 ## Parameters:
-_This attribute does not take any argument._
+_This attribute is parameterless._

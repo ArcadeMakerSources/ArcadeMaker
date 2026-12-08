@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 //using Exp.Compiler;
 using System.Threading;
 using System.Security.AccessControl;
+using System.Diagnostics;
 
 namespace Exp;
 
@@ -744,6 +745,25 @@ public partial class Interpreter
                         enumcls.Vars.AddRange(vars);
                         def = enumcls;
 
+                        // change the summary keys of the enum to the new class
+                        if (summaries.TryGetValue(enm, out var enumDocComment))
+                        {
+                            summaries.Remove(enm);
+                            summaries.TryAdd(enumcls, enumDocComment);
+                        }
+                        {
+                            int i = 0;
+                            foreach (EnumValueSpan enumValue in enm.Values)
+                            {
+                                if (summaries.TryGetValue(enumValue, out var docComment))
+                                {
+                                    summaries.Remove(enumValue);
+                                    summaries.TryAdd(vars[i], docComment);
+                                }
+                                i++;
+                            }
+                        }
+
                         // add getValueName(val) function
                         ExternFunc getValName = new(GetValName, [1], "getValueName");
                         AddExternFunc(getValName, enumcls, true);
@@ -850,10 +870,53 @@ public partial class Interpreter
         definations.OfType<ICanSetAttr>().ForEach(d => { if (d is not AttributeDefSpan) LoadAttributes(d); });
         definations.OfType<ClassDefSpan>().ForEach(c => { c.Props.ForEach(LoadAttributes); c.Vars.OfType<ICanSetAttr>().ForEach(LoadAttributes); c.Funcs.ForEach(LoadAttributes); });
 
-        foreach (var summary in summaries)
+#if DEBUG
+        try
         {
-            summary.Key.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [summary.Value.ToExpString()]));
+            foreach (var summary in summaries)
+            {
+                summary.Key.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [summary.Value.Summary.ToExpString()]));
+
+                // apply parameters / properties summaries
+                if (summary.Key is ClassDefSpan cls)
+                {
+                    foreach (var propertySummary in summary.Value.ParamsSummary)
+                    {
+                        if (cls.Props.FirstOrDefault(p => p.Name == propertySummary.Key) is { } prop)
+                            prop.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [propertySummary.Value.ToExpString()]));
+                    }
+                }
+
+                // copy properties comments into their "this." parameters
+                else if (summary.Key is FuncDefSpan func)
+                {
+                    foreach (var paramSummary in summary.Value.ParamsSummary)
+                    {
+                        if (func.Args.FirstOrDefault(p => p.Name == paramSummary.Key) is { } param)
+                            param.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [paramSummary.Value.ToExpString()]));
+                    }
+                    if (func is ConstructorDefSpan { Static: false })
+                    {
+                        foreach (var param in func.Args)
+                        {
+                            if (func.DefinedAt.Props.FirstOrDefault(p => p.Name == param.PropertyPointerName) is { } pointerProp)
+                            {
+                                if (summaries.TryGetValue(func.DefinedAt, out var docComment))
+                                {
+                                    if (docComment.ParamsSummary.FirstOrDefault(ps => ps.Key == pointerProp.Name) is { } propDocComment)
+                                    param.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [propDocComment.Value.ToExpString()]));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
+        finally
+        {
+            summaries.Clear(); // releases a lot of references
+        }
+#endif
     }
 
     private IValue FuncCall(Instance inst, string fname, IContext context, out bool isFuncCall, FuncDefSpan[] usedFuncs, IValue[] parameters = null)

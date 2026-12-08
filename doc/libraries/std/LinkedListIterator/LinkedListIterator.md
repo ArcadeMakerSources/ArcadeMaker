@@ -9,7 +9,7 @@ Iterates over the values or the nodes of a `LinkedList`\.
 |Signature|Summary|
 |---------|---------|
 |constructor(this.node)|Initializes a new iterator that yields values, starting from the given node. |
-|constructor(this.node, this.iterateNodes)|Initializes a new iterator starting from the given node.  |
+|constructor(this.node, this.iterateNodes)|Initializes a new iterator starting from the given node.|
 
 
 
@@ -18,10 +18,9 @@ Iterates over the values or the nodes of a `LinkedList`\.
 |---------|---------|
 |next\(\)|Moves to the next node\. Returns whether there is a current node\.|
 |getValue\(\)|Gets the current node, or its value, depending on `iterateNodes`\.|
-|iterateNodes||
-|node||
+|iterateNodes|Whether the iterator yields the nodes themselves \(true\) or their values \(false\)\.|
+|node|The current node\.|
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

@@ -8,12 +8,11 @@ _This class does not define public constructors._
 
 
 ## Instance Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public instance members._
 
 
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|ordinal\(a?, b?\)||
-|ordinalIgnoreCase\(a?, b?\)||
+|ordinal\(a?, b?\)|Compares two strings using ordinal \(binary\) sort rules\. Returns 0 if they are equal\.  |
+|ordinalIgnoreCase\(a?, b?\)|Compares two strings using ordinal \(binary\) sort rules, ignoring case\. Returns 0 if they are equal\.  |

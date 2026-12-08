@@ -100,34 +100,11 @@ namespace ArcadeMaker.IDE.Documentation.Explorers
         private void MainDocExplorer_Load(object sender, EventArgs e)
         {
             LoadAllDocsLocs();
-            //AutoCompleteStringCollection src = new();
-            //src.AddRange(allDocs);
-            //searchBox.MaxDropDownItems = 20;
-            //searchBox.AutoCompleteCustomSource = src;
-            //searchBox.AutoCompleteSource = AutoCompleteSource.CustomSource;
-            //searchBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
         }
 
         private void searchBox_TextUpdate(object sender, EventArgs e)
         {
-            //string query = searchBox.Text;
-            //int cursorPosition = searchBox.SelectionStart;
-
-            //var filtered = _allDocs.Where(d => d.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
-
-            //searchBox.DroppedDown = false;
-            //searchBox.BeginUpdate();
-            //searchBox.Items.Clear();
-            //searchBox.Items.AddRange(filtered);
-            //searchBox.EndUpdate();
-
-            //// open the dropdown if matches exist, and restore text & cursor position
-            //searchBox.DroppedDown = filtered.Length > 0;
-            //searchBox.SelectionStart = cursorPosition;
-            //searchBox.SelectionLength = 0;
-
-            //// prevent Windows from hiding the mouse cursor when DroppedDown opens
-            //Cursor.Current = Cursors.Default;
+            
         }
     }
 }

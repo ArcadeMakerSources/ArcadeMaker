@@ -65,7 +65,7 @@ class Document
                             bool isCtor = overloads.First() is ConstructorDefSpan;
 
                             string overloadsDoc = GenerateForFunc(overloads);
-                            SaveDoc(new(overloadsDoc), Path.Combine(file, $"{cls.Name}.{(isCtor ? ConstructorDefSpan.Keyword : overloads.Key)}.md"));
+                            SaveDoc(new(overloadsDoc), Path.Combine(file, "funcs", $"{cls.Name}.{(isCtor ? ConstructorDefSpan.Keyword : overloads.Key)}.md"));
                         }
                         file = Path.Combine(file, cls.Name + ".md");
                     }
@@ -158,7 +158,7 @@ class Document
             {
                 if (func.Args.Length == 0)
                 {
-                    sb.AppendLine($"_This {(overloadsCount >= 2 ? "overload" : "function")} does not take any arguments._");
+                    sb.AppendLine($"_This {(overloadsCount >= 2 ? "overload" : "function")} is parameterless._");
                     return;
                 }
 
@@ -212,6 +212,8 @@ class Document
 
             MD.Table table = new(NameCol, SummaryCol);
 
+            bool wasAny = false;
+
             // add the functions rows. when there are any overloads, only pick the one with the fewest params,
             // and mention the number of existing overloads
             foreach (var funcOverloads in cls.Funcs
@@ -224,6 +226,7 @@ class Document
                     (funcOverloads.Count() is >= 2 and var cnt ? $" (+{cnt - 1} overloads)" : "");
                 table.Add(NameCol, MD.Escape(fname));
                 table.Add(SummaryCol, MD.Escape(funcOverloads.First().GetSummary() ?? ""));
+                wasAny = true;
             }
 
             // add the properties rows
@@ -233,6 +236,7 @@ class Document
                 {
                     table.Add(NameCol, MD.Escape(prop.Name));
                     table.Add(SummaryCol, MD.Escape((prop as ICanSetAttr)?.GetSummary() ?? ""));
+                    wasAny = true;
                 }
             }
             else
@@ -241,10 +245,14 @@ class Document
                 {
                     table.Add(NameCol, MD.Escape(prop.Name));
                     table.Add(SummaryCol, MD.Escape(prop.GetSummary() ?? ""));
+                    wasAny = true;
                 }
             }
 
-            table.Write(sb);
+            if (wasAny)
+                table.Write(sb);
+            else
+                sb.AppendLine($"_This class does not define public {(statics ? "static" : "instance")} members._");
         }
 
         void WriteCtorsTable()
@@ -303,7 +311,7 @@ class Document
         {
             if (attr.Params.Length == 0)
             {
-                sb.AppendLine("_This attribute does not take any argument._");
+                sb.AppendLine("_This attribute is parameterless._");
                 return;
             }
 
@@ -357,12 +365,22 @@ class Document
             StringBuilder sb = new(text);
 
             int i = 0;
+            bool insideCodeSnippet = false;
             foreach (char c in text)
             {
-                if ((skipBacktics ? specials : specialsWithBackstick).Contains(c))
+                if (skipBacktics)
                 {
-                    sb.Insert(i, '\\');
-                    i++; // we must update the index to keep sync with the original string
+                    if (c == '`')
+                        insideCodeSnippet = !insideCodeSnippet;
+                }
+
+                if (!insideCodeSnippet)
+                {
+                    if ((skipBacktics ? specials : specialsWithBackstick).Contains(c))
+                    {
+                        sb.Insert(i, '\\');
+                        i++; // we must update the index to keep sync with the original string
+                    }
                 }
                 i++;
             }

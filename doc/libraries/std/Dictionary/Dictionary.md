@@ -17,7 +17,7 @@ Represents a collection of keys and their associated values\.
 |---------|---------|
 |getIterator\(\)|Gets an object that can iterate on the key\-value pairs of this dictionary\.|
 |clear\(\)|Removes all of the keys and values from the dictionary\.|
-|toString\(\)||
+|toString\(\)|Returns a string representation of the dictionary, in the format `[key: value, key: value]`\.|
 |get\(key\)|Gets the value associated with the given key\. Throws an `Exception` if the key was not found\. |
 |containsKey\(key\)|Returns whether the dictionary contains the given key\. |
 |remove\(key\)|Removes the given key and its value\. Returns whether the key was found and removed\. |
@@ -25,5 +25,4 @@ Represents a collection of keys and their associated values\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

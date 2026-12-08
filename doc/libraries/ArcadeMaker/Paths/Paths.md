@@ -8,10 +8,8 @@ _This class does not define public constructors._
 
 
 ## Instance Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public instance members._
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

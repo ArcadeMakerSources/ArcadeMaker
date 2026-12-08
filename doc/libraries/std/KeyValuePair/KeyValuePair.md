@@ -8,17 +8,16 @@ Represents a key and its associated value\.
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.key, this.value?)|Initializes a new key-value pair.  |
+|constructor(this.key, this.value?)|Initializes a new key-value pair.|
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|key||
-|value||
+|key|The key\.|
+|value|The value associated with the key\.|
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

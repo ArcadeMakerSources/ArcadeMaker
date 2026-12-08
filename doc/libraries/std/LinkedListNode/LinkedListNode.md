@@ -15,10 +15,9 @@ Represents a node in a `LinkedList`\.
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|next||
-|value||
+|next|The next node in the list, or null if this is the last node\.|
+|value|The value held by the node\.|
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

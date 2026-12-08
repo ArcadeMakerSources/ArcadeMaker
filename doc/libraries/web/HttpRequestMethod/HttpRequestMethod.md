@@ -1,7 +1,7 @@
 # HttpRequestMethod \(class\)
 **Namespace:** `web`
 
-
+Defines the HTTP request methods\.
 
 ## Constructors:
 |Signature|Summary|
@@ -11,8 +11,7 @@
 
 
 ## Instance Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public instance members._
 
 
 ## Static Members:
