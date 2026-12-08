@@ -2,22 +2,22 @@
 **Namespace:** `ArcadeMaker`
 
 
-### getTextHeight\(p1?\)
-
-
-**Parameters:**
-|Name|Nullable|Description|
-|---------|---------|---------|
-|p1|Yes||
-
-
-### getTextHeight\(p1?, p2?\)
-
+### getTextHeight\(text?\)
+Returns the height of the specified text when drawing with the current / specified font\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
+|text|Yes|The text to measure its height\.|
+
+
+### getTextHeight\(text?, fontID?\)
+Returns the height of the specified text when drawing with the current / specified font\.
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|text|Yes|The text to measure its height\.|
+|fontID|Yes|The ID of the font to calculate on\.|
 
 

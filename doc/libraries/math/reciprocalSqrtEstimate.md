@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### reciprocalSqrtEstimate\(p1?\)
+### reciprocalSqrtEstimate\(p0?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|p0|Yes||
 
 

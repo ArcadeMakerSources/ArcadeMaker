@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### goToRoom\(p1?\)
+### goToRoom\(roomID?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|roomID|Yes|The ID of the room to go to\. You can use 'Rooms\.my\_room' for this\.|
 
 

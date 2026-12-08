@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### getViewWidth\(p1?\)
-
+### getViewWidth\(index?\)
+Gets the width of the specified view in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|index|Yes|The index of view to get its width\.|
 
 

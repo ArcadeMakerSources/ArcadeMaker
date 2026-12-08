@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### sin\(p1?\)
+### sin\(p0?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|p0|Yes||
 
 

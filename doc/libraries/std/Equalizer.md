@@ -1,5 +1,5 @@
 # Equalizer \(attribute\)
-**Namespace:** `<No Namespace>`
+**Namespace:** `std`
 
 
 

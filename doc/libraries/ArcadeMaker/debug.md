@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### debug\(p1?\)
-
+### debug\(output?\)
+Writes a value to the debug output\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|output|Yes|The output to print to the debug console\.|
 
 

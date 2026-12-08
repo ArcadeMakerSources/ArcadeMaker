@@ -2,13 +2,13 @@
 **Namespace:** `ArcadeMaker`
 
 
-### setViewFollowingHBor\(p1?, p2?\)
-
+### setViewFollowingHBor\(index?, value?\)
+Sets the horizontal border for a following view in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
+|index|Yes|The index of view to set its following HBor\.|
+|value|Yes||
 
 

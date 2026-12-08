@@ -8,11 +8,11 @@ namespace ArcadeMaker.Core.ExpSrc;
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public class ParamAttribute(string name, string type, string? description = null) : Attribute
 {
-    public string Name => name;
+    public string Name => name.Length >= 2 && name.EndsWith('?') ? name[0..^1] : name;
     public string Type => type;
     public string? Description => description;
     public bool Optional { get; init; }
-    public bool Nullable => Name.EndsWith('?');
+    public bool Nullable = name.EndsWith('?');
 }
 
 public static class ParamType

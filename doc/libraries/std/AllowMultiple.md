@@ -1,5 +1,5 @@
 # AllowMultiple \(attribute\)
-**Namespace:** `<No Namespace>`
+**Namespace:** `std`
 
 
 

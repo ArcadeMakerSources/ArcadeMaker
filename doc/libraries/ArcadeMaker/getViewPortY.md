@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### getViewPortY\(p1?\)
-
+### getViewPortY\(index?\)
+Gets the port Y position of the specified view in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|index|Yes|The index of view to get its port y\.|
 
 

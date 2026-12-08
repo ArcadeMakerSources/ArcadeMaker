@@ -36,5 +36,6 @@ public static class SoundPlaybackInstance
         new(null, false, VolumePName, false),
         new(null, false, PanPName,    false),
         new(null, false, PitchPName,  false)
-    ], []);
+    ], [])
+    { Namespace = ExpSrc.ExpSrc.EngineNamespace };
 }

@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### setClipboardText\(p1?\)
-
+### setClipboardText\(text?\)
+Copies the given text to the system clipboard\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|text|Yes|The text to copy to the clipboard\.|
 
 

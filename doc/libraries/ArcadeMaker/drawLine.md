@@ -2,28 +2,28 @@
 **Namespace:** `ArcadeMaker`
 
 
-### drawLine\(p1?, p2?, p3?, p4?\)
-
-
-**Parameters:**
-|Name|Nullable|Description|
-|---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
-
-
-### drawLine\(p1?, p2?, p3?, p4?, p5?\)
-
+### drawLine\(x1?, y1?, x2?, y2?\)
+Draws a line between two points\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
-|p5|Yes||
+|x1|Yes|Position 1 x\.|
+|y1|Yes|Position 1 y\.|
+|x2|Yes|Position 2 x\.|
+|y2|Yes|Position 2 y\.|
+
+
+### drawLine\(x1?, y1?, x2?, y2?, thickness?\)
+Draws a line between two points\.
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|x1|Yes|Position 1 x\.|
+|y1|Yes|Position 1 y\.|
+|x2|Yes|Position 2 x\.|
+|y2|Yes|Position 2 y\.|
+|thickness|Yes|Line thickness\.|
 
 

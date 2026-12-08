@@ -2,42 +2,42 @@
 **Namespace:** `ArcadeMaker`
 
 
-### drawRect\(p1?, p2?, p3?, p4?\)
-
-
-**Parameters:**
-|Name|Nullable|Description|
-|---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
-
-
-### drawRect\(p1?, p2?, p3?, p4?, p5?\)
-
+### drawRect\(x1?, y1?, x2?, y2?\)
+Draws a rectangle\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
-|p5|Yes||
+|x1|Yes|Position 1 x\.|
+|y1|Yes|Position 1 y\.|
+|x2|Yes|Position 2 x\.|
+|y2|Yes|Position 2 y\.|
 
 
-### drawRect\(p1?, p2?, p3?, p4?, p5?, p6?\)
-
+### drawRect\(x1?, y1?, x2?, y2?, outline?\)
+Draws a rectangle\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
-|p5|Yes||
-|p6|Yes||
+|x1|Yes|Position 1 x\.|
+|y1|Yes|Position 1 y\.|
+|x2|Yes|Position 2 x\.|
+|y2|Yes|Position 2 y\.|
+|outline|Yes|Whether to fill a rectangle or only draw the outline\.|
+
+
+### drawRect\(x1?, y1?, x2?, y2?, outline?, thickness?\)
+Draws a rectangle\.
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|x1|Yes|Position 1 x\.|
+|y1|Yes|Position 1 y\.|
+|x2|Yes|Position 2 x\.|
+|y2|Yes|Position 2 y\.|
+|outline|Yes|Whether to fill a rectangle or only draw the outline\.|
+|thickness|Yes|Outline thickness\.|
 
 

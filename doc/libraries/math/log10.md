@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### log10\(p1?\)
+### log10\(p0?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|p0|Yes||
 
 

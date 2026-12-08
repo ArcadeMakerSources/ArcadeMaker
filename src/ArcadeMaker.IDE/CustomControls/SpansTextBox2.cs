@@ -1937,7 +1937,7 @@ namespace ArcadeMaker.IDE
                 TypeLabelColor = Color.DeepPink;
 
                 // add parameters info
-                DisplayText += $"({string.Join(", ", func.Params.Map(p => (p.Optional ? "[" : "") + p.Name + (p.Optional ? "]" : "")))})";
+                DisplayText += $"({string.Join(", ", func.Params.Map(p => (p.Optional ? "[" : "") + p.Name + (p.Nullable ? "?" : "") + (p.Optional ? "]" : "")))})";
                 if (func.Params.Length >= 1)
                     Description += "\n\nParameters:\n   " + string.Join("\n   ", func.Params.Map(p => $"{p.Name}{(p.Optional ? " [Optional]" : "")}: {p.Type} {(p.Description == null ? "" : " (" + p.Description + ")")}"));
             }

@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### mouseButtonRelease\(p1?\)
-
+### mouseButtonRelease\(button?\)
+Checks whether the specified mouse button was released this frame\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|button|Yes|The button to test its state\.|
 
 

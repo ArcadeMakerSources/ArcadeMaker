@@ -2,12 +2,12 @@
 **Namespace:** `math`
 
 
-### asin\(p1?\)
+### asin\(p0?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|p0|Yes||
 
 

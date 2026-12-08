@@ -57,24 +57,22 @@ namespace Exp
     /// </summary>
     public class ExternFunc
     {
-        public ExternFunc(Func<Instance?, IValue?[], IValue?> func, int[] paramsCountOptions, string? name = null, string? @namespace = null)
+        public ExternFunc(Func<Instance?, IValue?[], IValue?> func, Overload[] overloads, string? name = null, string? @namespace = null)
         {
             ArgumentNullException.ThrowIfNull(func);
 
             Name = name ?? func.Method.Name.StartWithLowerCase();
-            ParamsCountOptions = paramsCountOptions.Length == 0 ? [0] : paramsCountOptions;
+            Overloads = overloads;
             Namespace = @namespace;
             Func = func;
         }
 
-        public ExternFunc(Func<Instance?, IValue?[], IValue?> func, int paramsCount, string? name = null, string? @namespace = null) : this(func, [paramsCount], name, @namespace)
-        {
-
-        }
-
         public string Name { get; }
-        public int[] ParamsCountOptions { get; }
+        public Overload[] Overloads { get; }
         public string? Namespace { get; }
+
+        public record Overload(string? Summary, KeyValuePair<string, string?>[] ParamsAndSummaries);
+
         public Func<Instance?, IValue?[], IValue?> Func { get; }
     }
 
@@ -85,7 +83,7 @@ namespace Exp
     public partial class Interpreter : IVarSystem
     {
         public const string STD_NAMESPACE = "std";
-        internal Builtins.IO.Parameters IOParams { get; } = new();
+        //internal Builtins.IO.Parameters IOParams { get; } = new();
         private bool neutral = false;
 
         private string source;
@@ -121,18 +119,27 @@ namespace Exp
         {
             ArgumentNullException.ThrowIfNull(fn);
 
-            foreach (int paramsCount in fn.ParamsCountOptions)
+            foreach (var overload in fn.Overloads)
             {
-                List<ArgumentSpan> prms = [];
-                for (int i = 1; i <= paramsCount; i++)
-                    prms.Add(new("p" + i));
-                FuncDefSpan invoker = new(fn.Name, prms.ToArray(), [], def) { Namespace = fn.Namespace, Static = statc };
+                ArgumentSpan[] @params = new ArgumentSpan[overload.ParamsAndSummaries.Length];
+                uint i = 0;
+                foreach (var param in overload.ParamsAndSummaries)
+                {
+                    @params[i++] = new(param.Key);
+                }
+                FuncDefSpan invoker = new(fn.Name, @params, [], def) { Namespace = fn.Namespace, Static = statc };
                 invoker.Operations = [new ReturnStatement(invoker, new ExternFuncInvocationOperation(invoker, fn), null)];
                 if (def == null)
                     definations.Add(invoker);
                 else
                     def.Funcs = (def.Funcs ?? []).Append(invoker).ToArray();
                 ExternInvokers.Add(invoker, fn);
+
+                // apply summary
+                DocCommentSpan docComment = new(overload.Summary ?? "");
+                foreach (var param in overload.ParamsAndSummaries)
+                    docComment.ParamsSummary.TryAdd(param.Key, param.Value ?? "");
+                summaries.TryAdd(invoker, docComment);
             }
         }
 

@@ -2,12 +2,12 @@
 **Namespace:** `std`
 
 
-### ntoc\(p1?\)
+### ntoc\(p0?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|p0|Yes||
 
 

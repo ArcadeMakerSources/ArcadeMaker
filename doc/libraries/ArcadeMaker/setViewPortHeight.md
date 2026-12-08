@@ -2,13 +2,13 @@
 **Namespace:** `ArcadeMaker`
 
 
-### setViewPortHeight\(p1?, p2?\)
-
+### setViewPortHeight\(index?, value?\)
+Sets the port height of the specified view in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
+|index|Yes|The index of view to set its port height\.|
+|value|Yes||
 
 

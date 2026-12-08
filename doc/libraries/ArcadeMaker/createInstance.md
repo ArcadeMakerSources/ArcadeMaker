@@ -2,14 +2,14 @@
 **Namespace:** `ArcadeMaker`
 
 
-### createInstance\(p1?, p2?, p3?\)
+### createInstance\(x?, y?, type?\)
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
+|x|Yes|The x position to create the new instance at\.|
+|y|Yes|The y position to create the new instance at\.|
+|type|Yes|The type of object to create\.|
 
 

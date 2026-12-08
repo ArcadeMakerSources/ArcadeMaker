@@ -2,13 +2,13 @@
 **Namespace:** `ArcadeMaker`
 
 
-### pointFree\(p1?, p2?\)
-
+### pointFree\(x?, y?\)
+Determines whether the specified position is free of solid instances\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
+|x|Yes|Position x\.|
+|y|Yes|Position y\.|
 
 

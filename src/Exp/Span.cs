@@ -1805,10 +1805,10 @@ public class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IE
     { AllowFor_Class = false, AllowFor_Constructor = true, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static new AttributeDefSpan ToString { get; } = new("Translator", [])
-    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false, LimitTo1InCls = true, Func_StaticRequirement = StaticRequirement.NonStatic, Func_ParamsCountRequirement = 0 };
+    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false, LimitTo1InCls = true, Func_StaticRequirement = StaticRequirement.NonStatic, Func_ParamsCountRequirement = 0, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan EqualizerAttr { get; } = new("Equalizer", [])
-    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false, LimitTo1InCls = true, Func_StaticRequirement = StaticRequirement.NonStatic, Func_ParamsCountRequirement = 1 };
+    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false, LimitTo1InCls = true, Func_StaticRequirement = StaticRequirement.NonStatic, Func_ParamsCountRequirement = 1, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan AllowFor { get; } = new("AllowFor",
         [new(typeof(BoolValue), "classes"),
@@ -1816,33 +1816,33 @@ public class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IE
         new(typeof(BoolValue), "funcs"),
         new(typeof(BoolValue), "ctors"),
         new(typeof(BoolValue), "attr")])
-    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false };
+    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan AllowMultipleAttr { get; } = new("AllowMultiple", [])
-    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false };
+    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan LimitTo1InClsAttr { get; } = new("OneInClass", [])
-    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false };
+    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan FuncRequirementsAttr { get; } = new("FuncRequirements",
         [
             new(typeof(NumberValue), "stat"),
             new(typeof(NumberValue), "params")
         ])
-    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false };
+    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan ExpectFuncAttr { get; } = new("ExpectFunc",
         [new((Interpreter.STD_NAMESPACE, "string"), "name"),
         new(typeof(NumberValue), "paramsCount"),
         new(typeof(BoolValue), "sttc")])
-    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowMultiple = true };
+    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowMultiple = true, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan SummaryAttr { get; } = new("Summary",
         [new((Interpreter.STD_NAMESPACE, "string"), "summary")])
     { Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan ReadOnlyAttr { get; } = new("ReadOnly", [])
-    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false };
+    { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false, Namespace = Interpreter.STD_NAMESPACE };
 
     internal static AttributeDefSpan IterableAttr { get; set; } /*= new("Iterable", [])
     { AllowFor_Class = true, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowFor_Attr = false }*/

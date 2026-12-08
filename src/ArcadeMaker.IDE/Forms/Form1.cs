@@ -86,7 +86,8 @@ namespace ArcadeMaker.IDE
                 {
                     try
                     {
-                        Directory.Delete(Documentation.Document.LibrariesDocDirectory, true);
+                        if (Directory.Exists(Documentation.Document.LibrariesDocDirectory))
+                            Directory.Delete(Documentation.Document.LibrariesDocDirectory, true);
                     }
                     catch (Exception ex)
                     {

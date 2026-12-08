@@ -2,26 +2,26 @@
 **Namespace:** `ArcadeMaker`
 
 
-### colorFromRGB\(p1?, p2?, p3?\)
-
-
-**Parameters:**
-|Name|Nullable|Description|
-|---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-
-
-### colorFromRGB\(p1?, p2?, p3?, p4?\)
-
+### colorFromRGB\(r?, g?, b?\)
+Returns the numeric value of the given color in ABGR format\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
+|r|Yes|The red value\.|
+|g|Yes|The green value\.|
+|b|Yes|The blue value\.|
+
+
+### colorFromRGB\(r?, g?, b?, a?\)
+Returns the numeric value of the given color in ABGR format\.
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|r|Yes|The red value\.|
+|g|Yes|The green value\.|
+|b|Yes|The blue value\.|
+|a|Yes|The alpha value\.|
 
 

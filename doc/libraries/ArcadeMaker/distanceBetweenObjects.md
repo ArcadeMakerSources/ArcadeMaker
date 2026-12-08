@@ -2,13 +2,13 @@
 **Namespace:** `ArcadeMaker`
 
 
-### distanceBetweenObjects\(p1?, p2?\)
-
+### distanceBetweenObjects\(object1?, object2?\)
+Calculates the distance between 2 game objects\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
+|object1|Yes|The object to calculate the distance from\.|
+|object2|Yes|The object to calculate the distance to\.|
 
 
