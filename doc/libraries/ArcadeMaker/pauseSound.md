@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### pauseSound\(p1?\)
-
+### pauseSound\(soundID?\)
+Pauses a currently playing sound instance\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|soundID|Yes|The ID of the sound to pause\. Use 'Sounds' enum for that, e\.g\. Sounds\.SndShooting\.|
 
 

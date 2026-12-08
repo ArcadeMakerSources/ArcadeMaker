@@ -2,22 +2,22 @@
 **Namespace:** `ArcadeMaker`
 
 
-### getTextWidth\(p1?\)
-
-
-**Parameters:**
-|Name|Nullable|Description|
-|---------|---------|---------|
-|p1|Yes||
-
-
-### getTextWidth\(p1?, p2?\)
-
+### getTextWidth\(text?\)
+Returns the width of the specified text when drawing with the current / specified font\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
+|text|Yes|The text to measure its width\.|
+
+
+### getTextWidth\(text?, fontID?\)
+Returns the width of the specified text when drawing with the current / specified font\.
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|text|Yes|The text to measure its width\.|
+|fontID|Yes|The ID of the font to calculate on\.|
 
 

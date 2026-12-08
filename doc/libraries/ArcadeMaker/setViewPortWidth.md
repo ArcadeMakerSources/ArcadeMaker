@@ -2,13 +2,13 @@
 **Namespace:** `ArcadeMaker`
 
 
-### setViewPortWidth\(p1?, p2?\)
-
+### setViewPortWidth\(index?, value?\)
+Sets the port width of the specified view in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
+|index|Yes|The index of view to set its port width\.|
+|value|Yes||
 
 

@@ -2,13 +2,13 @@
 **Namespace:** `ArcadeMaker`
 
 
-### setViewFollowingVBor\(p1?, p2?\)
-
+### setViewFollowingVBor\(index?, value?\)
+Sets the vertical border for a following view in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
+|index|Yes|The index of view to set its following VBor\.|
+|value|Yes||
 
 

@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### getResByName\(p1?\)
-
+### getResByName\(name?\)
+Gets the ID of the resource \(sprite, path, etc\.\) with the given name\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|name|Yes|The name of the resource to find its ID\.|
 
 

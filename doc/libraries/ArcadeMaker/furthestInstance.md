@@ -2,36 +2,36 @@
 **Namespace:** `ArcadeMaker`
 
 
-### furthestInstance\(p1?, p2?\)
-
-
-**Parameters:**
-|Name|Nullable|Description|
-|---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-
-
-### furthestInstance\(p1?, p2?, p3?\)
-
+### furthestInstance\(x?, y?\)
+Returns the instance in the room which is the furthest from a given point\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
+|x|Yes|Position x\.|
+|y|Yes|Position y\.|
 
 
-### furthestInstance\(p1?, p2?, p3?, p4?\)
-
+### furthestInstance\(x?, y?, type?\)
+Returns the instance in the room which is the furthest from a given point\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
+|x|Yes|Position x\.|
+|y|Yes|Position y\.|
+|type|Yes|The type to get its furthest instance\.|
+
+
+### furthestInstance\(x?, y?, type?, ignore?\)
+Returns the instance in the room which is the furthest from a given point\.
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|x|Yes|Position x\.|
+|y|Yes|Position y\.|
+|type|Yes|The type to get its furthest instance\.|
+|ignore|Yes|An instance to ignore\.|
 
 

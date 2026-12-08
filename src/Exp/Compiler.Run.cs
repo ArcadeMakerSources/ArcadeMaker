@@ -765,7 +765,9 @@ public partial class Interpreter
                         }
 
                         // add getValueName(val) function
-                        ExternFunc getValName = new(GetValName, [1], "getValueName");
+                        string getValName_summary =
+$"Gets the name of the given enum value. You can set a different name using the `{AttributeDefSpan.DisplayNameAttr.GetExpTypeName(false)}` attribute.";
+                        ExternFunc getValName = new(GetValName, [new(getValName_summary, [new("value", "The value to get its name as it defined in this enum.")])], "getValueName");
                         AddExternFunc(getValName, enumcls, true);
 
                         Instance GetValName(Exp.Instance? _, IValue?[] args)

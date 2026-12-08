@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### resumeSound\(p1?\)
-
+### resumeSound\(soundID?\)
+Resumes a paused sound instance\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|soundID|Yes|The ID of the sound to resume\. Use 'Sounds' enum for that, e\.g\. Sounds\.SndShooting\.|
 
 

@@ -2,15 +2,15 @@
 **Namespace:** `ArcadeMaker`
 
 
-### distanceBetween\(p1?, p2?, p3?, p4?\)
-
+### distanceBetween\(x1?, y1?, x2?, y2?\)
+Calculates the distance between 2 points\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
+|x1|Yes|The x of point 1\.|
+|y1|Yes|The y of point 1\.|
+|x2|Yes|The x of point 2\.|
+|y2|Yes|The y of point 2\.|
 
 

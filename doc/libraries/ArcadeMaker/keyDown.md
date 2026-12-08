@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### keyDown\(p1?\)
-
+### keyDown\(key?\)
+Checks whether the specified keyboard key is currently down\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|key|Yes|The key to test its state\.|
 
 

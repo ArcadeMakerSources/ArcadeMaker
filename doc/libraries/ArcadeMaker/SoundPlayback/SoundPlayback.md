@@ -1,5 +1,5 @@
 # SoundPlayback \(class\)
-**Namespace:** `<No Namespace>`
+**Namespace:** `ArcadeMaker`
 
 
 
@@ -13,8 +13,8 @@
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|pause\(\)||
-|resume\(\)||
+|pause\(\)|Pauses the playback\.|
+|resume\(\)|Resumes the playback\.|
 |pan||
 |pitch||
 |volume||

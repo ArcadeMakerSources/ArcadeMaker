@@ -6,4 +6,4 @@
 ## Parameters:
 |Name|Type|
 |---------|---------|
-|name|std::string|
+|name|`std::string`|

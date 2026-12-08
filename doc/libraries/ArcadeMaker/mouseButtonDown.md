@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### mouseButtonDown\(p1?\)
-
+### mouseButtonDown\(button?\)
+Checks whether the specified mouse button is currently down\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|button|Yes|The button to test its state\.|
 
 

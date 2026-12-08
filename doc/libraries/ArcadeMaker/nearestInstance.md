@@ -2,36 +2,36 @@
 **Namespace:** `ArcadeMaker`
 
 
-### nearestInstance\(p1?, p2?\)
-
-
-**Parameters:**
-|Name|Nullable|Description|
-|---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-
-
-### nearestInstance\(p1?, p2?, p3?\)
-
+### nearestInstance\(x?, y?\)
+Returns the instance in the room which is the nearest to a given point\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
+|x|Yes|Position x\.|
+|y|Yes|Position y\.|
 
 
-### nearestInstance\(p1?, p2?, p3?, p4?\)
-
+### nearestInstance\(x?, y?, type?\)
+Returns the instance in the room which is the nearest to a given point\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
-|p4|Yes||
+|x|Yes|Position x\.|
+|y|Yes|Position y\.|
+|type|Yes|The type to get its nearest instance\.|
+
+
+### nearestInstance\(x?, y?, type?, ignore?\)
+Returns the instance in the room which is the nearest to a given point\.
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|x|Yes|Position x\.|
+|y|Yes|Position y\.|
+|type|Yes|The type to get its nearest instance\.|
+|ignore|Yes|An instance to ignore\.|
 
 

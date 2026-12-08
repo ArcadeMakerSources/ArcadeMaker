@@ -3,17 +3,17 @@
 
 
 ### instanceCount\(\)
-
+Counts the number of instances of a given type \(or all instances if null\) in the active room\.
 
 **Parameters:**
 _This overload is parameterless._
 
-### instanceCount\(p1?\)
-
+### instanceCount\(type?\)
+Counts the number of instances of a given type \(or all instances if null\) in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|type|Yes|The type to count\.|
 
 

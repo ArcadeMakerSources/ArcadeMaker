@@ -2,14 +2,14 @@
 **Namespace:** `ArcadeMaker`
 
 
-### drawText\(p1?, p2?, p3?\)
-
+### drawText\(x?, y?, text?\)
+Draws text to the screen using the current font and color settings\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
-|p2|Yes||
-|p3|Yes||
+|x|Yes|Position x\.|
+|y|Yes|Position y\.|
+|text|Yes|The text to draw\.|
 
 

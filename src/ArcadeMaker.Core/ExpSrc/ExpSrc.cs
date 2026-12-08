@@ -167,17 +167,41 @@ namespace ArcadeMaker.Core.ExpSrc
                 foreach (var methodInfo in (type ?? instance?.GetType() ?? throw new ArgumentNullException()).GetMethods())
                 {
                     var attr = methodInfo.GetCustomAttribute<EngineFuncAttribute>();
+                    string? summary =
+#if DEBUG
+                        XmlDocReader.GetMethodSummary(methodInfo);
+#else
+                        null;
+#endif
                     if (attr != null)
                     {
+                        int[] overloadsPrmsCounts = attr.ParamsCounts;
+                        if (overloadsPrmsCounts.Length == 0)
+                            overloadsPrmsCounts = [0];
+                        ExternFunc.Overload[] overloads = new ExternFunc.Overload[overloadsPrmsCounts.Length];
+                        ParamAttribute[] paramsData = methodInfo.GetCustomAttributes<ParamAttribute>().ToArray();
+                        for (uint i = 0; i < overloads.Length; i++)
+                        {
+                            var prms = new KeyValuePair<string, string?>[overloadsPrmsCounts[i]];
+                            for (uint p = 0; p < prms.Length; p++)
+                            {
+                                prms[p] = p < paramsData.Length ?
+                                    new(paramsData[p].Name, paramsData[p].Description) :
+                                    new($"p{p}", null);
+                            }
+
+                            overloads[i] = new(summary, prms);
+                        }
+
                         // create Func<...> from methodInfo
                         var invoker = (Func<Exp.Instance?, IValue?[], IValue?>)Delegate.CreateDelegate(typeof(Func<Exp.Instance?, IValue?[], IValue?>), instance, methodInfo);
                         string invokerName = attr.CustomName ?? methodInfo.Name.StartWithLowerCase();
 
                         // add to interpreter
                         if (attr.IsNonStaticFuncOfGameObjects)
-                            objClasses.ForEach(objCls => runner.Interpreter.AddExternFunc(new(invoker, attr.ParamsCounts, invokerName), objCls));
+                            objClasses.ForEach(objCls => runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName), objCls));
                         else
-                            runner.Interpreter.AddExternFunc(new(invoker, attr.ParamsCounts, invokerName, EngineNamespace));
+                            runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName, EngineNamespace));
                     }
                 }
             }
@@ -186,8 +210,8 @@ namespace ArcadeMaker.Core.ExpSrc
             AddMarkedFuncs(null, typeof(Formulas));
 
             // manually add non-static functions that cannot be marked with [EngineFunc]
-            runner.Interpreter.AddExternFunc(new(runner.Game.PauseSound, 0, "pause"), SoundPlaybackInstance.Class);
-            runner.Interpreter.AddExternFunc(new(runner.Game.ResumeSound, 0, "resume"), SoundPlaybackInstance.Class);
+            runner.Interpreter.AddExternFunc(new(runner.Game.PauseSound, [new("Pauses the playback.", [])], "pause"), SoundPlaybackInstance.Class);
+            runner.Interpreter.AddExternFunc(new(runner.Game.ResumeSound, [new("Resumes the playback.", [])], "resume"), SoundPlaybackInstance.Class);
 
             // add "all()" functions and "i" / "first" getters
             foreach (var cls in objClasses)
@@ -229,7 +253,7 @@ namespace ArcadeMaker.Core.ExpSrc
                     return i;
                 }
 
-                runner.Interpreter.AddExternFunc(new(All, 0, "all" /* name must be specified in local functions! */), cls, true);
+                runner.Interpreter.AddExternFunc(new(All, [new("Gets all active instances of this object in the room.", [])], "all" /* name must be specified for local functions! */), cls, true);
                 cls.Vars.Add(new CustomVariable("i", GetSingleInst, null, false));
                 cls.Vars.Add(new CustomVariable("first", () => runner.Game.CurrentRoom?.Instances.FirstOrDefault(i => i.Model.Class == cls), null, false));
             }

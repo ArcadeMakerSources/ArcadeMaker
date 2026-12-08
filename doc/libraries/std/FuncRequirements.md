@@ -1,10 +1,10 @@
 # FuncRequirements \(attribute\)
-**Namespace:** `<No Namespace>`
+**Namespace:** `std`
 
 
 
 ## Parameters:
 |Name|Type|
 |---------|---------|
-|stat|number|
-|params|number|
+|stat|`number`|
+|params|`number`|

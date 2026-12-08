@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### gamepadButtonDown\(p1?\)
-
+### gamepadButtonDown\(gamepad?\)
+Checks whether the specified gamepad button is currently down\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|gamepad|Yes|The gamepad number to check\.|
 
 

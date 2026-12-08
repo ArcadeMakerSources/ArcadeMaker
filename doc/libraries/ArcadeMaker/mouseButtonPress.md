@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### mouseButtonPress\(p1?\)
-
+### mouseButtonPress\(button?\)
+Checks whether the specified mouse button was pressed this frame\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|button|Yes|The button to test its state\.|
 
 

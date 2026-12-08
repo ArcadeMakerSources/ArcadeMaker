@@ -1,12 +1,12 @@
 # HttpRequestMethod\.getValueName \(Function\)
 **Static Function Of:** `web::HttpRequestMethod`
 
-### getValueName\(p1?\)
-
+### getValueName\(value?\)
+Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|p1|Yes||
+|value|Yes|The value to get its name as it defined in this enum\.|
 
 
