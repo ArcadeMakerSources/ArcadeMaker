@@ -5,7 +5,7 @@
 Initializes a new empty string\.
 
 **Parameters:**
-_This overload does not take any arguments._
+_This overload is parameterless._
 
 ### constructor\(carr\)
 initializes a new string from the given char array\.

@@ -28,5 +28,4 @@ A query expression which groups the items by a key\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

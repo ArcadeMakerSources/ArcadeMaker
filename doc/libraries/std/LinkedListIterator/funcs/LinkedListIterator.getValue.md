@@ -5,5 +5,5 @@
 Gets the current node, or its value, depending on `iterateNodes`\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

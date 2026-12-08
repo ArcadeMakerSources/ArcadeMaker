@@ -1130,7 +1130,8 @@ class DocCommentSpan : Span
 
 public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMember, IExpItem, INamedValue
 {
-    public static string Keyword { get; } = "func";
+    public const string Keyword_Const = "func";
+    public static string Keyword => Keyword_Const;
     public static string ItemName { get; } = "function";
     public string Namespace { get; set; }
     bool IContext.Break { get; set; }

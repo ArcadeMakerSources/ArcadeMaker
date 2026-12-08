@@ -22,5 +22,4 @@ Iterates over the key\-value pairs of a `Dictionary`\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

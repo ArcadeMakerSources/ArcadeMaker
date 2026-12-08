@@ -11,8 +11,7 @@ Defines whether a static or non\-static member is required\.
 
 
 ## Instance Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public instance members._
 
 
 ## Static Members:

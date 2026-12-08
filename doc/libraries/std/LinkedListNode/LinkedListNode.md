@@ -20,5 +20,4 @@ Represents a node in a `LinkedList`\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

@@ -22,5 +22,4 @@ Iterates over the elements of an `Array`\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

@@ -31,5 +31,4 @@ Represents a collection of nodes where each node points to the next one\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

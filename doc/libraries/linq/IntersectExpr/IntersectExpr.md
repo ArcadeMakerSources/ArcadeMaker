@@ -23,5 +23,4 @@ A query expression which keeps only the items that also appear in another collec
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

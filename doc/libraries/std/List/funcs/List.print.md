@@ -5,5 +5,5 @@
 Prints the string representation of the list to the console\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

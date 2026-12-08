@@ -5,7 +5,7 @@
 
 
 **Parameters:**
-_This overload does not take any arguments._
+_This overload is parameterless._
 
 ### constructor\(this\.settings\)
 

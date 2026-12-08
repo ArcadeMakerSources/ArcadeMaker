@@ -5,5 +5,5 @@
 Moves to the next node\. Returns whether there is a current node\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

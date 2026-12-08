@@ -6,5 +6,5 @@ Gets the next item in sorted order, or the end sentinel if there are no more ite
 On the first call, all of the items are loaded and sorted\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

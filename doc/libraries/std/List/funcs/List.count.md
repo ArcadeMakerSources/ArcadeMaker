@@ -5,5 +5,5 @@
 Gets the number of elements in the list\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

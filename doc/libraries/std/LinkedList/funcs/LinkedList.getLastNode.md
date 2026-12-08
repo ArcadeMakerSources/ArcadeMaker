@@ -5,5 +5,5 @@
 Gets the last node of the list, or null if the list is empty\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

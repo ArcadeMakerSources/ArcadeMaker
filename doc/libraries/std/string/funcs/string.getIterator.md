@@ -5,5 +5,5 @@
 Gets an object that can iterate on the chars of this string\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

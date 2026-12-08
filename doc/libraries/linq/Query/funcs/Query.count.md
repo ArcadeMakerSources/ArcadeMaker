@@ -5,7 +5,7 @@
 Gets the number of items in the query\.
 
 **Parameters:**
-_This overload does not take any arguments._
+_This overload is parameterless._
 
 ### count\(d\)
 Gets the number of items in the query that match a condition\.

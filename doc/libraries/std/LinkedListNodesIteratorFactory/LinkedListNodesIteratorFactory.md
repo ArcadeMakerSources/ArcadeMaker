@@ -19,5 +19,4 @@ An iterable object that iterates over the nodes of a `LinkedList`, instead of ov
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

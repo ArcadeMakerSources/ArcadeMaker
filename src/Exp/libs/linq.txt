@@ -3,7 +3,7 @@ using math
 namespace linq:
 
 /// Represents a lazily evaluated query over a collection. Query operators such as `where` and `select` are chained
-/// and executed only when the query is iterated or when a terminal operator (e.g. `toArr`, `count`) is called.
+/// and executed only when the query is iterated or when a terminal operator (e.g. `toArr()`, `count()`) is called.
 /// Usually created using `std::q(col)`.
 /// @col: The collection being queried.
 /// @it: The iterator of the source collection, used during execution.

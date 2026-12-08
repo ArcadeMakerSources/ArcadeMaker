@@ -150,10 +150,10 @@ public partial class Interpreter
                 foreach (var pair in paramsSums)
                     docComment.ParamsSummary.TryAdd(pair.Key, pair.Value);
 
-                if (!spoiler && nextSpan is ICanSetAttr summarizable)
+                if (!spoiler && nextSpan is ICanSetAttr or WordSpan { FullText: FuncDefSpan.Keyword_Const }) // Spoiler() does not return FuncDefSpan
                 {
                     nextSpan = ReadSpan(spoiler, spaces, def, singleWord, @throw);
-                    summarizable = (ICanSetAttr)nextSpan;
+                    var summarizable = (ICanSetAttr)nextSpan;
 
                     summaries.TryAdd(summarizable, docComment);
 

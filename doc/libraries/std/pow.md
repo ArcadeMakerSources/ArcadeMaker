@@ -3,12 +3,14 @@
 
 
 ### pow\(a, b\)
+Raises a number to the given power\.
+
 
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|a|No||
-|b|No||
+|a|No|The base\.|
+|b|No|The exponent\.|
 
 

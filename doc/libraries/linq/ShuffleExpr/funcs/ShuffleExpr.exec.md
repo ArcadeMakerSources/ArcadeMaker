@@ -6,5 +6,5 @@ Gets a random item out of the items not yet returned, or the end sentinel if the
 On the first call, all of the items are loaded\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

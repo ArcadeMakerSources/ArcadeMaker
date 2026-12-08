@@ -3,8 +3,8 @@
 
 ### getIterator\(\)
 Gets an object that can iterate on the underlying \.NET value\.
-It must implement `System\.Collections\.IEnumerable`\.
+It must implement `System.Collections.IEnumerable`\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

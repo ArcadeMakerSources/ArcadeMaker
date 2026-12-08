@@ -5,7 +5,7 @@
 Initializes a new empty linked list\.
 
 **Parameters:**
-_This overload does not take any arguments._
+_This overload is parameterless._
 
 ### constructor\(range\)
 Initializes a new linked list containing the values of the given collection\.

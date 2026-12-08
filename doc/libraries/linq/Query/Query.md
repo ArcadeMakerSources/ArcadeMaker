@@ -2,8 +2,8 @@
 **Namespace:** `linq`
 
 Represents a lazily evaluated query over a collection\. Query operators such as `where` and `select` are chained
-and executed only when the query is iterated or when a terminal operator \(e\.g\. `toArr`, `count`\) is called\.
-Usually created using `std::q\(col\)`\.
+and executed only when the query is iterated or when a terminal operator \(e\.g\. `toArr()`, `count()`\) is called\.
+Usually created using `std::q(col)`\.
 
 
 
@@ -59,5 +59,4 @@ Usually created using `std::q\(col\)`\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

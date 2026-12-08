@@ -5,7 +5,7 @@
 Initializes a new empty list\.
 
 **Parameters:**
-_This overload does not take any arguments._
+_This overload is parameterless._
 
 ### constructor\(this\.array\)
 Initializes a new list which uses the given array\.\.

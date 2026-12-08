@@ -5,7 +5,7 @@
 Gets the last item of the query, or null if the query is empty\.
 
 **Parameters:**
-_This overload does not take any arguments._
+_This overload is parameterless._
 
 ### lastOrNull\(d\)
 Gets the last item that matches a condition, or null if no item matches\.

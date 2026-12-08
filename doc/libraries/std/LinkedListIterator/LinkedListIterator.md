@@ -23,5 +23,4 @@ Iterates over the values or the nodes of a `LinkedList`\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

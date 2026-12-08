@@ -2,8 +2,8 @@
 **Instance Function Of:** `std::List`
 
 ### toString\(\)
-Returns a string representation of the list, in the format `\[a, b, c\]`\.
+Returns a string representation of the list, in the format `[a, b, c]`\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

@@ -2,8 +2,8 @@
 **Instance Function Of:** `web::HttpRequest`
 
 ### wait\(\)
-
+Sends the request, waits for the result and returns it\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

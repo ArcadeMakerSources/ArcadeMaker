@@ -5,5 +5,5 @@
 Executes the query and returns the results as an `Array`\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

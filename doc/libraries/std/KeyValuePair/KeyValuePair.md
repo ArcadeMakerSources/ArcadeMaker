@@ -20,5 +20,4 @@ Represents a key and its associated value\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

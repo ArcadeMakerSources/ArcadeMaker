@@ -29,5 +29,4 @@ A query expression which correlates items with the items of another collection, 
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

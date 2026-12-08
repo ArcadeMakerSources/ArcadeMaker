@@ -25,5 +25,4 @@ A query expression which appends a collection of values to the end of the query\
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

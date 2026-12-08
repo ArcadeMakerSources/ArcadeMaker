@@ -1,7 +1,7 @@
 # ExternTypeValueIterator \(class\)
 **Namespace:** `std`
 
-Iterates over an instance of a \.NET type which implements `System\.Collections\.IEnumerable`\.
+Iterates over an instance of a \.NET type which implements `System.Collections.IEnumerable`\.
 
 
 
@@ -22,5 +22,4 @@ Iterates over an instance of a \.NET type which implements `System\.Collections\
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

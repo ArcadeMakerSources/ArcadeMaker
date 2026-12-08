@@ -2,6 +2,11 @@
 
 namespace web:
 
+/// Provides basic HTTP requests functionality.
+/// @url: The url of the request.
+/// @method: The request method. Must be a value of the `web::HttpRequestMethod` enum.
+/// @headers: The headers for the request. Must be a `std::Dictionary`.
+/// @body: The request body.
 class HttpRequest (url, method, @NullableArg headers, @NullableArg body)
 {
 	constructor(...);
@@ -15,9 +20,13 @@ class HttpRequest (url, method, @NullableArg headers, @NullableArg body)
 
 	constructor(this.url, this.method, this.headers?);
 
+	/// Sends the request, waits for the result and returns it.
 	@ExternImpl
 	func wait(){}
 
+	/// Sends the request asynchronously.
+	/// @onComplete: A function to call when the response is received. The response body is passed as argument.
+	/// @onError: A function to call when the request fails. The error message is passed as argument.
 	func send(onComplete?, onError?)
 	{
 		runAsync(func()
@@ -40,6 +49,7 @@ class HttpRequest (url, method, @NullableArg headers, @NullableArg body)
 	}
 }
 
+/// Defines the HTTP request methods.
 enum HttpRequestMethod
 {
 	get,

@@ -11,10 +11,8 @@ The type of the sentinel value which marks the end of a query\.
 
 
 ## Instance Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public instance members._
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

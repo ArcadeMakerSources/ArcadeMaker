@@ -3,7 +3,7 @@
 
 ### constructor\(this\.value\)
 Initializes a new iterator for the given \.NET value\.
-Throws an `Exception` if the value does not implement `System\.Collections\.IEnumerable`\.
+Throws an `Exception` if the value does not implement `System.Collections.IEnumerable`\.
 
 **Parameters:**
 |Name|Nullable|Description|

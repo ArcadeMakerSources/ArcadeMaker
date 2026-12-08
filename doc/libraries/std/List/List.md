@@ -19,7 +19,7 @@ Represents a muttable collection\.
 |clear\(\)|Removes all of the elements from the list\.|
 |toArray\(\)|Returns a copy of the elements of the list as an array\.|
 |count\(\)|Gets the number of elements in the list\.|
-|toString\(\)|Returns a string representation of the list, in the format `\[a, b, c\]`\.|
+|toString\(\)|Returns a string representation of the list, in the format `[a, b, c]`\.|
 |print\(\)|Prints the string representation of the list to the console\.|
 |add\(val?\)|Adds a value to the end of the list\. |
 |addRange\(arr\)|Adds a collection of values to the end of the list\. |
@@ -31,5 +31,4 @@ Represents a muttable collection\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

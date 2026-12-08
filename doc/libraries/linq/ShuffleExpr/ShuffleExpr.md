@@ -26,5 +26,4 @@ A query expression which randomizes the order of the items\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._

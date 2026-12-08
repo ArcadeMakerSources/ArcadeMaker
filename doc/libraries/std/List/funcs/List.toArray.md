@@ -5,5 +5,5 @@
 Returns a copy of the elements of the list as an array\.
 
 **Parameters:**
-_This function does not take any arguments._
+_This function is parameterless._
 

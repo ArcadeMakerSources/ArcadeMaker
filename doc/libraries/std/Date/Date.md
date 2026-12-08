@@ -23,7 +23,7 @@ Represents a specific date and time\.
 |Name|Summary|
 |---------|---------|
 |setToNow\(\)|Sets this date to the current date and time\.|
-|toString\(\)|Returns a string representation of the date, in the format `day\.month\.year hour:minute`\.|
+|toString\(\)|Returns a string representation of the date, in the format `day.month.year hour:minute`\.|
 |toFullString\(\)|Returns a string representation of the date including seconds, milliseconds and nanoseconds\.|
 |day|The day of the month\.|
 |hour|The hour\.|

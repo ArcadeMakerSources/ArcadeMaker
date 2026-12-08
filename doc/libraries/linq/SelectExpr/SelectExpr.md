@@ -23,5 +23,4 @@ A query expression which projects each item into a new form\.
 
 
 ## Static Members:
-|Name|Summary|
-|---------|---------|
+_This class does not define public static members._
