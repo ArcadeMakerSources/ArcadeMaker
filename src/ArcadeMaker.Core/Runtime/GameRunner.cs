@@ -17,13 +17,16 @@ public sealed class GameRunner<TGame> where TGame : IGame // we COULD use a non-
     public TGame Game { get; }
     public Interpreter Interpreter { get; }
 
-    public GameRunner(TGame game, bool removeEmptyEvents = true)
+    public GameRunner(TGame game, bool removeEmptyEvents = true, (ICanSetAttr? summarizable, DocCommentSpan? doc) customDoc = default)
     {
         ArgumentNullException.ThrowIfNull(game);
 
         this.Game = game;
         game.Scripts.AddRange(ExpSrc.ExpSrc.GetScripts());
         Interpreter = new();
+
+        if (customDoc.summarizable is not null && customDoc.doc is not null)
+            Interpreter.Summaries.TryAdd(customDoc.summarizable, customDoc.doc);
 
         ExpSrc.ExpSrc.AddFuncsToInterpreter(this);
         ExpSrc.ExpSrc.AddClassesToInterpreter(Interpreter);

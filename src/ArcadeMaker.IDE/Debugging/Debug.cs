@@ -14,7 +14,7 @@ internal static class Debug
 {
     internal static GameRunner<FutileGame>? GameRunner { get; private set; }
     internal static event EventHandler<HashSet<ProjectError>>? OnDebugBuild;
-    internal static bool TryBuild(GameObject? extraGameObject = null)
+    internal static bool TryBuild((GameObject? obj, Exp.Spans.DocCommentSpan? doc) extraGameObject = default)
     {
         HashSet<ProjectError> errors = [];
         try
@@ -26,16 +26,22 @@ internal static class Debug
 
             var futileGame = new FutileGame();
             IEnumerable<GameObject> allGameObjs = Environment.Project.items.OfType<GameObject>();
-            if (extraGameObject is not null)
-                allGameObjs = allGameObjs.Append(extraGameObject);
-            futileGame.Objects.AddRange(allGameObjs.Select(go => new ObjectModel(go.name, null,
-                //new(
-                //go.GetEventScripts(ObjectEvent.Create)?.Scripts.Select((script, i) => ExpSrc.CreateInstanceScriptDocument($"{go.name}.Events.Create.{i + 1}", null!, script.Script)).ToArray(),
-                //go.GetEventScripts(ObjectEvent.Step)?.Scripts.Select((script, i) => ExpSrc.CreateInstanceScriptDocument($"{go.name}.Events.Step.{i + 1}", null!, script.Script)).ToArray(),
-                //go.GetEventScripts(ObjectEvent.Draw)?.Scripts.Select((script, i) => ExpSrc.CreateInstanceScriptDocument($"{go.name}.Events.Draw.{i + 1}", null!, script.Script, ExpSrc.CURRENT_VIEW_INDEX_ARG_NAME)).ToArray()
-                //)
+            if (extraGameObject.obj is not null)
+                allGameObjs = allGameObjs.Append(extraGameObject.obj);
+            Exp.Spans.ClassDefSpan? extraGameObject_class = null;
+            futileGame.Objects.AddRange(allGameObjs.Select(go =>
+            {
+                ObjectModel model = new(go.name, null,
                 [.. go.Events.Map(e => { e.Docs?.Clear(); return e; })] // clear the documents that were created on prev debug build
-                , [.. go.ExtraProperties])));
+                , [.. go.ExtraProperties]);
+
+                if (go == extraGameObject.obj && extraGameObject.doc is not null)
+                {
+                    extraGameObject_class = model.Class;
+                }
+
+                return model;
+            }));
 
             // (now done at ObjectModel ctor):
             //futileGame.Objects.ForEach(model =>
@@ -59,7 +65,7 @@ internal static class Debug
                 return new RoomModel(r.name, "", 0, 0, default, new([.. roomInsts]));
             }));
 
-            GameRunner = new(futileGame, removeEmptyEvents: false);
+            GameRunner = new(futileGame, removeEmptyEvents: false, (extraGameObject_class, extraGameObject.doc));
 
             // catch errors in event scripts
             futileGame.Objects.ForEach(model =>

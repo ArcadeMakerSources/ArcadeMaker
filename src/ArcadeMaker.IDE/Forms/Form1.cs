@@ -3,6 +3,7 @@ using ArcadeMaker.IDE.Debugging;
 using ArcadeMaker.IDE.Debugging.Deployment;
 using ArcadeMaker.IDE.Items;
 using ArcadeMaker.IDE.Properties;
+using DocumentFormat.OpenXml.Bibliography;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -103,13 +104,28 @@ namespace ArcadeMaker.IDE
 
                 try
                 {
-                    GameObject demo = new("GameObject"); // to document instance funcs of game objects, and properties
-                    if (Debug.TryBuild(demo))
-                        Documentation.Document.GenerateAll(Debug.GameRunner!.Interpreter);
+                    Exp.Interpreter.ParseDocumentationComments = true;
+                    const string GameObjectModelName = "GameObject";
+                    GameObject model = new(GameObjectModelName); // to document instance funcs of game objects, and properties
+                    string modelSummary =
+
+$@"The model class of game objects in ArcadeMaker - every game object you create, contains the listed members.
+To initialize a new game object from within code - use `{Core.ExpSrc.ExpSrc.EngineNamespace}{Exp.Spans.NamespaceSpecificationSpan.Symbol}{nameof(Core.Runtime.GameRunner<>.CreateInstance)}`.";
+                    
+                    Dictionary<string, string> customDirNames = new();
+                    string gameObjModelFullName =
+                        $"{Core.ExpSrc.ExpSrc.GameNamespace}{Exp.Spans.NamespaceSpecificationSpan.Symbol}{GameObjectModelName}";
+                    customDirNames.Add(gameObjModelFullName, Core.ExpSrc.ExpSrc.EngineNamespace);
+                    if (Debug.TryBuild((model, new(modelSummary))))
+                        Documentation.Document.GenerateAll(Debug.GameRunner!.Interpreter, customDirNames);
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show("Failed to generate documentation files:\n\n" + ex.Message);
+                }
+                finally
+                {
+                    Exp.Interpreter.ParseDocumentationComments = false;
                 }
             }
             documentationToolStripMenuItem.DropDownItems.Add("[DEBUG MODE] Generate Libraries Documentation", null, GenerateLibDoc);

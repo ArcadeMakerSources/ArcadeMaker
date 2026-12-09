@@ -8,6 +8,6 @@ Removes the element at the given index\.
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|index|No||
+|index|No|The index of the element to remove\.|
 
 
