@@ -14,7 +14,7 @@ internal static class Debug
 {
     internal static GameRunner<FutileGame>? GameRunner { get; private set; }
     internal static event EventHandler<HashSet<ProjectError>>? OnDebugBuild;
-    internal static bool TryBuild()
+    internal static bool TryBuild(GameObject? extraGameObject = null)
     {
         HashSet<ProjectError> errors = [];
         try
@@ -25,7 +25,10 @@ internal static class Debug
             }
 
             var futileGame = new FutileGame();
-            futileGame.Objects.AddRange(Environment.Project.items.OfType<GameObject>().Select(go => new ObjectModel(go.name, null,
+            IEnumerable<GameObject> allGameObjs = Environment.Project.items.OfType<GameObject>();
+            if (extraGameObject is not null)
+                allGameObjs = allGameObjs.Append(extraGameObject);
+            futileGame.Objects.AddRange(allGameObjs.Select(go => new ObjectModel(go.name, null,
                 //new(
                 //go.GetEventScripts(ObjectEvent.Create)?.Scripts.Select((script, i) => ExpSrc.CreateInstanceScriptDocument($"{go.name}.Events.Create.{i + 1}", null!, script.Script)).ToArray(),
                 //go.GetEventScripts(ObjectEvent.Step)?.Scripts.Select((script, i) => ExpSrc.CreateInstanceScriptDocument($"{go.name}.Events.Step.{i + 1}", null!, script.Script)).ToArray(),

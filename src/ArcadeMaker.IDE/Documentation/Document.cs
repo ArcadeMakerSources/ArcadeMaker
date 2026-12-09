@@ -319,8 +319,6 @@ class Document
 
             MD.Table table = new(NameCol, TypeCol);
 
-            // add the functions rows. when there are any overloads, only pick the one with the fewest params,
-            // and mention the number of existing overloads
             foreach (var param in attr.Params)
             {
                 table.Add(NameCol, MD.Escape(param.Name));

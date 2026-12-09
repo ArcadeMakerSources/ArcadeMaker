@@ -78,6 +78,12 @@ namespace ArcadeMaker.IDE
 #if DEBUG
             static void GenerateLibDoc(object? s, EventArgs e)
             {
+                if (Environment.Project.items.Any())
+                {
+                    MessageBox.Show("The project must be empty for that.");
+                    return;
+                }
+
                 var yesNoCancel = MessageBox.Show("Clear the current doc/libraries directory before?", "Validation", MessageBoxButtons.YesNoCancel);
                 if (yesNoCancel == DialogResult.Cancel)
                     return;
@@ -97,8 +103,9 @@ namespace ArcadeMaker.IDE
 
                 try
                 {
-                    Debug.TryBuild();
-                    Documentation.Document.GenerateAll(Debug.GameRunner.Interpreter);
+                    GameObject demo = new("GameObject"); // to document instance funcs of game objects, and properties
+                    if (Debug.TryBuild(demo))
+                        Documentation.Document.GenerateAll(Debug.GameRunner!.Interpreter);
                 }
                 catch (Exception ex)
                 {

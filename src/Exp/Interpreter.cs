@@ -71,7 +71,7 @@ namespace Exp
         public Overload[] Overloads { get; }
         public string? Namespace { get; }
 
-        public record Overload(string? Summary, KeyValuePair<string, string?>[] ParamsAndSummaries);
+        public record Overload(string? Summary, KeyValuePair<(string name, bool nullable), string?>[] ParamsAndSummaries);
 
         public Func<Instance?, IValue?[], IValue?> Func { get; }
     }
@@ -125,7 +125,7 @@ namespace Exp
                 uint i = 0;
                 foreach (var param in overload.ParamsAndSummaries)
                 {
-                    @params[i++] = new(param.Key);
+                    @params[i++] = new(param.Key.name, !param.Key.nullable);
                 }
                 FuncDefSpan invoker = new(fn.Name, @params, [], def) { Namespace = fn.Namespace, Static = statc };
                 invoker.Operations = [new ReturnStatement(invoker, new ExternFuncInvocationOperation(invoker, fn), null)];
@@ -138,7 +138,7 @@ namespace Exp
                 // apply summary
                 DocCommentSpan docComment = new(overload.Summary ?? "");
                 foreach (var param in overload.ParamsAndSummaries)
-                    docComment.ParamsSummary.TryAdd(param.Key, param.Value ?? "");
+                    docComment.ParamsSummary.TryAdd(param.Key.name, param.Value ?? "");
                 summaries.TryAdd(invoker, docComment);
             }
         }

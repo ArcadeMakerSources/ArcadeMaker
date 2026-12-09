@@ -182,12 +182,12 @@ namespace ArcadeMaker.Core.ExpSrc
                         ParamAttribute[] paramsData = methodInfo.GetCustomAttributes<ParamAttribute>().ToArray();
                         for (uint i = 0; i < overloads.Length; i++)
                         {
-                            var prms = new KeyValuePair<string, string?>[overloadsPrmsCounts[i]];
+                            var prms = new KeyValuePair<(string name, bool nullable), string?>[overloadsPrmsCounts[i]];
                             for (uint p = 0; p < prms.Length; p++)
                             {
                                 prms[p] = p < paramsData.Length ?
-                                    new(paramsData[p].Name, paramsData[p].Description) :
-                                    new($"p{p}", null);
+                                    new((paramsData[p].Name, paramsData[p].Nullable), paramsData[p].Description) :
+                                    new(($"p{p}", true), null);
                             }
 
                             overloads[i] = new(summary, prms);

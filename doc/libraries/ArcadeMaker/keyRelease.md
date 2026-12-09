@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### keyRelease\(key?\)
+### keyRelease\(key\)
 Checks whether the specified keyboard key was released this frame\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|key|Yes|The key to test its state\.|
+|key|No|The key to test its state\.|
 
 

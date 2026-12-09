@@ -2,25 +2,25 @@
 **Namespace:** `ArcadeMaker`
 
 
-### drawPath\(pathID?, x?\)
+### drawPath\(pathID, x\)
 Draws a path starting at the path's start position or an optional provided position\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|pathID|Yes|The ID of the path to draw\. Use 'Paths' enum for that\.|
-|x|Yes|Position x\.|
+|pathID|No|The ID of the path to draw\. Use 'Paths' enum for that\.|
+|x|No|Position x\.|
 
 
-### drawPath\(pathID?, x?, y?, lineThickness?\)
+### drawPath\(pathID, x, y, lineThickness\)
 Draws a path starting at the path's start position or an optional provided position\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|pathID|Yes|The ID of the path to draw\. Use 'Paths' enum for that\.|
-|x|Yes|Position x\.|
-|y|Yes|Position x\.|
-|lineThickness|Yes|Line thickness\.|
+|pathID|No|The ID of the path to draw\. Use 'Paths' enum for that\.|
+|x|No|Position x\.|
+|y|No|Position x\.|
+|lineThickness|No|Line thickness\.|
 
 
