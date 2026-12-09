@@ -97,8 +97,9 @@ namespace ArcadeMaker.IDE
 
                 try
                 {
-                    Debug.TryBuild();
-                    Documentation.Document.GenerateAll(Debug.GameRunner.Interpreter);
+                    GameObject demo = new("GameObject"); // to document instance funcs of game objects, and properties
+                    if (Debug.TryBuild(demo))
+                        Documentation.Document.GenerateAll(Debug.GameRunner!.Interpreter);
                 }
                 catch (Exception ex)
                 {

@@ -28,9 +28,9 @@ public static class Convert
         uint i = 0;
         foreach (var _ in overloads)
         {
-            var prms = new KeyValuePair<string, string?>[prmsCounts[i]];
+            var prms = new KeyValuePair<(string name, bool nullable), string?>[prmsCounts[i]];
             for (int p = 0; p < prms.Length; p++)
-                prms[p] = new($"p{p + 1}", null);
+                prms[p] = new(($"p{p + 1}", true), null);
             overloads[i++] = new(Summary: null, prms);
         }
         return new(invoker, overloads, invokerName, ns ?? attr?.Namespace);

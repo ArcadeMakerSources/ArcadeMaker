@@ -17,7 +17,7 @@ _This class does not define public instance members._
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|getValueName\(value?\)|Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.|
+|getValueName\(value\)|Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.|
 |doNotRequire|There is no requirement regarding the member being static\.|
 |requireNonStatic|The member must be non\-static\.|
 |requireStatic|The member must be static\.|

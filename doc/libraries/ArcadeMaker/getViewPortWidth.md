@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### getViewPortWidth\(index?\)
+### getViewPortWidth\(index\)
 Gets the port width of the specified view in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|index|Yes|The index of view to get its port width\.|
+|index|No|The index of view to get its port width\.|
 
 

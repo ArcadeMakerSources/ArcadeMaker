@@ -2,12 +2,12 @@
 **Namespace:** `ArcadeMaker`
 
 
-### getViewHeight\(index?\)
+### getViewHeight\(index\)
 Gets the height of the specified view in the active room\.
 
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|index|Yes|The index of view to get its height\.|
+|index|No|The index of view to get its height\.|
 
 
