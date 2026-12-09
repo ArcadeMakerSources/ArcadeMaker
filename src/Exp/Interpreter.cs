@@ -139,7 +139,7 @@ namespace Exp
                 DocCommentSpan docComment = new(overload.Summary ?? "");
                 foreach (var param in overload.ParamsAndSummaries)
                     docComment.ParamsSummary.TryAdd(param.Key.name, param.Value ?? "");
-                summaries.TryAdd(invoker, docComment);
+                Summaries.TryAdd(invoker, docComment);
             }
         }
 
@@ -1088,7 +1088,7 @@ namespace Exp
             return GetPointer(name, specificVS) != null;
         }
 
-        private static Instance CreateAttrInfo(AttributeDefSpan attr, IValue[] vals)
+        internal static Instance CreateAttrInfo(AttributeDefSpan attr, IValue[] vals)
         {
             Instance info = new(ClassDefSpan.ExpAttrInfoDef);
             info.Vars[0].SetSkippingConstant(attr.ExpType);

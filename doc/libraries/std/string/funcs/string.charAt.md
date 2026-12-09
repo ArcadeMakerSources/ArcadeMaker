@@ -8,6 +8,6 @@ Gets the char at the given index\.
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|index|No||
+|index|No|The index of the char to get\.|
 
 

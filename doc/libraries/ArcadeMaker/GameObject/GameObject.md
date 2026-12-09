@@ -1,13 +1,11 @@
 # GameObject \(class\)
 **Namespace:** `game`
 
-
+The model class of game objects in ArcadeMaker \- every game object you create, contains the listed members\.
+To initialize a new game object from within code \- use `ArcadeMaker::CreateInstance`\.
 
 ## Constructors:
-|Signature|Summary|
-|---------|---------|
-|constructor()|(Default constructor).|
-
+_This class does not define public constructors._
 
 
 ## Instance Members:

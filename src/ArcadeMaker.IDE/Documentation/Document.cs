@@ -28,12 +28,13 @@ class Document
         File.WriteAllText(filename, Row);
     }
 
-    public static void GenerateAll(Interpreter interpreter)
+    public static void GenerateAll(Interpreter interpreter, Dictionary<string, string>? customDirectoryNames = null)
     {
-        foreach (var defsPerNs in interpreter.definations.GroupBy(d => d.Namespace))
+        foreach (var defsPerNs in interpreter.definations.GroupBy(GetLibDir))
         {
             var docLibDir = LibrariesDocDirectory;
-            string nsDir = Path.Combine(docLibDir, defsPerNs.Key ?? "global");
+
+            string nsDir = Path.Combine(docLibDir, defsPerNs.Key);
 
             foreach (var overloads in defsPerNs.OfType<FuncDefSpan>().GroupBy(f => f.Name))
             {
@@ -92,6 +93,14 @@ class Document
 
         static bool IsValidFileName(string fname) =>
             !string.IsNullOrWhiteSpace(fname) && !fname.ContainsAny(Path.GetInvalidFileNameChars());
+
+        string GetLibDir(IDefination def)
+        {
+            string? result = def.Namespace;
+            if (customDirectoryNames is not null && customDirectoryNames.TryGetValue(def.FullName, out string? customLibDir))
+                result = customLibDir;
+            return result ?? "global";
+        }
     }
 
     public static Document GenerateFor(ICanSetAttr item)

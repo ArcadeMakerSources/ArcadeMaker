@@ -12,7 +12,15 @@ public partial class Interpreter
     private Span lastSpan;
     internal IVarSystem ParentVs { get; private set; }
 
-    private Dictionary<ICanSetAttr, DocCommentSpan> summaries = [];
+    /// <summary>
+    /// Only relevant before <see cref="Interpreter.ResolveAttributes"/>!!
+    /// After that, you cannot use this to add / get / remove summaries.
+    /// </summary>
+    public Dictionary<ICanSetAttr, DocCommentSpan> Summaries { get; } = [];
+
+#if DEBUG
+    public static bool ParseDocumentationComments { get; set; }
+#endif
 
     private Span ReadSpan(bool spoiler = false, bool spaces = false, ClassDefSpan def = null, bool singleWord = false, bool @throw = false)
     {
@@ -33,7 +41,7 @@ public partial class Interpreter
         if (string.IsNullOrWhiteSpace(textSpan.text) || textSpan.type == SpanType.Space || textSpan.type == SpanType.Comment || textSpan.type == SpanType.MultiLineComment)
         {
 #if DEBUG
-            if (textSpan.type != SpanType.Comment || !text.StartsWith("///"))
+            if (!ParseDocumentationComments || (textSpan.type != SpanType.Comment || !text.StartsWith("///")))
 #endif
                 return ReadSpan(spoiler, spaces, def, singleWord, @throw);
         }
@@ -120,7 +128,7 @@ public partial class Interpreter
                             {
                                 if (line[j] is ':')
                                     break;
-                                else if ((pname + line[j]).IsLiterallyValidName())
+                                else if ((pname + line[j]).IsLiterallyValidName(ignoreKeywords: true))
                                     pname += line[j++];
                                 else
                                 {
@@ -155,7 +163,7 @@ public partial class Interpreter
                     nextSpan = ReadSpan(spoiler, spaces, def, singleWord, @throw);
                     var summarizable = (ICanSetAttr)nextSpan;
 
-                    summaries.TryAdd(summarizable, docComment);
+                    Summaries.TryAdd(summarizable, docComment);
 
                     return nextSpan;
                 }
@@ -680,7 +688,7 @@ public partial class Interpreter
                         funcs.Add(func);
 
                         if (docComment is not null)
-                            summaries.TryAdd(func, docComment);
+                            Summaries.TryAdd(func, docComment);
                     }
                     else if (statdef)
                     {
@@ -690,7 +698,7 @@ public partial class Interpreter
                         cls.Vars.Add(stprop);
 
                         if (docComment is not null)
-                            summaries.TryAdd(stprop, docComment);
+                            Summaries.TryAdd(stprop, docComment);
                     }
                     else if (ispan == null)
                     {
@@ -793,7 +801,7 @@ public partial class Interpreter
                     EnumValueSpan value = new(vname, val, specific) { TagsCode = tagsCode };
                     evalues.Add(value);
                     if (docComment is not null)
-                        summaries.TryAdd(value, docComment);
+                        Summaries.TryAdd(value, docComment);
 
                     // expect ',' or '}'
                     if (next is SourceCloserSpan)

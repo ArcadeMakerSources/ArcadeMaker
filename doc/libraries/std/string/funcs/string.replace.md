@@ -9,7 +9,7 @@ Returns a new string in which the occurrences of the given text are replaced wit
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|
-|fromm|No||
-|too|No||
+|fromm|No|The text to search for\.|
+|too|No|The text to replace each occurrence with\.|
 
 

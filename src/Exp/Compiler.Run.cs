@@ -746,19 +746,19 @@ public partial class Interpreter
                         def = enumcls;
 
                         // change the summary keys of the enum to the new class
-                        if (summaries.TryGetValue(enm, out var enumDocComment))
+                        if (Summaries.TryGetValue(enm, out var enumDocComment))
                         {
-                            summaries.Remove(enm);
-                            summaries.TryAdd(enumcls, enumDocComment);
+                            Summaries.Remove(enm);
+                            Summaries.TryAdd(enumcls, enumDocComment);
                         }
                         {
                             int i = 0;
                             foreach (EnumValueSpan enumValue in enm.Values)
                             {
-                                if (summaries.TryGetValue(enumValue, out var docComment))
+                                if (Summaries.TryGetValue(enumValue, out var docComment))
                                 {
-                                    summaries.Remove(enumValue);
-                                    summaries.TryAdd(vars[i], docComment);
+                                    Summaries.Remove(enumValue);
+                                    Summaries.TryAdd(vars[i], docComment);
                                 }
                                 i++;
                             }
@@ -875,48 +875,14 @@ $"Gets the name of the given enum value. You can set a different name using the 
 #if DEBUG
         try
         {
-            foreach (var summary in summaries)
+            foreach (var summary in Summaries)
             {
-                summary.Key.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [summary.Value.Summary.ToExpString()]));
-
-                // apply parameters / properties summaries
-                if (summary.Key is ClassDefSpan cls)
-                {
-                    foreach (var propertySummary in summary.Value.ParamsSummary)
-                    {
-                        if (cls.Props.FirstOrDefault(p => p.Name == propertySummary.Key) is { } prop)
-                            prop.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [propertySummary.Value.ToExpString()]));
-                    }
-                }
-
-                // copy properties comments into their "this." parameters
-                else if (summary.Key is FuncDefSpan func)
-                {
-                    foreach (var paramSummary in summary.Value.ParamsSummary)
-                    {
-                        if (func.Args.FirstOrDefault(p => p.Name == paramSummary.Key) is { } param)
-                            param.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [paramSummary.Value.ToExpString()]));
-                    }
-                    if (func is ConstructorDefSpan { Static: false })
-                    {
-                        foreach (var param in func.Args)
-                        {
-                            if (func.DefinedAt.Props.FirstOrDefault(p => p.Name == param.PropertyPointerName) is { } pointerProp)
-                            {
-                                if (summaries.TryGetValue(func.DefinedAt, out var docComment))
-                                {
-                                    if (docComment.ParamsSummary.FirstOrDefault(ps => ps.Key == pointerProp.Name) is { } propDocComment)
-                                    param.AttrInfo.Add(CreateAttrInfo(AttributeDefSpan.SummaryAttr, [propDocComment.Value.ToExpString()]));
-                                }
-                            }
-                        }
-                    }
-                }
+                summary.Key.SetDocumentation(summary.Value, this);
             }
         }
         finally
         {
-            summaries.Clear(); // releases a lot of references
+            Summaries.Clear(); // releases a lot of references
         }
 #endif
     }

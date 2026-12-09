@@ -1116,11 +1116,11 @@ class WhiteSpaceSpan : Span
     internal WhiteSpaceSpan(string txt) : base(txt) { }
 }
 
-class DocCommentSpan : Span
+public class DocCommentSpan : Span
 {
     public string Summary { get; }
     public Dictionary<string, string> ParamsSummary { get; } = [];
-    internal DocCommentSpan(string summary) : base("/// " + summary)
+    public DocCommentSpan(string summary) : base("/// " + summary)
     {
         this.Summary = summary;
     }
