@@ -63,7 +63,13 @@ namespace ArcadeMaker.Core.Models
                 props.Add(new(def: null /*(assigned at ClassDefSpan's ctor)*/, property.Constant, property.Name, property.Private));
             }
 
-            return new ClassDefSpan(name, [.. props], []) { Namespace = ExpSrc.ExpSrc.GameNamespace };
+
+            ClassDefSpan cls = new(name, [.. props], []) { Namespace = ExpSrc.ExpSrc.GameNamespace };
+
+            ConstructorDefSpan privateCtor = new([], [], cls, null) { Private = true };
+            cls.Funcs = cls.Funcs.Append(privateCtor).ToArray();
+
+            return cls;
         }
 
         /// <summary>

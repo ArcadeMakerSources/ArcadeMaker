@@ -12,7 +12,7 @@ public partial class Interpreter
 {
     private bool allowThrow = false;
 
-    private List<Span> readValue_codeRecord = null;
+    private List<Span>? readValue_codeRecord = null;
     private object ReadValue(out Span[] src, Span firstSpan = null, bool allowUnknownVars = false, bool oconst = false)
     {
         bool deleteRecord = readValue_codeRecord == null;
@@ -431,11 +431,17 @@ public partial class Interpreter
 
     private object ReadInstInitSpan(InstInitSpan init)
     {
+        ArgumentNullException.ThrowIfNull(init);
+
         // get the class span
         ClassDefSpan cls = init.DefName.Class;
         ExternClassDefSpan ext = init.DefName.Extern;
+
         if (cls == null && ext == null)
-            Error($"Class name was expected, but {(init.DefName as IExpItem).GetItemName()} received.");
+        {
+            Error($"Class name was expected, but {init.DefName} received.");
+            return null;
+        }
 
         // read param list
         var param = ReadParamList();

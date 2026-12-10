@@ -6,13 +6,21 @@ using System.Text;
 namespace ArcadeMaker.Core.ExpSrc;
 
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
-public class ParamAttribute(string name, string type, string? description = null) : Attribute
+public class ParamAttribute : Attribute
 {
-    public string Name => name;
-    public string Type => type;
-    public string? Description => description;
+    public string Name { get; }
+    public string Type { get; }
+    public string? Description { get; }
     public bool Optional { get; init; }
-    public bool Nullable => Name.EndsWith('?');
+    public bool Nullable { get; }
+
+    public ParamAttribute(string name, string type, string? description = null)
+    {
+        Name = name.Length >= 2 && name.EndsWith('?') ? name[0..^1] : name;
+        Nullable = name.EndsWith('?');
+        Type = type;
+        Description = description;
+    }
 }
 
 public static class ParamType

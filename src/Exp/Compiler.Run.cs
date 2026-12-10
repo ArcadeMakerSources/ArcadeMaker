@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 //using Exp.Compiler;
 using System.Threading;
 using System.Security.AccessControl;
+using System.Diagnostics;
 
 namespace Exp;
 
@@ -744,8 +745,29 @@ public partial class Interpreter
                         enumcls.Vars.AddRange(vars);
                         def = enumcls;
 
+                        // change the summary keys of the enum to the new class
+                        if (Summaries.TryGetValue(enm, out var enumDocComment))
+                        {
+                            Summaries.Remove(enm);
+                            Summaries.TryAdd(enumcls, enumDocComment);
+                        }
+                        {
+                            int i = 0;
+                            foreach (EnumValueSpan enumValue in enm.Values)
+                            {
+                                if (Summaries.TryGetValue(enumValue, out var docComment))
+                                {
+                                    Summaries.Remove(enumValue);
+                                    Summaries.TryAdd(vars[i], docComment);
+                                }
+                                i++;
+                            }
+                        }
+
                         // add getValueName(val) function
-                        ExternFunc getValName = new(GetValName, [1], "getValueName");
+                        string getValName_summary =
+$"Gets the name of the given enum value. You can set a different name using the `{AttributeDefSpan.DisplayNameAttr.GetExpTypeName(false)}` attribute.";
+                        ExternFunc getValName = new(GetValName, [new(getValName_summary, [new(("value", false), "The value to get its name as it defined in this enum.")])], "getValueName");
                         AddExternFunc(getValName, enumcls, true);
 
                         Instance GetValName(Exp.Instance? _, IValue?[] args)
@@ -849,6 +871,20 @@ public partial class Interpreter
         // all attributes tag should now be resolved
         definations.OfType<ICanSetAttr>().ForEach(d => { if (d is not AttributeDefSpan) LoadAttributes(d); });
         definations.OfType<ClassDefSpan>().ForEach(c => { c.Props.ForEach(LoadAttributes); c.Vars.OfType<ICanSetAttr>().ForEach(LoadAttributes); c.Funcs.ForEach(LoadAttributes); });
+
+#if DEBUG
+        try
+        {
+            foreach (var summary in Summaries)
+            {
+                summary.Key.SetDocumentation(summary.Value, this);
+            }
+        }
+        finally
+        {
+            Summaries.Clear(); // releases a lot of references
+        }
+#endif
     }
 
     private IValue FuncCall(Instance inst, string fname, IContext context, out bool isFuncCall, FuncDefSpan[] usedFuncs, IValue[] parameters = null)

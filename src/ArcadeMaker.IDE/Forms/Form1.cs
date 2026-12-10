@@ -3,6 +3,7 @@ using ArcadeMaker.IDE.Debugging;
 using ArcadeMaker.IDE.Debugging.Deployment;
 using ArcadeMaker.IDE.Items;
 using ArcadeMaker.IDE.Properties;
+using DocumentFormat.OpenXml.Bibliography;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -74,6 +75,61 @@ namespace ArcadeMaker.IDE
             // load project tree
             projectTree.ImageList = treeImages;
             treeImages.Images.Add(folderKey, Properties.Resources.folder);
+
+#if DEBUG
+            static void GenerateLibDoc(object? s, EventArgs e)
+            {
+                if (Environment.Project.items.Any())
+                {
+                    MessageBox.Show("The project must be empty for that.");
+                    return;
+                }
+
+                var yesNoCancel = MessageBox.Show("Clear the current doc/libraries directory before?", "Validation", MessageBoxButtons.YesNoCancel);
+                if (yesNoCancel == DialogResult.Cancel)
+                    return;
+
+                if (yesNoCancel == DialogResult.Yes)
+                {
+                    try
+                    {
+                        if (Directory.Exists(Documentation.Document.LibrariesDocDirectory))
+                            Directory.Delete(Documentation.Document.LibrariesDocDirectory, true);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.Assert(false);
+                    }
+                }
+
+                try
+                {
+                    Exp.Interpreter.ParseDocumentationComments = true;
+                    const string GameObjectModelName = "GameObject";
+                    GameObject model = new(GameObjectModelName); // to document instance funcs of game objects, and properties
+                    string modelSummary =
+
+$@"The model class of game objects in ArcadeMaker - every game object you create, contains the listed members.
+To initialize a new game object from within code - use `{Core.ExpSrc.ExpSrc.EngineNamespace}{Exp.Spans.NamespaceSpecificationSpan.Symbol}{nameof(Core.Runtime.GameRunner<>.CreateInstance)}`.";
+                    
+                    Dictionary<string, string> customDirNames = new();
+                    string gameObjModelFullName =
+                        $"{Core.ExpSrc.ExpSrc.GameNamespace}{Exp.Spans.NamespaceSpecificationSpan.Symbol}{GameObjectModelName}";
+                    customDirNames.Add(gameObjModelFullName, Core.ExpSrc.ExpSrc.EngineNamespace);
+                    if (Debug.TryBuild((model, new(modelSummary))))
+                        Documentation.Document.GenerateAll(Debug.GameRunner!.Interpreter, customDirNames);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Failed to generate documentation files:\n\n" + ex.Message);
+                }
+                finally
+                {
+                    Exp.Interpreter.ParseDocumentationComments = false;
+                }
+            }
+            documentationToolStripMenuItem.DropDownItems.Add("[DEBUG MODE] Generate Libraries Documentation", null, GenerateLibDoc);
+#endif
         }
 
         private void SetFormTitle(GameProject forProject = null)
@@ -625,7 +681,8 @@ namespace ArcadeMaker.IDE
             // disable the debug button for 2 seconds
             debugBtn.Enabled = false;
             System.Windows.Forms.Timer timer = new() { Interval = 2000 };
-            timer.Tick += (s, ea) => {
+            timer.Tick += (s, ea) =>
+            {
                 try
                 {
                     debugBtn.Enabled = true;
@@ -1035,7 +1092,7 @@ namespace ArcadeMaker.IDE
                     debugConsoleBox.SelectionLength = 1;
                     debugConsoleBox.SelectionFont = debugConsoleBox.Font;
                 }
-                
+
                 string prefix = (debugConsoleTimestampBox.Checked ? time.ToString(@"hh\:mm\:ss\.fff") : "") + "> ";
 
                 // we want all the lines of the debug message to start in the same x, so we'll insert
@@ -1153,6 +1210,13 @@ Do you want to copy this message to the clipboard?";
                     MessageBox.Show("Could not copy to clipboard.");
                 }
             }
+        }
+
+        private void librariesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Documentation.Explorers.MainDocExplorer docExpl = new();
+            docExpl.MdiParent = this;
+            docExpl.Show();
         }
     }
 

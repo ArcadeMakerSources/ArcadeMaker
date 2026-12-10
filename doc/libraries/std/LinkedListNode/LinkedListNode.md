@@ -1,0 +1,23 @@
+# LinkedListNode \(class\)
+**Namespace:** `std`
+
+Represents a node in a `LinkedList`\.
+
+
+
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.value?, this.next?)||
+
+
+
+## Instance Members:
+|Name|Summary|
+|---------|---------|
+|next|The next node in the list, or null if this is the last node\.|
+|value|The value held by the node\.|
+
+
+## Static Members:
+_This class does not define public static members._

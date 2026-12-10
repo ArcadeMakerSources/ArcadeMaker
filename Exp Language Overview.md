@@ -158,7 +158,7 @@ const total = q(topTwo).aggregate(0, func(sum, item) => sum + item) // 6
 | `take(count)` | Yields up to `count` values from the start of the sequence. Zero and negative counts yield no values. |
 | `distinct()` | Yields the first occurrence of each value. |
 | `union(other)` | Yields each distinct value, visiting the current sequence before `other`. |
-| `join(other, outerKey, innerKey, resultSelector)` | Yields `resultSelector(outerItem, innerItem)` for each pair with matching non-null keys. It preserves the order of the outer items and their inner matches. |
+| `join(range, sel1, sel2, resultSel)` | Yields `resultSel(outerItem, innerItem)` for each pair with matching non-null keys. It preserves the order of the outer items and their inner matches. |
 | `sequenceEquals(other)` | Returns whether both sequences contain equal values in the same order. |
 | `aggregate(seed, accumulator)` | Folds values into `seed` using `accumulator(current, item)`. Empty sequences return the seed. |
 | `aggregate(accumulator)` | Uses the first value as the seed. An empty sequence raises `INVALID_OPERATION`. |

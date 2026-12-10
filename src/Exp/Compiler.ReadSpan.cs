@@ -11,6 +11,17 @@ public partial class Interpreter
     private bool ignoreCanSetTag = false;
     private Span lastSpan;
     internal IVarSystem ParentVs { get; private set; }
+
+    /// <summary>
+    /// Only relevant before <see cref="Interpreter.ResolveAttributes"/>!!
+    /// After that, you cannot use this to add / get / remove summaries.
+    /// </summary>
+    public Dictionary<ICanSetAttr, DocCommentSpan> Summaries { get; } = [];
+
+#if DEBUG
+    public static bool ParseDocumentationComments { get; set; }
+#endif
+
     private Span ReadSpan(bool spoiler = false, bool spaces = false, ClassDefSpan def = null, bool singleWord = false, bool @throw = false)
     {
         if (CodeSpans != null)
@@ -28,16 +39,22 @@ public partial class Interpreter
 
         // skip spaces and comments
         if (string.IsNullOrWhiteSpace(textSpan.text) || textSpan.type == SpanType.Space || textSpan.type == SpanType.Comment || textSpan.type == SpanType.MultiLineComment)
-            return ReadSpan(spoiler, spaces, def, singleWord, @throw);
+        {
+#if DEBUG
+            if (!ParseDocumentationComments || (textSpan.type != SpanType.Comment || !text.StartsWith("///")))
+#endif
+                return ReadSpan(spoiler, spaces, def, singleWord, @throw);
+        }
 
         bool recording = readValue_codeRecord != null;
         var record_bu = readValue_codeRecord;
-        readValue_codeRecord = null;
+        if (textSpan.type != SpanType.Comment)
+            readValue_codeRecord = null;
 
         bool recordingOps = readOps_codeRecord != null;
         var recordOps_bu = readOps_codeRecord;
 
-        Span span = null;
+        Span? span = null;
         if (textSpan.type == SpanType.Number)
         {
             bool isHex = text.StartsWith("0x", ignoreCase: true, null) && text.Length >= 3;
@@ -75,6 +92,90 @@ public partial class Interpreter
             if (row.Length != 1)
                 Error("Invalid char format: must contain a single char.", textSpan);
             span = new CharSpan(row.FirstOrDefault());
+        }
+        else if (textSpan.type == SpanType.Comment)
+        {
+            // read summary comments
+            string? summaryOfNext = null;
+            Dictionary<string, string> paramsSums = [];
+            int i;
+            for (i = spansCursor - 1; i < SourceSpans.Length; i++)
+            {
+                TextSpan itextSpan = SourceSpans[i];
+                if (itextSpan.type == SpanType.Space)
+                    continue;
+                string itext = itextSpan.text;
+                if (itextSpan.type == SpanType.Comment)
+                {
+                    if (itext.StartsWith("///")) // summary comment
+                    {
+                        if (summaryOfNext is null)
+                            summaryOfNext = "";
+                        else
+                            summaryOfNext += '\n';
+                        string? line =
+                            itext.Length >= 4 ?
+                            itext.Substring(3).Trim() :
+                            null;
+                        if (string.IsNullOrWhiteSpace(line))
+                            line = "\n";
+                        else if (line[0] is '@')
+                        {
+                            // read param name
+                            string pname = "";
+                            int j;
+                            for (j = 1; j < line.Length;)
+                            {
+                                if (line[j] is ':')
+                                    break;
+                                else if ((pname + line[j]).IsLiterallyValidName(ignoreKeywords: true))
+                                    pname += line[j++];
+                                else
+                                {
+                                    line = null;
+                                    break;
+                                }
+                            }
+
+                            if (line is not null && j < line.Length - 1 && !string.IsNullOrEmpty(pname))
+                            {
+                                paramsSums[pname] = line.Substring(j + 1).Trim();
+                                line = "";
+                            }
+                        }
+
+                        summaryOfNext += line;
+                        spansCursor = i + 1;
+                    }
+                }
+                else break;
+            }
+
+            var nextSpan = Spoiler();
+            if (summaryOfNext is not null)
+            {
+                DocCommentSpan docComment = new(summaryOfNext);
+                foreach (var pair in paramsSums)
+                    docComment.ParamsSummary.TryAdd(pair.Key, pair.Value);
+
+                if (!spoiler && nextSpan is ICanSetAttr or WordSpan { FullText: FuncDefSpan.Keyword_Const }) // Spoiler() does not return FuncDefSpan
+                {
+                    nextSpan = ReadSpan(spoiler, spaces, def, singleWord, @throw);
+                    var summarizable = (ICanSetAttr)nextSpan;
+
+                    Summaries.TryAdd(summarizable, docComment);
+
+                    return nextSpan;
+                }
+                else if (ignoreCanSetTag)
+                {
+                    span = docComment;
+                }
+                else
+                    return ReadSpan(spoiler, spaces, def, singleWord, @throw);
+            }
+            else
+                return ReadSpan(spoiler, spaces, def, singleWord, @throw);
         }
         else if (textSpan.type == SpanType.Tag)
         {
@@ -379,7 +480,7 @@ public partial class Interpreter
                             if (args.Any(a => a.Name == argsp?.FullText || a.PropertyPointerName == argsp?.FullText))
                                 Error($"The parameter name '{argsp?.FullText}' is a duplicate.");
 
-                            string pname = (isPropPntr ? ArgumentSpan.PropertyPointerParamNamePrefix : "") + (argsp?.FullText  ?? "<<Invalid Param>>");
+                            string pname = (isPropPntr ? ArgumentSpan.PropertyPointerParamNamePrefix : "") + (argsp?.FullText ?? "<<Invalid Param>>");
                             args.Add(new ArgumentSpan(pname, notnull) { IsPropertyPointer = isPropPntr });
                             argsp = ReadSpan();
                             if (argsp is CommaSpan)
@@ -432,7 +533,7 @@ public partial class Interpreter
                         span = new FuncDefSpan(name, args.ToArray(), innerSource, def) { Static = true }; // see comment above
                 }
             }
-            else if (text == ClassDefSpan.Keyword)
+            else if (text == ClassDefSpan.Const_Keyword)
             {
                 List<Property> props = [];
                 List<FuncDefSpan> funcs = [];
@@ -479,7 +580,7 @@ public partial class Interpreter
                             propsp = ReadWord();
                         }
 
-                        Span[] val = null;
+                        Span[]? val = null;
                         if (propsp is SetSymbolSpan)
                         {
                             ReadValue(out val, allowUnknownVars: true);
@@ -540,9 +641,13 @@ public partial class Interpreter
                     Span? ispan = ReadSpan(spaces: false, def: cls);
                     bool statdef = false, prvtdef = false;
                     List<Span[]> tagsCode = [];
-                    while (ispan is TagSpan tag)
+                    DocCommentSpan? docComment = null;
+                    while (ispan is TagSpan or DocCommentSpan)
                     {
-                        tagsCode.Add(tag.Code);
+                        if (ispan is TagSpan tag)
+                            tagsCode.Add(tag.Code);
+                        else if (ispan is DocCommentSpan dcmnt)
+                            docComment = dcmnt;
                         ispan = ReadSpan(spaces: false, def: cls);
                     }
                     ignoreCanSetTag = false;
@@ -568,7 +673,7 @@ public partial class Interpreter
 
                         // static ctors errors
                         if (func is ConstructorDefSpan { Static: true } staticCtor)
-                        { 
+                        {
                             // error if a static constructor has parameters
                             if (staticCtor.Args.Length > 0)
                                 Error("A static constructor must be parameterless.", staticCtor);
@@ -581,6 +686,9 @@ public partial class Interpreter
                             Error($"'{textSpan.Document.Namespace}{NamespaceSpecificationSpan.Symbol}{name}' does not contain an instance property with the name '{param.Name}'.", func);
 
                         funcs.Add(func);
+
+                        if (docComment is not null)
+                            Summaries.TryAdd(func, docComment);
                     }
                     else if (statdef)
                     {
@@ -588,6 +696,9 @@ public partial class Interpreter
                         stprop.Private = prvtdef;
                         stprop.TagsCode = tagsCode;
                         cls.Vars.Add(stprop);
+
+                        if (docComment is not null)
+                            Summaries.TryAdd(stprop, docComment);
                     }
                     else if (ispan == null)
                     {
@@ -647,9 +758,13 @@ public partial class Interpreter
                     ignoreCanSetTag = true;
                     next = ReadSpan();
                     List<Span[]> tagsCode = [];
-                    while (next is TagSpan tag)
+                    DocCommentSpan? docComment = null;
+                    while (next is TagSpan or DocCommentSpan)
                     {
-                        tagsCode.Add(tag.Code);
+                        if (next is TagSpan tag)
+                            tagsCode.Add(tag.Code);
+                        else if (next is DocCommentSpan comment)
+                            docComment = comment;
                         next = ReadWord();
                     }
                     ignoreCanSetTag = false;
@@ -683,7 +798,10 @@ public partial class Interpreter
                     if (evalues.Any(ev => ev.Name == vname))
                         Error(ename + $" already contains a value named '{vname}'.");
 
-                    evalues.Add(new EnumValueSpan(vname, val, specific) { TagsCode = tagsCode });
+                    EnumValueSpan value = new(vname, val, specific) { TagsCode = tagsCode };
+                    evalues.Add(value);
+                    if (docComment is not null)
+                        Summaries.TryAdd(value, docComment);
 
                     // expect ',' or '}'
                     if (next is SourceCloserSpan)
@@ -1008,10 +1126,8 @@ public partial class Interpreter
             else if (text == SourceCloserSpan.Symbol)
                 span = new SourceCloserSpan();
         }
-        else if (textSpan.type == SpanType.Comment)
-            span = new CommentSpan(text[2..]);
         else if (textSpan.type == SpanType.MultiLineComment)
-            span = new CommentSpan(text[2..^2], multiLine: true);
+            throw new Exception("Multi-line comment was not skipped at " + nameof(ReadSpan) + "(...).");
         else if (textSpan.type == SpanType.Space)
             span = new WhiteSpaceSpan(text);
 

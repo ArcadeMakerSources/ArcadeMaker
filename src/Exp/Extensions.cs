@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -46,13 +47,15 @@ public static class Extensions
         return item == null ? null : [item];
     }
 
-    public static List<TResult> Map<T, TResult>(this IEnumerable<T> collection, Func<T, TResult> mapper)
-    {
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static List<TResult> Map<T, TResult>(this IEnumerable<T> collection, Func<T, TResult> mapper) =>
+        collection.Select(mapper).ToList();
+    /*{
         List<TResult> ls = [];
         foreach (var item in collection)
             ls.Add(mapper(item));
         return ls;
-    }
+    }*/
 
     public static int CountOf(this string src, char c, int startIndex = 0, int endIndex = -1, bool ignoreCase = false)
     {
@@ -243,6 +246,54 @@ public static class Extensions
         return $"{type} (C#)";
     }
 
+    public static string? GetSummary(this ICanSetAttr summarizable) =>
+        summarizable.GetAttrInfoOf(AttributeDefSpan.SummaryAttr).FirstOrDefault()?.Vars.First(v => v.Name == "values").Value.Inst.ArrayValues.First().ToString();
+
+    /// <summary>
+    /// Sets the documentation for a summarizable.
+    /// </summary>
+    /// <param name="summarizable"></param>
+    /// <param name="documentationComment"></param>
+    /// <param name="interpreter">If <see langword="null"/>, &qout;this.&quot; parameters cannot inherit the summary of their properties.</param>
+    public static void SetDocumentation(this ICanSetAttr summarizable, DocCommentSpan documentationComment, Interpreter? interpreter)
+    {
+        summarizable.AttrInfo.Add(Interpreter.CreateAttrInfo(AttributeDefSpan.SummaryAttr, [documentationComment.Summary.ToExpString()]));
+
+        // apply parameters / properties summaries
+        if (summarizable is ClassDefSpan cls)
+        {
+            foreach (var propertySummary in documentationComment.ParamsSummary)
+            {
+                if (cls.Props.FirstOrDefault(p => p.Name == propertySummary.Key) is { } prop)
+                    prop.AttrInfo.Add(Interpreter.CreateAttrInfo(AttributeDefSpan.SummaryAttr, [propertySummary.Value.ToExpString()]));
+            }
+        }
+
+        // copy properties comments into their "this." parameters
+        else if (summarizable is FuncDefSpan func)
+        {
+            foreach (var paramSummary in documentationComment.ParamsSummary)
+            {
+                if (func.Args.FirstOrDefault(p => p.Name == paramSummary.Key) is { } param)
+                    param.AttrInfo.Add(Interpreter.CreateAttrInfo(AttributeDefSpan.SummaryAttr, [paramSummary.Value.ToExpString()]));
+            }
+            if (func is ConstructorDefSpan { Static: false })
+            {
+                foreach (var param in func.Args)
+                {
+                    if (func.DefinedAt.Props.FirstOrDefault(p => p.Name == param.PropertyPointerName) is { } pointerProp)
+                    {
+                        if (interpreter is not null && interpreter.Summaries.TryGetValue(func.DefinedAt, out var docComment))
+                        {
+                            if (docComment.ParamsSummary.FirstOrDefault(ps => ps.Key == pointerProp.Name) is { } propDocComment)
+                                param.AttrInfo.Add(Interpreter.CreateAttrInfo(AttributeDefSpan.SummaryAttr, [propDocComment.Value.ToExpString()]));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     internal static IEnumerable<Instance> GetAttrInfoOf(this ICanSetAttr item, AttributeDefSpan attr) =>
         item.AttrInfo.Where(i => i != null && i.Vars[1].Value?.ToString() == attr.Namespace && i?.Vars[2].Value!.ToString() == attr.Name);
 
@@ -280,14 +331,14 @@ public static class Extensions
         throw new ArgumentException($"Argument {index} must be of type {typeof(T).FullName}.");
     }
 
-    public static bool IsLiterallyValidName(this string? name)
+    public static bool IsLiterallyValidName(this string? name, bool ignoreKeywords = false)
     {
         static bool IsAbcOr_(char c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c == '_');
 
         bool valid = !string.IsNullOrWhiteSpace(name) &&
                      IsAbcOr_(name[0]) &&
                      name.All(c => IsAbcOr_(c) || (c >= '0' && c <= '9')) &&
-                     !Filter.Keywords.Contains(name);
+                     (ignoreKeywords || !Filter.Keywords.Contains(name));
 
         return valid;
     }

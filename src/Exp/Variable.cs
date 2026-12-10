@@ -65,7 +65,7 @@ class ExternPropertyVar : Variable
     public bool IsOptimized => getter != null || setter != null;
     private dynamic? getter = null;
     private dynamic? setter = null;
-    
+
     internal ExternPropertyVar(object inst, PropertyInfo pinfo) : base(pinfo.Name.StartWithLowerCase(), null, null)
     {
         ArgumentNullException.ThrowIfNull(inst);
@@ -124,7 +124,7 @@ class ClassStaticVar : Variable, IClassMember, IExpItem
 {
     public static new string ItemName { get; } = "class static variable";
     public List<Span[]> TagsCode { get; set; }
-    public Instance[] AttrInfo { get; set; }
+    public List<Instance> AttrInfo { get; set; } = [];
     public ClassDefSpan Def { get; set; }
     internal Span[] InitValueCode { get; set; }
 
@@ -167,7 +167,7 @@ public class CustomVariable : Variable
             firstSet = false;
         }
     }
-        
+
     public Func<IValue?>? Getter { get; set; }
     public Action<IValue?>? Setter { get; set; }
 

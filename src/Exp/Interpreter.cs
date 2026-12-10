@@ -9,13 +9,13 @@ using Exp.Spans;
 
 namespace Exp
 {
-    internal interface ICanSetAttr
+    public interface ICanSetAttr
     {
         List<Span[]> TagsCode { get; set; }
-        Instance[] AttrInfo { get; set; }
+        List<Instance> AttrInfo { get; }
     }
 
-    internal interface IClassMember : ICanSetAttr
+    public interface IClassMember : ICanSetAttr
     {
         ClassDefSpan Def { get; }
         string Name { get; }
@@ -35,9 +35,9 @@ namespace Exp
         public static string ItemName { get; } = "class property";
         public string Name { get; }
         internal bool Const { get; }
-        internal bool Private { get; }
+        public bool Private { get; }
         internal Span[] InitValueReadText;
-        public Instance[] AttrInfo { get; set; }
+        public List<Instance> AttrInfo { get; set; } = [];
         public List<Span[]> TagsCode { get; set; }
         public ClassDefSpan Def { get; set; }
 
@@ -57,24 +57,22 @@ namespace Exp
     /// </summary>
     public class ExternFunc
     {
-        public ExternFunc(Func<Instance?, IValue?[], IValue?> func, int[] paramsCountOptions, string? name = null, string? @namespace = null)
+        public ExternFunc(Func<Instance?, IValue?[], IValue?> func, Overload[] overloads, string? name = null, string? @namespace = null)
         {
             ArgumentNullException.ThrowIfNull(func);
 
             Name = name ?? func.Method.Name.StartWithLowerCase();
-            ParamsCountOptions = paramsCountOptions.Length == 0 ? [0] : paramsCountOptions;
+            Overloads = overloads;
             Namespace = @namespace;
             Func = func;
         }
 
-        public ExternFunc(Func<Instance?, IValue?[], IValue?> func, int paramsCount, string? name = null, string? @namespace = null) : this(func, [paramsCount], name, @namespace)
-        {
-
-        }
-
         public string Name { get; }
-        public int[] ParamsCountOptions { get; }
+        public Overload[] Overloads { get; }
         public string? Namespace { get; }
+
+        public record Overload(string? Summary, KeyValuePair<(string name, bool nullable), string?>[] ParamsAndSummaries);
+
         public Func<Instance?, IValue?[], IValue?> Func { get; }
     }
 
@@ -85,7 +83,7 @@ namespace Exp
     public partial class Interpreter : IVarSystem
     {
         public const string STD_NAMESPACE = "std";
-        internal Builtins.IO.Parameters IOParams { get; } = new();
+        //internal Builtins.IO.Parameters IOParams { get; } = new();
         private bool neutral = false;
 
         private string source;
@@ -121,18 +119,27 @@ namespace Exp
         {
             ArgumentNullException.ThrowIfNull(fn);
 
-            foreach (int paramsCount in fn.ParamsCountOptions)
+            foreach (var overload in fn.Overloads)
             {
-                List<ArgumentSpan> prms = [];
-                for (int i = 1; i <= paramsCount; i++)
-                    prms.Add(new("p" + i));
-                FuncDefSpan invoker = new(fn.Name, prms.ToArray(), [], def) { Namespace = fn.Namespace, Static = statc };
+                ArgumentSpan[] @params = new ArgumentSpan[overload.ParamsAndSummaries.Length];
+                uint i = 0;
+                foreach (var param in overload.ParamsAndSummaries)
+                {
+                    @params[i++] = new(param.Key.name, !param.Key.nullable);
+                }
+                FuncDefSpan invoker = new(fn.Name, @params, [], def) { Namespace = fn.Namespace, Static = statc };
                 invoker.Operations = [new ReturnStatement(invoker, new ExternFuncInvocationOperation(invoker, fn), null)];
                 if (def == null)
                     definations.Add(invoker);
                 else
                     def.Funcs = (def.Funcs ?? []).Append(invoker).ToArray();
                 ExternInvokers.Add(invoker, fn);
+
+                // apply summary
+                DocCommentSpan docComment = new(overload.Summary ?? "");
+                foreach (var param in overload.ParamsAndSummaries)
+                    docComment.ParamsSummary.TryAdd(param.Key.name, param.Value ?? "");
+                Summaries.TryAdd(invoker, docComment);
             }
         }
 
@@ -212,6 +219,7 @@ namespace Exp
             definations.Add(AttributeDefSpan.ReadOnlyAttr);
             definations.Add(AttributeDefSpan.DisplayNameAttr);
             definations.Add(AttributeDefSpan.NullableArgAttr);
+            definations.Add(AttributeDefSpan.SummaryAttr);
             definations.AddRange(defsToImport ?? []);
             AddAllExternFuncsInAssembly(typeof(Interpreter).Assembly);
 
@@ -291,7 +299,7 @@ namespace Exp
             ClassDefSpan.ExpStringDef = CatchClass(STD_NAMESPACE, "string");
             ClassDefSpan.ExpTypeDef = CatchClass(STD_NAMESPACE, "Type");
             ClassDefSpan.ExpExceptionDef = CatchClass(STD_NAMESPACE, "Exception");
-            ClassDefSpan.ExpAttrInfoDef = CatchClass(Builtins.Reflection.Impl.NS, "AttributeInfo");
+            //ClassDefSpan.ExpAttrInfoDef = CatchClass(Builtins.Reflection.Impl.NS, "AttributeInfo");
             ClassDefSpan.ExternTypeValueDef = CatchClass(STD_NAMESPACE, "ExternTypeValue");
 
             // functions
@@ -304,7 +312,7 @@ namespace Exp
             AttributeDefSpan.IterableAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "Iterable");
             AttributeDefSpan.IteratorAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "Iterator");
             AttributeDefSpan.StackTraceHiddenAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "StackTraceHidden");
-            
+
             ClassDefSpan CatchClass(string? ns, string name) => Catch<ClassDefSpan>(ns, name);
 
             T Catch<T>(string? ns, string name) where T : class, IDefination, IExpItem =>
@@ -644,10 +652,9 @@ namespace Exp
         {
             if (taggedItem.TagsCode == null)
             {
-                taggedItem.AttrInfo = [];
                 return;
             }
-            taggedItem.AttrInfo = new Instance[taggedItem.TagsCode.Count];
+
             int counter = 0;
             foreach (var code in taggedItem.TagsCode)
             {
@@ -803,7 +810,7 @@ namespace Exp
                     }
                 }
 
-                taggedItem.AttrInfo[counter++] = CreateAttrInfo(attr, args.ToArray());
+                taggedItem.AttrInfo.Add(CreateAttrInfo(attr, args.ToArray()));
 
                 // if it's @AllowFor set AllowFor_X properties
                 if (attr == AttributeDefSpan.AllowFor)
@@ -1081,7 +1088,7 @@ namespace Exp
             return GetPointer(name, specificVS) != null;
         }
 
-        private static Instance CreateAttrInfo(AttributeDefSpan attr, IValue[] vals)
+        internal static Instance CreateAttrInfo(AttributeDefSpan attr, IValue[] vals)
         {
             Instance info = new(ClassDefSpan.ExpAttrInfoDef);
             info.Vars[0].SetSkippingConstant(attr.ExpType);
@@ -1133,13 +1140,13 @@ namespace Exp
         public const string STACK_OVERFLOW = "STACK_OVERFLOW";
         public const string INIT_ERR = "INIT_ERR";
         public const string INVALID_SYNTAX = "INVALID_SYNTAX";
-        
+
         public string msg, type, source;
         public int line, col;
         public Instance ex;
         public bool ByExpThrowStmt { get; }
         public List<StackTraceNode> StackTrace { get; } = [];
-        
+
         public readonly record struct StackTraceNode(FuncDefSpan Func, string Source, int Line, int Col);
 
         internal RuntimeException
@@ -1156,7 +1163,7 @@ namespace Exp
             this.col = col;
             this.ByExpThrowStmt = byExpThrowStmt;
         }
-        
+
         public string ReadStackTrace(bool clear = true, bool includeHiddens = false)
         {
             // TODO: spot long recursive cycles and mark them ("The last 3 nodes were repeated 5342 times")
@@ -1169,7 +1176,7 @@ namespace Exp
                     if (includeHiddens || !next.Func.HasTag(AttributeDefSpan.StackTraceHiddenAttr, out var _))
                     {
                         text.Append("\nat " +
-                            next.Func.FullSignature + " -> " +
+                            next.Func.GetSignature(true) + " -> " +
                             $"{loc.src} ({loc.line}, {loc.col})");
                     }
                     loc = (next.Source, next.Line, next.Col);

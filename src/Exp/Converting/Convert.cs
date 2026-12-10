@@ -19,7 +19,21 @@ public static class Convert
         var invoker = (Func<Instance?, IValue?[], IValue?>)Delegate.CreateDelegate(typeof(Func<Instance?, IValue?[], IValue?>), null, method);
         string invokerName = attr?.CustomName ?? method.Name.StartWithLowerCase();
 
-        return new(invoker, attr?.ParamsCounts ?? [], invokerName, ns ?? attr?.Namespace);
+        int[] prmsCounts = attr?.ParamsCounts ?? [];
+        if (prmsCounts.Length == 0 && attr is not null) // empty [EngineFunc] tag.
+            prmsCounts = [0];
+
+        var overloads = new ExternFunc.Overload[prmsCounts.Length];
+
+        uint i = 0;
+        foreach (var _ in overloads)
+        {
+            var prms = new KeyValuePair<(string name, bool nullable), string?>[prmsCounts[i]];
+            for (int p = 0; p < prms.Length; p++)
+                prms[p] = new(($"p{p + 1}", true), null);
+            overloads[i++] = new(Summary: null, prms);
+        }
+        return new(invoker, overloads, invokerName, ns ?? attr?.Namespace);
     }
 
     public static ClassDefSpan ToClass<T>(Interpreter interpreter) where T : Instance, IConvertable
@@ -85,7 +99,7 @@ public static class Convert
                 for (uint i = 0; i < prms.Length; i++)
                     prms[i] = new("p" + (i + 1));
                 ConstructorDefSpan ctor = new(prms, [], cls, interpreter) { OverridesInit = true };
-                ctor.Operations = [new ReturnStatement(ctor, new ExternFuncInvocationOperation(ctor, new(_delegate, paramOption, ctor.Name)), null)];
+                ctor.Operations = [new ReturnStatement(ctor, new ExternFuncInvocationOperation(ctor, new(_delegate, null!, ctor.Name)), null)];
                 cls.Funcs = [.. cls.Funcs.Append(ctor)];
             }
         }

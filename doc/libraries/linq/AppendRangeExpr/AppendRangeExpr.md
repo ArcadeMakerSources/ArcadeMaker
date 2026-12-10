@@ -1,0 +1,28 @@
+# AppendRangeExpr \(class\)
+**Namespace:** `linq`
+
+A query expression which appends a collection of values to the end of the query\.
+
+
+
+
+
+## Constructors:
+|Signature|Summary|
+|---------|---------|
+|constructor(this.next, this.end, this.col)|Initializes a new append expression.|
+
+
+
+## Instance Members:
+|Name|Summary|
+|---------|---------|
+|exec\(\)|Gets the next item, first from the previous expression and then from the appended collection, or the end sentinel if there are no more items\.|
+|col|The collection of values to append\.|
+|colIt|The iterator of the appended collection\. Null until the previous expression is exhausted\.|
+|end|The sentinel value which marks the end of the query\.|
+|next|The previous expression in the chain\.|
+
+
+## Static Members:
+_This class does not define public static members._
