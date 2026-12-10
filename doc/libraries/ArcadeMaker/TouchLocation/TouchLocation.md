@@ -10,10 +10,10 @@ _This class does not define public constructors._
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|id||
-|state||
-|x||
-|y||
+|`var id`||
+|`var state`||
+|`var x`||
+|`var y`||
 
 
 ## Static Members:

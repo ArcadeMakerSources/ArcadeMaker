@@ -6,16 +6,16 @@
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(row)||
+|`constructor(row)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|getContent\(\)||
-|toString\(\)||
-|row||
+|`func getContent()`||
+|`func toString()`||
+|`const row`||
 
 
 ## Static Members:

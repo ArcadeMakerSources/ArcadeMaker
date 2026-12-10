@@ -13,11 +13,11 @@
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|pause\(\)|Pauses the playback\.|
-|resume\(\)|Resumes the playback\.|
-|pan||
-|pitch||
-|volume||
+|`func pause()`|Pauses the playback\.|
+|`func resume()`|Resumes the playback\.|
+|`var pan`||
+|`var pitch`||
+|`var volume`||
 
 
 ## Static Members:

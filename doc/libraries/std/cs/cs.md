@@ -14,9 +14,9 @@ _This class does not define public instance members._
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|int\(n\)|Converts the given number to a C\# `int`\. |
-|byte\(n\)|Converts the given number to a C\# `byte`\. |
-|float\(n\)|Converts the given number to a C\# `float`\. |
-|long\(n\)|Converts the given number to a C\# `long`\. |
-|action\(f\)|Converts the given function to a C\# `Action`\. |
-|exp\(o\)|Converts the given object to a C\# `Exp` value\. |
+|`func int(n)`|Converts the given number to a C\# `int`\. |
+|`func byte(n)`|Converts the given number to a C\# `byte`\. |
+|`func float(n)`|Converts the given number to a C\# `float`\. |
+|`func long(n)`|Converts the given number to a C\# `long`\. |
+|`func action(f)`|Converts the given function to a C\# `Action`\. |
+|`func exp(o)`|Converts the given object to a C\# `Exp` value\. |

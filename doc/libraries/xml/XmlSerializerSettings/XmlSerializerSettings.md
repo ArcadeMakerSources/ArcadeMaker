@@ -6,14 +6,14 @@
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.primitivesIdentifying)||
+|`constructor(this.primitivesIdentifying)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|primitivesIdentifying||
+|`var primitivesIdentifying`||
 
 
 ## Static Members:

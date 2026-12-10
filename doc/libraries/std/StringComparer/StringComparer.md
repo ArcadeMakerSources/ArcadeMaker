@@ -14,5 +14,5 @@ _This class does not define public instance members._
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|ordinal\(a?, b?\)|Compares two strings using ordinal \(binary\) sort rules\. Returns 0 if they are equal\.  |
-|ordinalIgnoreCase\(a?, b?\)|Compares two strings using ordinal \(binary\) sort rules, ignoring case\. Returns 0 if they are equal\.  |
+|`func ordinal(a?, b?)`|Compares two strings using ordinal \(binary\) sort rules\. Returns 0 if they are equal\.  |
+|`func ordinalIgnoreCase(a?, b?)`|Compares two strings using ordinal \(binary\) sort rules, ignoring case\. Returns 0 if they are equal\.  |

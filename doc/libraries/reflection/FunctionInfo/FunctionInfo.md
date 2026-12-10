@@ -10,12 +10,12 @@ _This class does not define public constructors._
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|invoke\(inst?, args\)||
-|definedAt||
-|isStatic||
-|name||
-|params||
-|prvt||
+|`func invoke(inst?, args)`||
+|`const definedAt`||
+|`const isStatic`||
+|`const name`||
+|`const params`||
+|`const prvt`||
 
 
 ## Static Members:

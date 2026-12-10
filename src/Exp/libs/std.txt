@@ -111,10 +111,9 @@ class Array (const csType private)
 /// @arr: The array to iterate over.
 /// @i: The index of the current element.
 @Iterator
-class ArrayIterator (arr, i)
+class ArrayIterator (const arr, i)
 {
     /// Initializes a new iterator positioned before the first element of the given array.
-    /// @arr: The array to iterate over.
     constructor(this.arr)
     {
         i = 0 - 1

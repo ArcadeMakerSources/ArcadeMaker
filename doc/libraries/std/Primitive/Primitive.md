@@ -17,8 +17,8 @@ _This class does not define public instance members._
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|getValueName\(value\)|Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.|
-|\_bool|A boolean value\.|
-|\_char|A single character\.|
-|\_func|A function\.|
-|\_number|A number\.|
+|`func getValueName(value)`|Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.|
+|`const _bool`|A boolean value\.|
+|`const _char`|A single character\.|
+|`const _func`|A function\.|
+|`const _number`|A number\.|

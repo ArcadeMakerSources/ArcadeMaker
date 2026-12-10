@@ -279,17 +279,19 @@ public sealed class GameRunner<TGame> where TGame : IGame // we COULD use a non-
 
     /// <summary>
     /// Creates a new instance of the specified object type at the given coordinates and adds it to the active room.
+    /// Example: `createInstance(x, y, &lt;obj_bullet&gt;)`.
+    /// Returns the newly created instance.
     /// </summary>
     /// <param name="_">The calling EXP instance (unused).</param>
     /// <param name="args">Arguments where args[0] and args[1] are the spawn X and Y coordinates and args[2] is the object type to instantiate.</param>
-    /// <returns>The newly created runtime instance.</returns>
+    /// <returns>The newly created instance.</returns>
     [EngineFunc(3)]
     [Param("x", ParamType.Number, "The x position to create the new instance at.")]
     [Param("y", ParamType.Number, "The y position to create the new instance at.")]
     [Param("type", ParamType.Type, "The type of object to create.")]
     public Runtime.Instance CreateInstance(Exp.Instance? _, IValue?[] args)
     {
-        ObjectModel model = Game.Objects.FirstOrDefault(m => m.Class.ExpType == args[2].ThrowIfNull()) ?? throw new ArgumentException("Value of argument type must be a type of a game object.");
+        ObjectModel model = Game.Objects.FirstOrDefault(m => m.Class.ExpType == args[2]!) ?? throw new ArgumentException("Value of argument type must be a type of a game object.");
         Runtime.Instance inst = new(Game.Sprites, model);
         inst.X.Value = args[0];
         inst.Y.Value = args[1];
@@ -395,7 +397,7 @@ public sealed class GameRunner<TGame> where TGame : IGame // we COULD use a non-
     public Exp.Void GoToRoom(Exp.Instance? _, IValue?[] args)
     {
         // find the room by the ID
-        int ID = (int)args[0].ThrowIfNull().Number;
+        int ID = (int)args[0]!.Number;
         RoomModel model = Game.Rooms.GetById(ID);
 
         // go to it

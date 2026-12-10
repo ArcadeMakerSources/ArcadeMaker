@@ -6,15 +6,15 @@
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.text)||
+|`constructor(this.text)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|toString\(\)||
-|text||
+|`func toString()`||
+|`var text`||
 
 
 ## Static Members:

@@ -17,14 +17,14 @@ _This class does not define public instance members._
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|getValueName\(value\)|Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.|
-|connect||
-|delete||
-|get||
-|head||
-|options||
-|patch||
-|post||
-|put||
-|query||
-|trace||
+|`func getValueName(value)`|Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.|
+|`const connect`||
+|`const delete`||
+|`const get`||
+|`const head`||
+|`const options`||
+|`const patch`||
+|`const post`||
+|`const put`||
+|`const query`||
+|`const trace`||
