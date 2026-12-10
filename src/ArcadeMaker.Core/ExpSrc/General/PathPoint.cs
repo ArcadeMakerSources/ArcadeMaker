@@ -25,5 +25,5 @@ internal class PathPoint : Exp.Instance, IConvertable
     }
 
     [ExpCtor(3)]
-    public static PathPoint Create(Exp.Instance? _, IValue?[] args) => new(args[0].ThrowIfNull().Number, args[1].ThrowIfNull().Number, args[2].ThrowIfNull().Number);
+    public static PathPoint Create(Exp.Instance? _, IValue?[] args) => new(args[0]!.Number, args[1]!.Number, args[2]!.Number);
 }

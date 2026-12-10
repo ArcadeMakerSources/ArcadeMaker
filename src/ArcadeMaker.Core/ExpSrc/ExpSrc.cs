@@ -167,14 +167,16 @@ namespace ArcadeMaker.Core.ExpSrc
                 foreach (var methodInfo in (type ?? instance?.GetType() ?? throw new ArgumentNullException()).GetMethods())
                 {
                     var attr = methodInfo.GetCustomAttribute<EngineFuncAttribute>();
-                    string? summary =
+                    
+                    if (attr != null)
+                    {
+                        string? summary =
 #if DEBUG
                         XmlDocReader.GetMethodSummary(methodInfo);
 #else
                         null;
 #endif
-                    if (attr != null)
-                    {
+
                         int[] overloadsPrmsCounts = attr.ParamsCounts;
                         if (overloadsPrmsCounts.Length == 0)
                             overloadsPrmsCounts = [0];
@@ -187,7 +189,7 @@ namespace ArcadeMaker.Core.ExpSrc
                             {
                                 prms[p] = p < paramsData.Length ?
                                     new((paramsData[p].Name, paramsData[p].Nullable), paramsData[p].Description) :
-                                    new(($"p{p}", true), null);
+                                    new(($"p{p + 1}", true), null);
                             }
 
                             overloads[i] = new(summary, prms);

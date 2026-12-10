@@ -124,13 +124,13 @@ abstract class OperatorSpan : Span
 
 class PrintWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "print";
+    public static string Keyword => "print";
     internal PrintWordSpan() : base(Keyword) { }
 }
 
 class LenofWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "lenof";
+    public static string Keyword => "lenof";
     internal LenofWordSpan() : base(Keyword) { }
 }
 
@@ -179,7 +179,7 @@ class EllipsisSpan() : Span(Symbol), ISymbol { public static string Symbol => ".
 
 class NamespaceWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "namespace";
+    public static string Keyword => "namespace";
     internal string Namespace { get; }
     internal NamespaceWordSpan(string ns) : base(Keyword)
     {
@@ -190,7 +190,7 @@ class NamespaceWordSpan : WordSpan, IKeyword
 
 class UsingWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "using";
+    public static string Keyword => "using";
     internal string Namespace { get; }
     internal UsingWordSpan(string ns) : base(Keyword)
     {
@@ -201,7 +201,7 @@ class UsingWordSpan : WordSpan, IKeyword
 
 class ExternClassDefSpan : WordSpan, IDefination, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "extern";
+    public static string Keyword => "extern";
     public static string ItemName { get; } = "extern class";
     public string Name => RefName;
     public string Namespace { get; set; }
@@ -315,15 +315,15 @@ public class NamespaceSpecificationSpan : WordSpan, ISymbol
     internal NamespaceSpecificationSpan() : base(Symbol) { }
 }
 
-class SetWordSpan : WordSpan, IKeyword
+public class SetWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "var";
+    public static string Keyword => "var";
     internal SetWordSpan() : base(Keyword) { }
 }
 
 class StaticWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "static";
+    public static string Keyword => "static";
     internal StaticWordSpan() : base(Keyword) { }
 }
 
@@ -705,31 +705,31 @@ class QuestionMarkSpan : WordSpan, ISymbol
 
 class PrivateWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "private";
+    public static string Keyword => "private";
     internal PrivateWordSpan() : base(Keyword) { }
 }
 
-class ConstWordSpan : WordSpan, IKeyword
+public class ConstWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "const";
+    public static string Keyword => "const";
     internal ConstWordSpan() : base(Keyword) { }
 }
 
 class IsWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "is";
+    public static string Keyword => "is";
     internal IsWordSpan() : base(Keyword) { }
 }
 
 class TrueWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "true";
+    public static string Keyword => "true";
     internal TrueWordSpan() : base(Keyword) { }
 }
 
 class FalseWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "false";
+    public static string Keyword => "false";
     internal FalseWordSpan() : base(Keyword) { }
 }
 
@@ -804,14 +804,14 @@ abstract class ConditionSpan : WordSpan, IContext
 
 class IfConditionSpan : ConditionSpan, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "if";
+    public static string Keyword => "if";
     public static string ItemName { get; } = "if statement";
     internal IfConditionSpan(Span[] condition, Span[] innerSource, IVarSystem varSystem) : base(Keyword, condition, innerSource, varSystem) { }
 }
 
 class ElseConditionSpan : WordSpan, IContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "else";
+    public static string Keyword => "else";
     public static string ItemName { get; } = "else statement";
     public bool Break { get; set; }
     public List<Variable> Vars { get; } = []; public IVarSystem Parent { get; set; }
@@ -831,7 +831,7 @@ class ElseConditionSpan : WordSpan, IContext, IKeyword, IExpItem
 
 class WhileConditionSpan : ConditionSpan, ILoopContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "while";
+    public static string Keyword => "while";
     public static string ItemName { get; } = "while loop";
     public bool Break { get; set; }
     public bool Continue { get; set; }
@@ -859,7 +859,7 @@ class WhileConditionSpan : ConditionSpan, ILoopContext, IKeyword, IExpItem
 
 class ForLoopSpan : ConditionSpan, ILoopContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "for";
+    public static string Keyword => "for";
     public static string ItemName { get; } = "for loop";
     public bool Break { get; set; }
     public bool Continue { get; set; }
@@ -903,7 +903,7 @@ class ForLoopSpan : ConditionSpan, ILoopContext, IKeyword, IExpItem
 
 public class ForEachLoopSpan : WordSpan, ILoopContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "foreach";
+    public static string Keyword => "foreach";
     public static string ItemName { get; } = "foreach loop";
 
     public const string IterableFunc_HasNext = "it_hasNext";
@@ -993,7 +993,7 @@ public class ForEachLoopSpan : WordSpan, ILoopContext, IKeyword, IExpItem
 
 class RangeLoopSpan : WordSpan, ILoopContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "foreach";
+    public static string Keyword => "foreach";
     public static string ItemName { get; } = "foreach loop";
     public List<Variable> Vars { get; } = [];
     public IVarSystem Parent { get; set; }
@@ -1047,13 +1047,13 @@ class RangeLoopSpan : WordSpan, ILoopContext, IKeyword, IExpItem
 
 class BreakWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "break";
+    public static string Keyword => "break";
     internal BreakWordSpan() : base(Keyword) { }
 }
 
 class ContinueWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "continue";
+    public static string Keyword => "continue";
     internal ContinueWordSpan() : base(Keyword) { }
 }
 
@@ -1290,7 +1290,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
 
 public class ConstructorDefSpan : FuncDefSpan, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "constructor";
+    public static string Keyword => "constructor";
     public static string ItemName { get; } = "constructor";
     public bool OverridesInit { get; init; }
     public bool Auto { get; init; }
@@ -1493,13 +1493,13 @@ public class ArgumentSpan : WordSpan, IExpItem, ICanSetAttr
 
 class NotNullWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "notnull";
+    public static string Keyword => "notnull";
     internal NotNullWordSpan() : base(Keyword) { }
 }
 
 class ReturnWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "return";
+    public static string Keyword => "return";
     internal ReturnWordSpan() : base(Keyword) { }
 }
 
@@ -1517,7 +1517,7 @@ class DoSymbolSpan : Span, ISymbol
 
 class NullWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "null";
+    public static string Keyword => "null";
     internal NullWordSpan() : base(Keyword) { }
 }
 
@@ -1605,7 +1605,7 @@ public class ClassDefSpan : WordSpan, IDefination, IVarSystem, IKeyword, ICanSet
 
 class EnumDefSpan : WordSpan, IDefination, ICanSetAttr, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "enum";
+    public static string Keyword => "enum";
     public static string ItemName { get; } = "enum";
     public string Name { get; }
     public string Namespace { get; set; }
@@ -1651,7 +1651,7 @@ class EnumValueSpan : WordSpan, ICanSetAttr, IExpItem
 
 class InstInitSpan : WordSpan, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "new";
+    public static string Keyword => "new";
     public static string ItemName { get; } = "new statement";
     internal DefNameSpan DefName { get; }
     internal InstInitSpan(DefNameSpan defName) : base(Keyword)
@@ -1668,19 +1668,19 @@ class InstInitSpan : WordSpan, IKeyword, IExpItem
 
 class ThisWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "this";
+    public static string Keyword => "this";
     internal ThisWordSpan() : base(Keyword) { }
 }
 
 class ThrowWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "throw";
+    public static string Keyword => "throw";
     internal ThrowWordSpan() : base(Keyword) { }
 }
 
 class TryWordSpan : WordSpan, IContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "try";
+    public static string Keyword => "try";
     public static string ItemName { get; } = "try block";
     public IContext Context { get; set; }
     public bool Break { get; set; }
@@ -1712,7 +1712,7 @@ class TryWordSpan : WordSpan, IContext, IKeyword, IExpItem
 
 class CatchWordSpan : WordSpan, IContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "catch";
+    public static string Keyword => "catch";
     public static string ItemName { get; } = "catch block";
     public IContext Context { get; set; }
     public bool Break { get; set; }
@@ -1749,7 +1749,7 @@ class CatchWordSpan : WordSpan, IContext, IKeyword, IExpItem
 
 class FinallyWordSpan : WordSpan, IContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "finally";
+    public static string Keyword => "finally";
     public static string ItemName { get; } = "finally block";
     public bool Break { get; set; }
     public IContext Context { get; set; }
@@ -1768,7 +1768,7 @@ class FinallyWordSpan : WordSpan, IContext, IKeyword, IExpItem
 
 class WhenWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword { get; } = "when";
+    public static string Keyword => "when";
     internal Span[] Condition { get; }
     internal WhenWordSpan(Span[] condition) : base(Keyword)
     {
@@ -1781,7 +1781,7 @@ class WhenWordSpan : WordSpan, IKeyword
 
 class SectionWordSpan : WordSpan, IContext, IKeyword, IExpItem
 {
-    public static string Keyword { get; } = "section";
+    public static string Keyword => "section";
     public static string ItemName { get; } = "section block";
     public bool Break { get; set; }
     public IContext Context { get; set; }
@@ -1859,7 +1859,7 @@ public class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IE
     internal static AttributeDefSpan NullableArgAttr { get; } = new("NullableArg", [])
     { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = true, AllowFor_Attr = false, Namespace = Interpreter.STD_NAMESPACE };
 
-    public static string Keyword { get; } = "attribute";
+    public static string Keyword => "attribute";
     public static string ItemName { get; } = "attribute";
     public string Name { get; }
     public string Namespace { get; set; }

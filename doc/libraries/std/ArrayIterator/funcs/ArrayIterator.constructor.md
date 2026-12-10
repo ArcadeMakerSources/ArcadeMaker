@@ -4,7 +4,6 @@
 ### constructor\(this\.arr\)
 Initializes a new iterator positioned before the first element of the given array\.
 
-
 **Parameters:**
 |Name|Nullable|Description|
 |---------|---------|---------|

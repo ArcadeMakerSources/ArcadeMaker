@@ -10,7 +10,7 @@ public static class XmlDocReader
 {
     public static string? GetMethodSummary(MethodInfo method)
     {
-        // 1. Locate the XML file next to the method's assembly
+        // locate the xml file next to the method's assembly
         string assemblyPath = method.DeclaringType!.Assembly.Location;
         string xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
 
@@ -21,19 +21,19 @@ public static class XmlDocReader
 
         try
         {
-            // 2. Load the XML file into memory
+            // load the XML file into memory
             XDocument doc = XDocument.Load(xmlPath);
 
-            // 3. Construct the compiler-generated member ID string for the method
+            // construct the compiler-generated member ID string for the method
             string memberId = GetMemberId(method);
 
-            // 4. Query the specific member element and its summary child node
+            // query the specific member element and its summary child node
             var memberNode = doc.Descendants("member")
                                 .FirstOrDefault(m => m.Attribute("name")?.Value == memberId);
 
             string? summary = memberNode?.Element("summary")?.Value;
 
-            // Clean up leading/trailing whitespaces and tabs typical in multi-line comments
+            // clean up leading / trailing whitespaces and tabs typical in multi-line comments
             return summary?.Trim();
         }
         catch (Exception ex)
@@ -44,10 +44,13 @@ public static class XmlDocReader
 
     private static string GetMemberId(MethodInfo method)
     {
-        string typeName = method.DeclaringType!.FullName!.Replace('+', '.');
+        Type type = method.DeclaringType!;
+        if (type.IsConstructedGenericType)
+            type = type.GetGenericTypeDefinition();
+        string typeName = type!.FullName!.Replace('+', '.');
         string methodName = method.Name;
 
-        // Retrieve types of parameters to match the method signature overloads
+        // retrieve types of parameters to match the method signature overloads
         var parameters = method.GetParameters();
         if (parameters.Length == 0)
         {

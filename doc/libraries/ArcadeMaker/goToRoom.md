@@ -3,7 +3,7 @@
 
 
 ### goToRoom\(roomID\)
-
+Goes to another room and destroys the objects in the current one\.
 
 **Parameters:**
 |Name|Nullable|Description|

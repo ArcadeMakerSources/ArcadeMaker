@@ -233,7 +233,7 @@ class Document
                 string fname =
                     funcOverloads.First().GetSignature(false) +
                     (funcOverloads.Count() is >= 2 and var cnt ? $" (+{cnt - 1} overloads)" : "");
-                table.Add(NameCol, MD.Escape(fname));
+                table.Add(NameCol, $"`{FuncDefSpan.Keyword_Const} {fname}`");
                 table.Add(SummaryCol, MD.Escape(funcOverloads.First().GetSummary() ?? ""));
                 wasAny = true;
             }
@@ -243,7 +243,7 @@ class Document
             {
                 foreach (Variable prop in cls.Vars.Where(p => !p.Private).OrderBy(p => p.Name))
                 {
-                    table.Add(NameCol, MD.Escape(prop.Name));
+                    table.Add(NameCol, $"`{(prop.Const ? ConstWordSpan.Keyword : SetWordSpan.Keyword)} {prop.Name}`");
                     table.Add(SummaryCol, MD.Escape((prop as ICanSetAttr)?.GetSummary() ?? ""));
                     wasAny = true;
                 }
@@ -252,7 +252,7 @@ class Document
             {
                 foreach (Property prop in cls.Props.Where(p => !p.Private).OrderBy(p => p.Name))
                 {
-                    table.Add(NameCol, MD.Escape(prop.Name));
+                    table.Add(NameCol, $"`{(prop.Const ? ConstWordSpan.Keyword : SetWordSpan.Keyword)} {prop.Name}`");
                     table.Add(SummaryCol, MD.Escape(prop.GetSummary() ?? ""));
                     wasAny = true;
                 }
@@ -278,7 +278,7 @@ class Document
             {
                 foreach (var ctor in cls.Funcs.OfType<ConstructorDefSpan>().Where(c => !c.Private))
                 {
-                    table.Add(SignatureCol, ConstructorDefSpan.Keyword + ctor.GetParamsSignature());
+                    table.Add(SignatureCol, '`' + ConstructorDefSpan.Keyword + ctor.GetParamsSignature() + '`');
                     table.Add(SummaryCol, ctor.GetSummary() ?? "");
                     tableEmpty = false;
                 }

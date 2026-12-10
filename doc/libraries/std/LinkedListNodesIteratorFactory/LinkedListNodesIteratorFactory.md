@@ -7,15 +7,15 @@ An iterable object that iterates over the nodes of a `LinkedList`, instead of ov
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.ls)|Initializes a new factory for the given linked list.|
+|`constructor(this.ls)`|Initializes a new factory for the given linked list.|
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|getIterator\(\)|Gets an object that can iterate on the nodes of the list\.|
-|ls|The linked list whose nodes are iterated\.|
+|`func getIterator()`|Gets an object that can iterate on the nodes of the list\.|
+|`const ls`|The linked list whose nodes are iterated\.|
 
 
 ## Static Members:

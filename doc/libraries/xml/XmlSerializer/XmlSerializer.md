@@ -6,29 +6,29 @@
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor()||
-|constructor(this.settings)||
+|`constructor()`||
+|`constructor(this.settings)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|initAllTypeNames\(\)||
-|serialize\(val\)||
-|serPremitive\(val\)||
-|serObj\(obj\)||
-|serArr\(arr\)||
-|deserialize\(node\)||
-|deserIfPrimitive\(node\)||
-|deserIfArr\(node\)||
-|strToBool\(str\)||
-|err\(msg\)||
-|strToPrim\(value, prType\)||
-|settings||
+|`func initAllTypeNames()`||
+|`func serialize(val)`||
+|`func serPremitive(val)`||
+|`func serObj(obj)`||
+|`func serArr(arr)`||
+|`func deserialize(node)`||
+|`func deserIfPrimitive(node)`||
+|`func deserIfArr(node)`||
+|`func strToBool(str)`||
+|`func err(msg)`||
+|`func strToPrim(value, prType)`||
+|`var settings`||
 
 
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|deserialize\_overriding\_func\_name||
+|`const deserialize_overriding_func_name`||

@@ -8,15 +8,15 @@ Represents a key and its associated value\.
 ## Constructors:
 |Signature|Summary|
 |---------|---------|
-|constructor(this.key, this.value?)|Initializes a new key-value pair.|
+|`constructor(this.key, this.value?)`|Initializes a new key-value pair.|
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|key|The key\.|
-|value|The value associated with the key\.|
+|`var key`|The key\.|
+|`var value`|The value associated with the key\.|
 
 
 ## Static Members:
