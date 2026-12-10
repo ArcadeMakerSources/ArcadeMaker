@@ -4,7 +4,7 @@ The `doc` directory contains documentation covering different aspects of the pro
 
 ## Libraries Documentation
 
-One of the most important parts of the documentation is the **Libraries Reference**.
+One of the most important parts of the documentation is the **Libraries Reference** (`doc/libraries`).
 
 It provides a reference for the functions and classes available in Exp, ArcadeMaker's programming language. This includes:
 
