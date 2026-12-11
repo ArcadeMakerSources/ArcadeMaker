@@ -21,8 +21,15 @@ class Query (col, it, expr, end, lastExpr)
         lastExpr = this
     }
 
-    /// Restarts the iteration of the source collection.
-    func reset() { it = col.getIterator() }
+    /// Restarts the source iteration and clears the state of `take`, `distinct`, `union`, and `join`.
+    func reset()
+    {
+        it = col.getIterator()
+        foreach e in expr
+        {
+            if e is TakeExpr | e is DistinctExpr | e is JoinExpr { e.reset() }
+        }
+    }
     
     /// Gets an object that can iterate on the results of the query.
     func getIterator()
@@ -93,7 +100,26 @@ class Query (col, it, expr, end, lastExpr)
         addExpr(new IntersectExpr(lastExpr, end, col))
         return this
     }
-    
+
+    func distinct()
+    {
+        addExpr(new DistinctExpr(lastExpr, end, null))
+        return this
+    }
+
+    func union(other)
+    {
+        if other == this { return distinct() }
+        addExpr(new DistinctExpr(lastExpr, end, other))
+        return this
+    }
+
+    func take(count)
+    {
+        addExpr(new TakeExpr(lastExpr, end, count))
+        return this
+    }
+
     /// Appends a value to the end of the query.
     /// @val: The value to append.
     func append(val?) => appendRange([val])
@@ -127,13 +153,19 @@ class Query (col, it, expr, end, lastExpr)
         return this
     }
     
-    /// Correlates the items of the query with the items of another collection, based on matching keys.
+    /// Yields a result for each pair of items with matching non-null keys, in outer and inner order.
     /// @range: The collection to join with.
     /// @sel1: A function that receives an item of the query and returns its key.
     /// @sel2: A function that receives an item of the given collection and returns its key.
     /// @resultSel: A function that receives a matching pair of items (one from each collection) and returns the result.
     func join(range, sel1, sel2, resultSel)
     {
+        if range == this
+        {
+            const items = new List()
+            foreach item in this { items.add(item) }
+            range = items
+        }
         addExpr(new JoinExpr(lastExpr, end, range, sel1, sel2, resultSel))
         return this
     }
@@ -231,6 +263,57 @@ class Query (col, it, expr, end, lastExpr)
             if d(item)
                 { return true }
         }
+    }
+
+    func sequenceEquals(other)
+    {
+        if other == this { return true }
+        reset()
+
+        const right = other.getIterator()
+        while true
+        {
+            const leftValue = lastExpr.exec()
+            if leftValue == end { return !right.next() }
+            if !right.next() { return false }
+            if leftValue != right.getValue() { return false }
+        }
+    }
+
+    func aggregate(d)
+    {
+        reset()
+        const firstValue = lastExpr.exec()
+        if firstValue == end
+            { throw new Exception(Exception.INVALID_OPERATION, "The collection was empty.") }
+        return aggregateRemaining(firstValue, d)
+    }
+
+    func aggregate(seed?, d)
+    {
+        reset()
+        return aggregateRemaining(seed, d)
+    }
+
+    private func aggregateRemaining(result?, d)
+    {
+        while true
+        {
+            const item = lastExpr.exec()
+            if item == end { return result }
+            result = d(result, item)
+        }
+    }
+
+    func single()
+    {
+        reset()
+        const item = lastExpr.exec()
+        if item == end
+            { throw new Exception(Exception.INVALID_OPERATION, "The collection was empty.") }
+        if lastExpr.exec() != end
+            { throw new Exception(Exception.INVALID_OPERATION, "The collection contained more than one item.") }
+        return item
     }
     
     /// Gets the first item of the query. Throws an `Exception` if the query is empty.
@@ -545,6 +628,56 @@ class WhereExpr (next, end, d)
     }
 }
 
+class TakeExpr (next, end, count, remaining)
+{
+    constructor(this.next, this.end, this.count);
+
+    func reset() { remaining = count }
+
+    func exec()
+    {
+        if remaining < 1 { return end }
+        remaining--
+        return next.exec()
+    }
+}
+
+class DistinctExpr (next, end, other, seen, right)
+{
+    constructor(this.next, this.end, this.other?);
+
+    func reset()
+    {
+        seen = new List()
+        right = null
+    }
+
+    func exec()
+    {
+        while true
+        {
+            const item = readNext()
+            if item == end { return end }
+            if !q(seen).contains(item)
+            {
+                seen.add(item)
+                return item
+            }
+        }
+    }
+
+    private func readNext()
+    {
+        if right == null
+        {
+            const item = next.exec()
+            if item != end | other == null { return item }
+            right = other.getIterator()
+        }
+        return right.next() ? right.getValue() : end
+    }
+}
+
 /// A query expression which appends a collection of values to the end of the query.
 /// @next: The previous expression in the chain.
 /// @end: The sentinel value which marks the end of the query.
@@ -640,29 +773,48 @@ class OrderByExpr (next, end, d, comparer, orderedLs, i)
 /// @selector1: A function that returns the key of an item of the query.
 /// @selector2: A function that returns the key of an item of the joined collection.
 /// @resultSel: A function that returns the result for a matching pair of items.
-class JoinExpr (next, end, range2, selector1, selector2, resultSel)
+/// @groups: The inner items grouped by key for the current iteration.
+/// @matches: The iterator over the inner matches for the current outer item.
+/// @outer: The current outer item.
+class JoinExpr (next, end, range2, selector1, selector2, resultSel, groups, matches, outer)
 {
     /// Initializes a new join expression.
     constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel);
+
+    /// Clears the inner lookup and any pending matches before the next iteration.
+    func reset()
+    {
+        groups = null
+        matches = null
+    }
     
     /// Gets the next joined result, or the end sentinel if there are no more items.
     func exec()
     {
         while true
         {
-            const x = next.exec()
-            if x == end { return x }
-            
-            const xKey = selector1(x)
-            
-            foreach y in range2
-            {
-                if xKey == selector2(y)
-                {
-                    return resultSel(x, y)
-                }
-            }
+            if matches != null & matches.next()
+                { return resultSel(outer, matches.getValue()[1]) }
+
+            outer = next.exec()
+            if outer == end { return end }
+
+            if groups == null { groups = groupInnerItems() }
+            const key = selector1(outer)
+            const group = q(groups).firstOrNull(func(g) => g.key == key)
+            matches = group == null ? null : group.items.getIterator()
         }
+    }
+
+    private func groupInnerItems()
+    {
+        const innerGroups = q(range2)
+            .select(func(item?) => [selector2(item), item])
+            .where(func(pair) => pair[0] != null)
+            .groupBy(func(pair) => pair[0])
+        const lookup = new List()
+        foreach group in innerGroups { lookup.add(group) }
+        return lookup
     }
 }
 

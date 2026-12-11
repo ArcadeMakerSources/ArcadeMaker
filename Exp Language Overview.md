@@ -140,3 +140,26 @@ println(sqrt(16))
 ```
 
 In ArcadeMaker, every script document added to an object event automatically uses the Exp standard namespace (`std`), the ArcadeMaker engine namespace (`ArcadeMaker`), and a `game` namespace for the game code by default, so you don’t need to write using directives for them each time.
+
+## Querying collections
+
+Use `q(collection)` from `std` to build a query over an iterable. Chain query operators, then call a terminal operation such as `toArr()` or `single()` to read the result.
+
+```
+using std
+
+const topTwo = q([4, 4, 2, 3]).distinct().take(2).toArr() // [4, 2]
+const same = q(topTwo).sequenceEquals([4, 2]) // true
+const total = q(topTwo).aggregate(0, func(sum, item) => sum + item) // 6
+```
+
+| Operator | Behavior |
+| --- | --- |
+| `take(count)` | Yields up to `count` values from the start of the sequence. Zero and negative counts yield no values. |
+| `distinct()` | Yields the first occurrence of each value. |
+| `union(other)` | Yields each distinct value, visiting the current sequence before `other`. |
+| `join(range, sel1, sel2, resultSel)` | Yields `resultSel(outerItem, innerItem)` for each pair with matching non-null keys. It preserves the order of the outer items and their inner matches. |
+| `sequenceEquals(other)` | Returns whether both sequences contain equal values in the same order. |
+| `aggregate(seed, accumulator)` | Folds values into `seed` using `accumulator(current, item)`. Empty sequences return the seed. |
+| `aggregate(accumulator)` | Uses the first value as the seed. An empty sequence raises `INVALID_OPERATION`. |
+| `single()` | Returns the sole value. Any other number of values raises `INVALID_OPERATION`. |

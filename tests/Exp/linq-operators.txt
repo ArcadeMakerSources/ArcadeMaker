@@ -1,0 +1,64 @@
+using std
+
+func check(condition, message)
+{
+    if !condition { throw new Exception(Exception.INVALID_OPERATION, message) }
+}
+
+check(q([1, null, 2]).sequenceEquals([1, null, 2]), "sequenceEquals: equal sequences")
+check(!q([1, 2]).sequenceEquals([2, 1]), "sequenceEquals: order matters")
+check(!q([1, 2]).sequenceEquals([1]), "sequenceEquals: shorter right sequence")
+check(!q([1]).sequenceEquals([1, 2]), "sequenceEquals: longer right sequence")
+check(q([]).sequenceEquals([]), "sequenceEquals: empty sequences")
+
+const distinct = q([3, null, 3, 2, null]).distinct()
+check(distinct.sequenceEquals([3, null, 2]), "distinct: order and null values")
+check(distinct.sequenceEquals([3, null, 2]), "distinct: repeat enumeration")
+
+const taken = q([1, 2, 3, 4]).where(func(x) => x > 1).take(2)
+check(taken.sequenceEquals([2, 3]), "take: after a filter")
+check(taken.sequenceEquals([2, 3]), "take: repeat enumeration")
+check(q(taken.toArr()).sequenceEquals([2, 3]), "take: materializes after counting")
+check(q([1, 2]).take(0).sequenceEquals([]), "take: zero count")
+check(q([1, 2]).take(-1).sequenceEquals([]), "take: negative count")
+check(q([1, 2]).take(3).sequenceEquals([1, 2]), "take: fewer elements than requested")
+var visits = 0
+const lazyTake = q([1, 2, 3]).select(func(item)
+{
+    visits++
+    return item
+}).take(1)
+check(visits == 0, "take: no evaluation before enumeration")
+check(lazyTake.sequenceEquals([1]) & visits == 1, "take: only evaluates the requested prefix")
+
+check(q([1, 2, 3]).aggregate(func(left, right) => left * right) == 6, "aggregate: unseeded")
+check(q([1, 2, 3]).aggregate(10, func(left, right) => left + right) == 16, "aggregate: seeded")
+check(q([]).aggregate(10, func(left, right) => left + right) == 10, "aggregate: empty with seed")
+check(q([7]).single() == 7, "single: one value")
+check(q([null]).single() == null, "single: a null item is still an item")
+
+func rejectsInvalidOperation(action)
+{
+    var invalid = false
+    try { action() }
+    catch error { invalid = error.type == Exception.INVALID_OPERATION }
+    return invalid
+}
+
+check(rejectsInvalidOperation(func() => q([]).single()), "single: rejects no items")
+check(rejectsInvalidOperation(func() => q([7, 7]).single()), "single: rejects two items")
+check(rejectsInvalidOperation(func() => q([]).aggregate(func(a, b) => a + b)), "aggregate: rejects empty input without seed")
+
+const union = q([1, 2, null, 1]).union([2, null, 3, 3])
+check(union.sequenceEquals([1, 2, null, 3]), "union: ordered distinct values from both inputs")
+check(union.sequenceEquals([1, 2, null, 3]), "union: repeat enumeration")
+
+const joined = q([1, 2, 3, 1]).join([10, 21, 22, 11], func(x) => x, func(x) => ((x - (x % 10)) / 10), func(left, right) => left * 100 + right)
+check(joined.sequenceEquals([110, 111, 221, 222, 110, 111]), "join: groups, duplicates and order")
+check(joined.sequenceEquals([110, 111, 221, 222, 110, 111]), "join: repeat enumeration")
+check(q(joined.toArr()).sequenceEquals([110, 111, 221, 222, 110, 111]), "join: materializes after counting")
+const nullKeys = q([null, 1]).join([null, 1], func(item?) => item, func(item?) => item, func(left, right) => left + right)
+check(nullKeys.sequenceEquals([2]), "join: null keys do not match")
+const self = q([1, 1, 2]).distinct()
+check(self.join(self, func(x) => x, func(x) => x, func(left, right) => left + right).sequenceEquals([2, 4]), "join: snapshots the input for a self join")
+println("LINQ smoke checks passed")
