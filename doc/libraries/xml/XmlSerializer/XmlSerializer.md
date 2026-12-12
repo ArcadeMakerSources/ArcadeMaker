@@ -14,17 +14,17 @@
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|`func initAllTypeNames()`||
-|`func serialize(val)`||
-|`func serPremitive(val)`||
-|`func serObj(obj)`||
-|`func serArr(arr)`||
-|`func deserialize(node)`||
-|`func deserIfPrimitive(node)`||
-|`func deserIfArr(node)`||
-|`func strToBool(str)`||
-|`func err(msg)`||
-|`func strToPrim(value, prType)`||
+|[func initAllTypeNames()](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.initAllTypeNames.md)||
+|[func serialize(val)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.serialize.md)||
+|[func serPremitive(val)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.serPremitive.md)||
+|[func serObj(obj)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.serObj.md)||
+|[func serArr(arr)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.serArr.md)||
+|[func deserialize(node)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.deserialize.md)||
+|[func deserIfPrimitive(node)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.deserIfPrimitive.md)||
+|[func deserIfArr(node)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.deserIfArr.md)||
+|[func strToBool(str)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.strToBool.md)||
+|[func err(msg)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.err.md)||
+|[func strToPrim(value, prType)](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.strToPrim.md)||
 |`var settings`||
 
 

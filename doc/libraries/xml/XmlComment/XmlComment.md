@@ -13,7 +13,7 @@
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|`func toString()`||
+|[func toString()](/doc/libraries/xml/XmlComment/funcs/XmlComment.toString.md)||
 |`var text`||
 
 

@@ -17,7 +17,7 @@ _This class does not define public instance members._
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|`func getValueName(value)`|Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.|
+|[func getValueName(value)](/doc/libraries/ArcadeMaker/Keys/funcs/Keys.getValueName.md)|Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.|
 |`const a`||
 |`const add`||
 |`const apps`||

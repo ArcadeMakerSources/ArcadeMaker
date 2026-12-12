@@ -2,8 +2,14 @@
 **Instance Function Of:** `ArcadeMaker::SoundPlayback`
 
 ### resume\(\)
+
+
+**Parameters:**
+_This overload is parameterless._
+
+### resume\(\)
 Resumes the playback\.
 
 **Parameters:**
-_This function is parameterless._
+_This overload is parameterless._
 

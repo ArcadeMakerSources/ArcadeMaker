@@ -10,7 +10,7 @@ _This class does not define public constructors._
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|`func getIterator()`|Gets an object that can iterate on the underlying \.NET value\. It must implement `System.Collections.IEnumerable`\.|
+|[func getIterator()](/doc/libraries/std/ExternTypeValue/funcs/ExternTypeValue.getIterator.md)|Gets an object that can iterate on the underlying \.NET value\. It must implement `System.Collections.IEnumerable`\.|
 
 
 ## Static Members:

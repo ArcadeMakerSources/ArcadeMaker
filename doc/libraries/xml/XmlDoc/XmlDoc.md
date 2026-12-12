@@ -13,8 +13,8 @@
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|`func getContent()`||
-|`func toString()`||
+|[func getContent()](/doc/libraries/xml/XmlDoc/funcs/XmlDoc.getContent.md)||
+|[func toString()](/doc/libraries/xml/XmlDoc/funcs/XmlDoc.toString.md)||
 |`const row`||
 
 

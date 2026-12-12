@@ -303,7 +303,7 @@ public static class Extensions
         return info != null;
     }
 
-    internal static bool HasTag(this ICanSetAttr item, AttributeDefSpan attr) => item.HasTag(attr, out var _);
+    public static bool HasTag(this ICanSetAttr item, AttributeDefSpan attr) => item.HasTag(attr, out var _);
 
     public static string ReadLib(string fileNameWithoutExt)
     {
