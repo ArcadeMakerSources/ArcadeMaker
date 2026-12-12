@@ -1,43 +1,6 @@
 namespace std:
 
-/// Marks a class as an iterator. Iterators are expected to implement `getValue()` and `next()`.
-/// Can only be applied to classes and properties, and only once per class.
-@AllowFor(classes: true, props: true, funcs: false, ctors: false, attr: false)
-@ExpectFunc("getValue", 0, sttc: false)
-@ExpectFunc("next"    , 0, sttc: false)
-@OneInClass
-attribute Iterator()
-
-/// Marks a class as iterable, meaning it can be used in `foreach` loops. Iterable classes are expected to implement `getIterator()`.
-/// Can only be applied to classes.
-@AllowFor(classes: true, props: false, funcs: false, ctors: false, attr: false)
-@ExpectFunc("getIterator", 0, sttc: false)
-attribute Iterable()
-
-/// Hides the annotated function or constructor from stack traces.
-/// Can only be applied to functions and constructors.
-@AllowFor(classes: false, props: false, funcs: true, ctors: true, attr: false)
-attribute StackTraceHidden()
-
-/// Defines whether a static or non-static member is required.
-enum StaticRequirements
-{
-    /// The member must be static.
-    requireStatic,
-
-    /// The member must be non-static.
-    requireNonStatic,
-
-    /// There is no requirement regarding the member being static.
-    doNotRequire
-}
-
-/// Initializes a new LINQ query (`linq::Query`) of the given collection.
-/// Example: `const admins = q(users).where(func(user) => user.isAdmin).toArr()`.
-/// @col: The collection to query.
-func q(col) { return new linq::Query(col) }
-
-/// Represents a collection of objects with a fixed size.
+/// Represents a static-length list for values of any type.
 @Iterable
 class Array (const csType private) 
 {
@@ -46,10 +9,12 @@ class Array (const csType private)
     @ExternImpl
     constructor(len) {}
     
+    @Internal
     @StackTraceHidden
     @ExternImpl
     func set(i, operator, val?) {}
     
+    @Internal
     @StackTraceHidden
     @ExternImpl
     func get(i) {}
@@ -110,6 +75,7 @@ class Array (const csType private)
 /// Iterates over the elements of an `Array`.
 /// @arr: The array to iterate over.
 /// @i: The index of the current element.
+@Internal
 @Iterator
 class ArrayIterator (const arr, i)
 {
@@ -440,20 +406,28 @@ class Exception (msg, type, const source, const line, const col, data)
 {
     /// An index was outside the valid range.
     static const INDEX_OUT_OF_RANGE      = "INDEX_OUT_OF_RANGE"
+
     /// An argument that cannot be null was null.
     static const ARGUMENT_NULL           = "ARGUMENT_NULL"
+
     /// A member was accessed on a null value.
     static const NULL_REFERENCE          = "NULL_REFERENCE"
+
     /// An argument had an invalid value.
     static const INVALID_ARGUMENT        = "INVALID_ARGUMENT"
+
     /// An operation was not valid in the current state.
     static const INVALID_OPERATION       = "INVALID_OPERATION"
+
     /// An operation implemented externally (by the host) failed.
     static const EXTERN_OPERATION_FAILED = "EXTERN_OPERATION_FAILED"
+
     /// A requested item was not found.
     static const NOT_FOUND               = "NOT_FOUND"
+
     /// An attempt to divide by zero was made.
     static const DIVIDE_BY_ZERO          = "DIVIDE_BY_ZERO"
+
     /// The call stack overflowed.
     static const STACK_OVERFLOW          = "STACK_OVERFLOW"
     
@@ -492,6 +466,7 @@ extern class DotnetIEnumerable = "System.Collections.IEnumerable"
 /// Iterates over an instance of a .NET type which implements `System.Collections.IEnumerable`.
 /// @value: The .NET value to iterate over.
 /// @it: The .NET enumerator used for the iteration.
+@Internal
 @Iterator
 class ExternTypeValueIterator (const value, const it)
 {
@@ -539,6 +514,7 @@ class Type (const name, const fullName, const def private)
     
 #If XMLLIB
     /// Converts this type to an XML node.
+    @Internal
     func toXmlNode()
     {
         const node = new xml::XmlNode("std::Type")
@@ -548,6 +524,7 @@ class Type (const name, const fullName, const def private)
     
     /// Gets the type represented by the given XML node. Throws an `Exception` if the type is not declared.
     /// @node: The XML node to read the type from.
+    @Internal
     static func fromXmlNode(node)
     {
         const fullName = node.attr.get("fullName")
@@ -889,6 +866,7 @@ class LinkedList (first)
 
 /// An iterable object that iterates over the nodes of a `LinkedList`, instead of over their values.
 /// @ls: The linked list whose nodes are iterated.
+@Internal
 @Iterable
 class LinkedListNodesIteratorFactory (const ls)
 {
@@ -906,6 +884,7 @@ class LinkedListNodesIteratorFactory (const ls)
 /// Iterates over the values or the nodes of a `LinkedList`.
 /// @node: The current node.
 /// @iterateNodes: Whether the iterator yields the nodes themselves (true) or their values (false).
+@Internal
 @Iterator
 class LinkedListIterator (node, iterateNodes)
 {
@@ -1032,6 +1011,7 @@ class Dictionary (const keys private, const values private)
 /// Iterates over the key-value pairs of a `Dictionary`.
 /// @dictionary: The dictionary to iterate over.
 /// @i: The index of the current key-value pair.
+@Internal
 @Iterator
 class DictionaryIterator(const dictionary, i)
 {
@@ -1229,6 +1209,11 @@ func println(text?)
     print text + "\n"
 }
 
+/// Initializes a new LINQ query (`linq::Query`) of the given collection.
+/// Example: `const admins = q(users).where(func(user) => user.isAdmin).toArr()`.
+/// @col: The collection to query.
+func q(col) { return new linq::Query(col) }
+
 /// Invokes the given action after the given amount of time has passed.
 /// @millis: The time to wait before invoking the action, in milliseconds.
 /// @action: The function to invoke.
@@ -1249,6 +1234,7 @@ func runAsync(action)
 }
 
 // ---- some basic math functions we want to be accessible without using math ----
+
 /// Rounds the given number down to the nearest integer.
 /// @num: The number to round.
 func floor(num) => num - num % 1
@@ -1293,4 +1279,43 @@ func sign(n)
     if n < 0 { return 0 - 1 }
     return 0
 }
-// -------------------------------------------------------------------------------
+
+// --- attributes ----------------------------------------------------------------------------
+/*
+Some of the std attributes are declared here, and some
+in Exp.Spans.AttributeDefSpan (src/Exp/Spans.cs)
+*/
+
+/// Marks a class as an iterator. Iterators are expected to implement `getValue()` and `next()`.
+@AllowFor(classes: true, props: true, funcs: false, ctors: false, attr: false)
+@ExpectFunc("getValue", 0, sttc: false)
+@ExpectFunc("next"    , 0, sttc: false)
+@OneInClass
+attribute Iterator()
+
+/// Marks a class as iterable, meaning it can be used in `foreach` loops.
+/// Iterable classes are expected to implement `getIterator()`.
+@AllowFor(classes: true, props: false, funcs: false, ctors: false, attr: false)
+@ExpectFunc("getIterator", 0, sttc: false)
+attribute Iterable()
+
+/// Hides the annotated function or constructor from stack traces.
+@AllowFor(classes: false, props: false, funcs: true, ctors: true, attr: false)
+attribute StackTraceHidden()
+
+/// Marks an item as internal, indicating it is not intended for public use.
+@Internal
+attribute Internal()
+
+/// Defines whether a static or non-static member is required.
+enum StaticRequirements
+{
+    /// The member must be static.
+    requireStatic,
+
+    /// The member must be non-static.
+    requireNonStatic,
+
+    /// There is no requirement regarding the member being static.
+    doNotRequire
+}

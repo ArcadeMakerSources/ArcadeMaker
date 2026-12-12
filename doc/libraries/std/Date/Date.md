@@ -22,9 +22,9 @@ Represents a specific date and time\.
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|`func setToNow()`|Sets this date to the current date and time\.|
-|`func toString()`|Returns a string representation of the date, in the format `day.month.year hour:minute`\.|
-|`func toFullString()`|Returns a string representation of the date including seconds, milliseconds and nanoseconds\.|
+|[func setToNow()](/doc/libraries/std/Date/funcs/Date.setToNow.md)|Sets this date to the current date and time\.|
+|[func toString()](/doc/libraries/std/Date/funcs/Date.toString.md)|Returns a string representation of the date, in the format `day.month.year hour:minute`\.|
+|[func toFullString()](/doc/libraries/std/Date/funcs/Date.toFullString.md)|Returns a string representation of the date including seconds, milliseconds and nanoseconds\.|
 |`var day`|The day of the month\.|
 |`var hour`|The hour\.|
 |`var millis`|The millisecond\.|
@@ -38,4 +38,4 @@ Represents a specific date and time\.
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|`func now()`|Gets a new date set to the current date and time\.|
+|[func now()](/doc/libraries/std/Date/funcs/Date.now.md)|Gets a new date set to the current date and time\.|

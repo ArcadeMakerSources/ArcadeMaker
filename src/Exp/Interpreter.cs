@@ -312,6 +312,7 @@ namespace Exp
             AttributeDefSpan.IterableAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "Iterable");
             AttributeDefSpan.IteratorAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "Iterator");
             AttributeDefSpan.StackTraceHiddenAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "StackTraceHidden");
+            AttributeDefSpan.InternalAttr = Catch<AttributeDefSpan>(STD_NAMESPACE, "Internal");
 
             ClassDefSpan CatchClass(string? ns, string name) => Catch<ClassDefSpan>(ns, name);
 

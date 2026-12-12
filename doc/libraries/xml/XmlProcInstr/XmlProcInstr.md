@@ -14,8 +14,8 @@
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|`func validateName()`||
-|`func toString()`||
+|[func validateName()](/doc/libraries/xml/XmlProcInstr/funcs/XmlProcInstr.validateName.md)||
+|[func toString()](/doc/libraries/xml/XmlProcInstr/funcs/XmlProcInstr.toString.md)||
 |`const attr`||
 |`var name`||
 

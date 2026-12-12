@@ -20,5 +20,5 @@ _This class does not define public constructors._
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|`func get(obj)`|Gets the type of the given object\. |
+|[func get(obj)](/doc/libraries/std/Type/funcs/Type.get.md)|Gets the type of the given object\. |
 |`const all`|All of the types declared in the program\.|

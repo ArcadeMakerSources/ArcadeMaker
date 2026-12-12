@@ -1,4 +1,3 @@
-
 using Exp.Operations;
 using System;
 using System.Collections.Generic;
@@ -1844,14 +1843,13 @@ public class AttributeDefSpan : WordSpan, IDefination, IKeyword, ICanSetAttr, IE
     internal static AttributeDefSpan ReadOnlyAttr { get; } = new("ReadOnly", [])
     { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = true, AllowFor_Property = false, AllowFor_Attr = false, Namespace = Interpreter.STD_NAMESPACE };
 
-    internal static AttributeDefSpan IterableAttr { get; set; } /*= new("Iterable", [])
-    { AllowFor_Class = true, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowFor_Attr = false }*/
+    internal static AttributeDefSpan IterableAttr { get; set; } // declared in source, and catched at Interpreter.CatchCoreDefinitions
 
-    internal static AttributeDefSpan IteratorAttr { get; set; } /*= new("Iterable", [])
-    { AllowFor_Class = true, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowFor_Attr = false }*/
+    internal static AttributeDefSpan IteratorAttr { get; set; } // declared in source, and catched at Interpreter.CatchCoreDefinitions
 
-    internal static AttributeDefSpan StackTraceHiddenAttr { get; set; } /*= new("Iterable", [])
-    { AllowFor_Class = true, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = false, AllowFor_Attr = false }*/
+    internal static AttributeDefSpan StackTraceHiddenAttr { get; set; } // declared in source, and catched at Interpreter.CatchCoreDefinitions
+
+    public static AttributeDefSpan InternalAttr { get; internal set; } // declared in source, and catched at Interpreter.CatchCoreDefinitions
 
     internal static AttributeDefSpan DisplayNameAttr { get; } = new("DisplayName", [new((Interpreter.STD_NAMESPACE, "string"), "name")])
     { AllowFor_Class = false, AllowFor_Constructor = false, AllowFor_Func = false, AllowFor_Property = true, AllowFor_Attr = false, Namespace = Interpreter.STD_NAMESPACE };

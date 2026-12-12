@@ -3,39 +3,12 @@ As any other loop type in Exp, `foreach` loops support the use of `counter` keyw
 
 `foreach x in items : counter i { println(i + ": " + x) }`
 
-# How to define a class as iterable via `foreach` loops
-There are 2 methods for that: 
-- if your class has an array property and you just want the `foreach` to iterate over it, add the `basearray` keyword after the property declaration and you're done:
-  `class Stack(arr basearray) {...}`
-- if your class implements a different method of collection, mark it with the `system::Iteratable` attribute and define these 3 functions:
-  `it_hasNext()`, `it_next()`, `it_reset()`
-  when `it_hasNext()` is called before each iterate and should return a boolean indicating whether there are more items to iterate on them,
-  `it_next()` should return the next item in the collection,
-  and `it_reset()` is called when entering the `foreach` loop.
-  Example:
+To make your own class iterable, mark it with the [std::Iterable](/doc/libraries/std/Iterable.md) attribute (`@Iterable class MyIterable (...) {...}`) and declare a `getIterator()` function.
+This function should return an iterator object - writing an iterator class requires marking it with the [std::Iterator](/doc/libraries/std/Iterator.md) attribute and declaring the following functions:
+```
+next() {...} // should return false if the iteration is over; otherwise, true.
+getValue() {...} // should return the current item.
+```
+When a `foreach` loop begins, the `getIterator()` function is called to obtain an iterator. Then, the iterator's `next()` function is called repeatedly. Each time it returns `true`, the `getValue()` function is called, and the value it returns is assigned to the current item in the collection. This process continues until `next()` returns `false`.
 
-  ```
-  using system
-  namespace specials:
-  
-  class Node(value, next) {}
-
-  @Iteratable
-  class LinkedList(firstNode, currNode)
-  {
-     ...
-     
-     func it_hasNext() => currNode != null
-     func it_next()
-     {
-        const item = currNode.value
-        currNode = currNode.next
-        return item
-     }
-  
-     func it_reset()
-     {
-        currNode = firstNode
-     }
-  }
-  ```
+You can see some examples in the [std library source code](/src/Exp/libs/std.txt), in classes like `Array`, `Dictionary` or `LinkedList`.

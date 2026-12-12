@@ -11,7 +11,7 @@ namespace linq:
 /// @end: A sentinel value returned by expressions when there are no more items.
 /// @lastExpr: The last expression in the chain, which is executed to get the next item of the query.
 @Iterable
-class Query (col, it, expr, end, lastExpr)
+class Query (const col, @Internal it, @Internal const expr, @Internal const end, @Internal lastExpr)
 {
     /// Initializes a new query of the given collection.
     constructor(this.col)
@@ -22,7 +22,7 @@ class Query (col, it, expr, end, lastExpr)
     }
 
     /// Restarts the iteration of the source collection.
-    func reset() { it = col.getIterator() }
+    private func reset() { it = col.getIterator() }
     
     /// Gets an object that can iterate on the results of the query.
     func getIterator()
@@ -31,12 +31,10 @@ class Query (col, it, expr, end, lastExpr)
         return new QueryIterator(lastExpr, end)
     }
     
-    /// Gets the next item of the source collection, or the end sentinel if there are no more items.
+    @Internal
     func exec() => it.next() ? it.getValue() : end
     
-    /// Adds an expression to the end of the query chain.
-    /// @e: The expression to add.
-    func addExpr(e)
+    private func addExpr(e)
     {
         expr.add(e)
         lastExpr = e
@@ -482,14 +480,16 @@ class Query (col, it, expr, end, lastExpr)
 }
 
 /// The type of the sentinel value which marks the end of a query.
+@Internal
 class QueryEndResult () {}
 
 /// Iterates over the results of a query.
 /// @expr: The expression to execute to get the next item.
 /// @end: The sentinel value returned by the expression when there are no more items.
 /// @current: The current item.
+@Internal
 @Iterator
-class QueryIterator (expr, end, current)
+class QueryIterator (const expr, const end, current)
 {
     /// Initializes a new iterator of a query.
     /// @expr: The expression to execute to get the next item.
@@ -511,7 +511,8 @@ class QueryIterator (expr, end, current)
 /// @next: The previous expression in the chain.
 /// @end: The sentinel value which marks the end of the query.
 /// @d: The projection function.
-class SelectExpr (next, end, d)
+@Internal
+class SelectExpr (const next, const end, const d)
 {
     /// Initializes a new select expression.
     constructor(...);
@@ -528,7 +529,8 @@ class SelectExpr (next, end, d)
 /// @next: The previous expression in the chain.
 /// @end: The sentinel value which marks the end of the query.
 /// @d: The condition function.
-class WhereExpr (next, end, d)
+@Internal
+class WhereExpr (const next, const end, const d)
 {
     /// Initializes a new where expression.
     constructor(...);
@@ -550,7 +552,8 @@ class WhereExpr (next, end, d)
 /// @end: The sentinel value which marks the end of the query.
 /// @col: The collection of values to append.
 /// @colIt: The iterator of the appended collection. Null until the previous expression is exhausted.
-class AppendRangeExpr (next, end, col, colIt)
+@Internal
+class AppendRangeExpr (const next, const end, const col, colIt)
 {
     /// Initializes a new append expression.
     constructor(this.next, this.end, this.col);
@@ -579,7 +582,8 @@ class AppendRangeExpr (next, end, col, colIt)
 /// @comparer: A custom comparison function, or null to use the default comparison.
 /// @orderedLs: The list of sorted key-value pairs. Null until the first execution.
 /// @i: The index of the next item to return.
-class OrderByExpr (next, end, d, comparer, orderedLs, i)
+@Internal
+class OrderByExpr (const next, const end, const d, const comparer, orderedLs, i)
 {
     /// Initializes a new order-by expression.
     constructor(this.next, this.end, this.d, this.comparer?)
@@ -640,7 +644,8 @@ class OrderByExpr (next, end, d, comparer, orderedLs, i)
 /// @selector1: A function that returns the key of an item of the query.
 /// @selector2: A function that returns the key of an item of the joined collection.
 /// @resultSel: A function that returns the result for a matching pair of items.
-class JoinExpr (next, end, range2, selector1, selector2, resultSel)
+@Internal
+class JoinExpr (const next, const end, const range2, const selector1, const selector2, const resultSel)
 {
     /// Initializes a new join expression.
     constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel);
@@ -670,7 +675,8 @@ class JoinExpr (next, end, range2, selector1, selector2, resultSel)
 /// @next: The previous expression in the chain.
 /// @end: The sentinel value which marks the end of the query.
 /// @other: The collection to intersect with. After construction it holds the values of the collection, without duplicates.
-class IntersectExpr (next, end, other)
+@Internal
+class IntersectExpr (const next, const end, const other)
 {
     /// Initializes a new intersect expression.
     constructor(...)
@@ -717,7 +723,8 @@ class Group (key, items)
 /// @keySel: A function that returns the key of an item.
 /// @groups: The list of groups. Null until the first execution.
 /// @i: The index of the next group to return.
-class GroupByExpr (next, end, keySel, groups, i)
+@Internal
+class GroupByExpr (const next, const end, const keySel, groups, i)
 {
     /// Initializes a new group-by expression.
     constructor(this.next, this.end, this.keySel)
@@ -771,7 +778,8 @@ class GroupByExpr (next, end, keySel, groups, i)
 /// @end: The sentinel value which marks the end of the query.
 /// @buffer: The list of loaded items. Null until the first execution.
 /// @i: The index of the next item to return.
-class ReverseExpr (next, end, buffer, i)
+@Internal
+class ReverseExpr (const next, const end, buffer, i)
 {
     /// Initializes a new reverse expression.
     constructor(this.next, this.end);
@@ -814,7 +822,8 @@ class ReverseExpr (next, end, buffer, i)
 /// @end: The sentinel value which marks the end of the query.
 /// @buffer: The list of items not yet returned. Null until the first execution.
 /// @blen: The number of items left in the buffer.
-class ShuffleExpr (next, end, buffer, blen)
+@Internal
+class ShuffleExpr (const next, const end, buffer, blen)
 {
     /// Initializes a new shuffle expression.
     constructor(this.next, this.end);

@@ -10,7 +10,7 @@ _This class does not define public constructors._
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|`func invoke(inst?, args)`||
+|[func invoke(inst?, args)](/doc/libraries/reflection/FunctionInfo/funcs/FunctionInfo.invoke.md)||
 |`const definedAt`||
 |`const isStatic`||
 |`const name`||
