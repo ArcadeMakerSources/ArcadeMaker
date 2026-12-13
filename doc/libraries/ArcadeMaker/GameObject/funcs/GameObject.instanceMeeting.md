@@ -1,5 +1,5 @@
 # GameObject\.instanceMeeting \(Function\)
-**Instance Function Of:** [game::GameObject](/doc/libraries/game/GameObject/GameObject.md)
+**Instance Function Of:** [game::GameObject](/doc/libraries/ArcadeMaker/GameObject/GameObject.md)
 
 ### instanceMeeting\(x, y\)
 Returns an instance that would be collided with if the calling instance were placed at the specified point\.

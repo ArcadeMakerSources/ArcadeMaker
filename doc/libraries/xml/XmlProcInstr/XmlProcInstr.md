@@ -6,8 +6,8 @@
 ## [Constructors](/doc/libraries/xml/XmlProcInstr/funcs/XmlProcInstr.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.name, this.attr)`||
 |`constructor(this.name)`||
+|`constructor(this.name, this.attr)`||
 
 
 

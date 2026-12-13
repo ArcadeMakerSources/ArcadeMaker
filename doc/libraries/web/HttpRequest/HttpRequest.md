@@ -10,10 +10,10 @@ Provides basic HTTP requests functionality\.
 ## [Constructors](/doc/libraries/web/HttpRequest/funcs/HttpRequest.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.url, this.method, this.headers?, this.body?)`||
 |`constructor(this.url)`||
 |`constructor(this.url, this.method)`||
 |`constructor(this.url, this.method, this.headers?)`||
+|`constructor(this.url, this.method, this.headers?, this.body?)`||
 
 
 

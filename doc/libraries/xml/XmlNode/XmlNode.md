@@ -6,8 +6,8 @@
 ## [Constructors](/doc/libraries/xml/XmlNode/funcs/XmlNode.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.name, this.attr, this.content)`||
 |`constructor(this.name)`||
+|`constructor(this.name, this.attr, this.content)`||
 
 
 

@@ -100,7 +100,7 @@ class Document
                         {
                             bool isCtor = overloads.First() is ConstructorDefSpan;
 
-                            string overloadsDoc = GenerateForFunc(overloads);
+                            string overloadsDoc = GenerateForFunc(overloads, defsPerNs.Key);
                             SaveDoc(new(overloadsDoc), GetFilePathOf(overloads.First(), defsPerNs.Key));
                         }
                     }
@@ -313,13 +313,15 @@ class Document
             MD.Table table = new(SignatureCol, SummaryCol);
 
             // are there any ctors, even private ones?
-            var allCtors = cls.Funcs.OfType<ConstructorDefSpan>().Where(c => !c.Private && !IsInternal(c));
-            bool hasAny = allCtors.Any();
+            bool hasAny = cls.Funcs.Any(f => f is ConstructorDefSpan { Static: false });
             bool tableEmpty = true;
 
             if (hasAny)
             {
-                foreach (var ctor in allCtors.OrderBy(c => c.Args.Length))
+                foreach (var ctor in cls.Funcs
+                    .OfType<ConstructorDefSpan>()
+                    .Where(c => !c.Private && !IsInternal(c))
+                    .OrderBy(c => c.Args.Length))
                 {
                     table.Add(SignatureCol, '`' + ConstructorDefSpan.Keyword + ctor.GetParamsSignature() + '`');
                     table.Add(SummaryCol, ctor.GetSummary() ?? "");

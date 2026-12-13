@@ -7,8 +7,8 @@ Represents text as a read\-only sequence of UTF\-16 units\.
 ## [Constructors](/doc/libraries/std/string/funcs/string.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(carr)`|initializes a new string from the given char array. |
 |`constructor()`|Initializes a new empty string.|
+|`constructor(carr)`|initializes a new string from the given char array. |
 
 
 

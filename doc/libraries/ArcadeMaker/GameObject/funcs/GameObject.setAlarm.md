@@ -1,5 +1,5 @@
 # GameObject\.setAlarm \(Function\)
-**Instance Function Of:** [game::GameObject](/doc/libraries/game/GameObject/GameObject.md)
+**Instance Function Of:** [game::GameObject](/doc/libraries/ArcadeMaker/GameObject/GameObject.md)
 
 ### setAlarm\(index, value\)
 Sets the value of the specified alarm for the given instance\.

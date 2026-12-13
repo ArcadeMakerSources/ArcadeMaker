@@ -12,8 +12,8 @@ Represents an error message which can be thrown using a `throw` statement\.
 ## [Constructors](/doc/libraries/std/Exception/funcs/Exception.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.type?, this.msg)`|Initializes a new exception with a type and a message.|
 |`constructor(this.msg)`|Initializes a new exception with a message.|
+|`constructor(this.type?, this.msg)`|Initializes a new exception with a type and a message.|
 |`constructor(this.type?, this.msg, this.data?)`|Initializes a new exception with a type, a message and additional data.|
 
 
