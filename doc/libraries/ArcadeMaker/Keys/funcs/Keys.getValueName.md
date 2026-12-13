@@ -1,5 +1,5 @@
 # Keys\.getValueName \(Function\)
-**Static Function Of:** `ArcadeMaker::Keys`
+**Static Function Of:** [ArcadeMaker::Keys](/doc/libraries/ArcadeMaker/Keys/Keys.md)
 
 ### getValueName\(value\)
 Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.

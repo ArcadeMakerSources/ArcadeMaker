@@ -1,5 +1,5 @@
 # QueryIterator Constructor
-**Constructor Of:** `linq::QueryIterator`
+**Constructor Of:** [linq::QueryIterator](/doc/libraries/linq/internal/QueryIterator/QueryIterator.md)
 
 ### constructor\(this\.expr, this\.end\)
 Initializes a new iterator of a query\.

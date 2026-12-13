@@ -1,5 +1,5 @@
 # SelectExpr Constructor
-**Constructor Of:** `linq::SelectExpr`
+**Constructor Of:** [linq::SelectExpr](/doc/libraries/linq/internal/SelectExpr/SelectExpr.md)
 
 ### constructor\(this\.next, this\.end, this\.d\)
 Initializes a new select expression\.

@@ -156,17 +156,16 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
     /// Executes the query and returns the results as an `Array`.
     func toArr()
     {
-        // perform 2 iterations: 1 for counting
-        // and 1 for filling the array
+        // perform 2 iterations: 1 for counting and 1 for filling the array
         
         const arr = new Array(count())
         
         reset()
         
-        const next = lastExpr
+        const nxt = lastExpr
         foreach x in arr : counter c
         {
-            arr[c] = next.exec()
+            arr[c] = nxt.exec()
         }
         return arr
     }
@@ -175,7 +174,7 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
     func count()
     {
         // let's try to avoid the iteration
-        if (lenof expr.array) == 0
+        if expr.count() == 0
         {
             if col is Array { return lenof col }
             if col is List  { return lenof col.array }
@@ -489,7 +488,7 @@ class QueryEndResult () {}
 /// @current: The current item.
 @Internal
 @Iterator
-class QueryIterator (const expr, const end, current)
+class QueryIterator (const expr private, const end private, current private)
 {
     /// Initializes a new iterator of a query.
     /// @expr: The expression to execute to get the next item.
@@ -558,12 +557,16 @@ class AppendRangeExpr (const next, const end, const col, colIt)
     /// Initializes a new append expression.
     constructor(this.next, this.end, this.col);
     
-    /// Gets the next item, first from the previous expression and then from the appended collection, or the end sentinel if there are no more items.
+    /// Gets the next item, first from the previous expression and then from the appended collection,
+    /// or the end sentinel if there are no more items.
     func exec()
     {
         if colIt != null
         {
-            return colIt.next() ? colIt.getValue() : end
+            const nxt = colIt.next()
+            if nxt { return colIt.getValue() }
+            colIt = null
+            return end
         }
         const item = next.exec()
         if item == end
@@ -633,6 +636,8 @@ class OrderByExpr (const next, const end, const d, const comparer, orderedLs, i)
             return orderedLs.array[i - 1].key
         }
         
+        i = 0
+        orderedLs = null
         return end
     }
 }
@@ -748,6 +753,8 @@ class GroupByExpr (const next, const end, const keySel, groups, i)
             return groups.array[i - 1]
         }
         
+        i = 0
+        groups = null
         return end
     }
     
@@ -800,6 +807,8 @@ class ReverseExpr (const next, const end, buffer, i)
             return buffer.get(i + 1)
         }
         
+        i = 0
+        buffer = null
         return end
     }
     
@@ -847,6 +856,7 @@ class ShuffleExpr (const next, const end, buffer, blen)
             return item
         }
         
+        buffer = null
         return end
     }
     

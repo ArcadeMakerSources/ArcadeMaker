@@ -5,7 +5,7 @@ Iterates over the key\-value pairs of a `Dictionary`\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/internal/DictionaryIterator/funcs/DictionaryIterator.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.dictionary)`|Initializes a new iterator positioned before the first pair of the given dictionary.|

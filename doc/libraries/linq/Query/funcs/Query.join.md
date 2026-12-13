@@ -1,5 +1,5 @@
 # Query\.join \(Function\)
-**Instance Function Of:** `linq::Query`
+**Instance Function Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
 ### join\(range, sel1, sel2, resultSel\)
 Correlates the items of the query with the items of another collection, based on matching keys\.

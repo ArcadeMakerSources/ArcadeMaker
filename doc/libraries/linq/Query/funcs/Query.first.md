@@ -1,5 +1,5 @@
 # Query\.first \(Function\)
-**Instance Function Of:** `linq::Query`
+**Instance Function Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
 ### first\(\)
 Gets the first item of the query\. Throws an `Exception` if the query is empty\.

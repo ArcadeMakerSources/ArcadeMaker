@@ -10,7 +10,7 @@ Usually created using `std::q(col)`\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/Query/funcs/Query.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.col)`|Initializes a new query of the given collection.|

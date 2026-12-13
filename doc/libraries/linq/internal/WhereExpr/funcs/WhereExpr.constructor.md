@@ -1,5 +1,5 @@
 # WhereExpr Constructor
-**Constructor Of:** `linq::WhereExpr`
+**Constructor Of:** [linq::WhereExpr](/doc/libraries/linq/internal/WhereExpr/WhereExpr.md)
 
 ### constructor\(this\.next, this\.end, this\.d\)
 Initializes a new where expression\.

@@ -9,7 +9,7 @@ A query expression which sorts the items in ascending order\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/OrderByExpr/funcs/OrderByExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end, this.d, this.comparer?)`|Initializes a new order-by expression.|

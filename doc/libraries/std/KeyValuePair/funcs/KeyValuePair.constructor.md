@@ -1,5 +1,5 @@
 # KeyValuePair Constructor
-**Constructor Of:** `std::KeyValuePair`
+**Constructor Of:** [std::KeyValuePair](/doc/libraries/std/KeyValuePair/KeyValuePair.md)
 
 ### constructor\(this\.key, this\.value?\)
 Initializes a new key\-value pair\.

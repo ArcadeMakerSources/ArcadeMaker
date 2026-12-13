@@ -8,7 +8,7 @@ A query expression which groups the items by a key\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/GroupByExpr/funcs/GroupByExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end, this.keySel)`|Initializes a new group-by expression.|

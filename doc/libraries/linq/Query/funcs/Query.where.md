@@ -1,5 +1,5 @@
 # Query\.where \(Function\)
-**Instance Function Of:** `linq::Query`
+**Instance Function Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
 ### where\(d\)
 Filters the items of the query by a condition\.

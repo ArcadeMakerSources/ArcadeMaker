@@ -5,7 +5,7 @@ Represents a collection of keys and their associated values\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/Dictionary/funcs/Dictionary.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor()`|Initializes a new empty dictionary.|

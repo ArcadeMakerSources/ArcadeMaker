@@ -1,5 +1,5 @@
 # GameObject\.distanceToObject \(Function\)
-**Instance Function Of:** `game::GameObject`
+**Instance Function Of:** [game::GameObject](/doc/libraries/ArcadeMaker/GameObject/GameObject.md)
 
 ### distanceToObject\(object\)
 Calculates the distance between the calling game object and the given one\.

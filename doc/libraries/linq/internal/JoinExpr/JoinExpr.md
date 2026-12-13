@@ -9,7 +9,7 @@ A query expression which correlates items with the items of another collection, 
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/JoinExpr/funcs/JoinExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel)`|Initializes a new join expression.|

@@ -1,5 +1,5 @@
 # Array\.array\.set \(Function\)
-**Instance Function Of:** `std::Array`
+**Instance Function Of:** [std::Array](/doc/libraries/std/Array/Array.md)
 
 ### array\.set\(i, operator, val?\)
 

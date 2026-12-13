@@ -1,5 +1,5 @@
 # LinkedList Constructor
-**Constructor Of:** `std::LinkedList`
+**Constructor Of:** [std::LinkedList](/doc/libraries/std/LinkedList/LinkedList.md)
 
 ### constructor\(\)
 Initializes a new empty linked list\.

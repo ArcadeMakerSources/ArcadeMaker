@@ -1,15 +1,9 @@
 # SoundPlayback\.pause \(Function\)
-**Instance Function Of:** `ArcadeMaker::SoundPlayback`
-
-### pause\(\)
-
-
-**Parameters:**
-_This overload is parameterless._
+**Instance Function Of:** [ArcadeMaker::SoundPlayback](/doc/libraries/ArcadeMaker/SoundPlayback/SoundPlayback.md)
 
 ### pause\(\)
 Pauses the playback\.
 
 **Parameters:**
-_This overload is parameterless._
+_This function is parameterless._
 

@@ -4,7 +4,7 @@
 An iterable object that iterates over the nodes of a `LinkedList`, instead of over their values\.
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/internal/LinkedListNodesIteratorFactory/funcs/LinkedListNodesIteratorFactory.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.ls)`|Initializes a new factory for the given linked list.|

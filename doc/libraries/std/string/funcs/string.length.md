@@ -1,5 +1,5 @@
 # string\.length \(Function\)
-**Instance Function Of:** `std::string`
+**Instance Function Of:** [std::string](/doc/libraries/std/string/string.md)
 
 ### length\(\)
 Gets the number of chars in the string\.

@@ -5,7 +5,7 @@ Represents a key and its associated value\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/KeyValuePair/funcs/KeyValuePair.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.key, this.value?)`|Initializes a new key-value pair.|

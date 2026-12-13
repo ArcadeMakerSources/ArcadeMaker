@@ -4,11 +4,11 @@
 Represents a muttable collection\.
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/List/funcs/List.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.array)`|Initializes a new list which uses the given array..|
 |`constructor()`|Initializes a new empty list.|
+|`constructor(this.array)`|Initializes a new list which uses the given array..|
 
 
 

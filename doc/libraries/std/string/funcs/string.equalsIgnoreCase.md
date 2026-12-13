@@ -1,5 +1,5 @@
 # string\.equalsIgnoreCase \(Function\)
-**Instance Function Of:** `std::string`
+**Instance Function Of:** [std::string](/doc/libraries/std/string/string.md)
 
 ### equalsIgnoreCase\(obj?\)
 Returns whether the given value is a string which its text equals the text of this instance, ignoring case\.

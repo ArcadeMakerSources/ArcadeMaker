@@ -4,7 +4,6 @@ using System.IO;
 using System.Text;
 using Exp;
 using Exp.Spans;
-using Windows.UI.Composition.Scenes;
 
 namespace ArcadeMaker.IDE.Documentation;
 
@@ -12,13 +11,16 @@ class Document
 {
     public string Row { get; }
 
+    private const string DocDirName = "doc";
+    private const string LibDirName = "libraries";
+
     public Document(string row)
     {
         Row = row;
     }
 
     public static string LibrariesDocDirectory =>
-        Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent!.FullName, "doc", "libraries");
+        Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent!.FullName, DocDirName, LibDirName);
 
     private static string GetPathOf(IDefination def, char seperator, string? ns = null)
     {
@@ -33,7 +35,7 @@ class Document
         if (IsInternal(definingCls) || (isInternal && definingCls is null))
             sb.Append("internal" + seperator);
 
-        if ((def as ClassDefSpan ?? (def as FuncDefSpan)?.Def) is { } cls)
+        if ((def as ClassDefSpan ?? definingCls) is { } cls)
             sb.Append(cls.Name + seperator);
 
         if (def is FuncDefSpan { Def: { } clsOfFunc })
@@ -54,7 +56,7 @@ class Document
     private static string GetFilePathOf(IDefination def, string? ns = null) =>
         LibrariesDocDirectory + Path.DirectorySeparatorChar + GetPathOf(def, Path.DirectorySeparatorChar, ns);
 
-    private static string GetLinkOf(IDefination def, string? ns = null) => "/doc/libraries" + GetPathOf(def, '/', ns);
+    private static string GetLinkOf(IDefination def, string? ns = null) => $"/{DocDirName}/{LibDirName}" + GetPathOf(def, '/', ns);
 
     public void Save(string filename)
     {
@@ -77,7 +79,7 @@ class Document
                 if (!IsValidFileName(overloads.Key))
                     continue;
                 
-                string overloadsDoc = GenerateForFunc(overloads);
+                string overloadsDoc = GenerateForFunc(overloads, defsPerNs.Key);
                 SaveDoc(new(overloadsDoc), GetFilePathOf(overloads.First(), defsPerNs.Key));
             }
 
@@ -98,7 +100,7 @@ class Document
                         {
                             bool isCtor = overloads.First() is ConstructorDefSpan;
 
-                            string overloadsDoc = GenerateForFunc(overloads);
+                            string overloadsDoc = GenerateForFunc(overloads, defsPerNs.Key);
                             SaveDoc(new(overloadsDoc), GetFilePathOf(overloads.First(), defsPerNs.Key));
                         }
                     }
@@ -138,7 +140,7 @@ class Document
         string row = item switch
         {
             ClassDefSpan cls => GenerateForClass(cls, customNs),
-            FuncDefSpan func => GenerateForFunc(func),
+            FuncDefSpan func => GenerateForFunc([func], customNs),
             AttributeDefSpan attr => GenerateForAttr(attr),
             _ => $"The document could not be generated (unexpected summarizable item: {item.GetType().Name})"
         };
@@ -150,7 +152,7 @@ class Document
     /// Generates one document for all of the overloads of a function.
     /// </summary>
     /// <param name="funcs">All overloads of a function.</param>
-    private static string GenerateForFunc(params IEnumerable<FuncDefSpan> funcs)
+    private static string GenerateForFunc(IEnumerable<FuncDefSpan> funcs, string? customNs = null)
     {
         FuncDefSpan previewFunc =
             funcs.FirstOrDefault() ??
@@ -176,7 +178,7 @@ class Document
                 sb.AppendLine("# " + MD.Escape(definingClass.Name) + " Constructor");
             else
                 sb.AppendLine("# " + MD.Escape($"{definingClass.Name}.{previewFunc.Name} (Function)"));
-            sb.AppendLine($"**{parentTitle}:** `{MD.Escape(previewFunc.Def.GetExpTypeName(false))}`");
+            sb.AppendLine($"**{parentTitle}:** [{definingClass.GetExpTypeName(false)}]({GetLinkOf(definingClass, customNs)})");
         }
 
         // overloads
@@ -230,9 +232,17 @@ class Document
         WriteNamespace(sb, cls);
         WriteSummary(sb, cls);
 
+        string? ctorLink =
+            cls.Funcs.FirstOrDefault(f => f is ConstructorDefSpan { Static: false, Private: false } && !IsInternal(f)) is { } ctor ?
+            GetLinkOf(ctor, customNs) :
+            null;
+
         // members table
         sb.AppendLine();
-        sb.AppendLine("## Constructors:");
+        if (ctorLink is null)
+            sb.AppendLine("## Constructors:");
+        else
+            sb.AppendLine($"## [Constructors]({ctorLink}):");
         WriteCtorsTable();
         sb.AppendLine();
         sb.AppendLine();
@@ -303,12 +313,15 @@ class Document
             MD.Table table = new(SignatureCol, SummaryCol);
 
             // are there any ctors, even private ones?
-            bool hasAny = cls.Funcs.Where(f => f is ConstructorDefSpan { Static: false }).Any();
+            bool hasAny = cls.Funcs.Any(f => f is ConstructorDefSpan { Static: false });
             bool tableEmpty = true;
 
             if (hasAny)
             {
-                foreach (var ctor in cls.Funcs.OfType<ConstructorDefSpan>().Where(c => !c.Private && !IsInternal(c)))
+                foreach (var ctor in cls.Funcs
+                    .OfType<ConstructorDefSpan>()
+                    .Where(c => !c.Private && !IsInternal(c))
+                    .OrderBy(c => c.Args.Length))
                 {
                     table.Add(SignatureCol, '`' + ConstructorDefSpan.Keyword + ctor.GetParamsSignature() + '`');
                     table.Add(SummaryCol, ctor.GetSummary() ?? "");

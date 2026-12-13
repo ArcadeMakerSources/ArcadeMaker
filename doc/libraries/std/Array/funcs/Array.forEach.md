@@ -1,5 +1,5 @@
 # Array\.forEach \(Function\)
-**Instance Function Of:** `std::Array`
+**Instance Function Of:** [std::Array](/doc/libraries/std/Array/Array.md)
 
 ### forEach\(action\)
 Invokes the given action for each element of the array\.

@@ -7,7 +7,7 @@ A query expression which randomizes the order of the items\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/ShuffleExpr/funcs/ShuffleExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end)`|Initializes a new shuffle expression.|

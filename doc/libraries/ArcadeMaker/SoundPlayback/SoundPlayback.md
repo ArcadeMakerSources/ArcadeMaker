@@ -13,8 +13,8 @@
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|[func pause() (+1 overloads)](/doc/libraries/ArcadeMaker/SoundPlayback/funcs/SoundPlayback.pause.md)||
-|[func resume() (+1 overloads)](/doc/libraries/ArcadeMaker/SoundPlayback/funcs/SoundPlayback.resume.md)||
+|[func pause()](/doc/libraries/ArcadeMaker/SoundPlayback/funcs/SoundPlayback.pause.md)|Pauses the playback\.|
+|[func resume()](/doc/libraries/ArcadeMaker/SoundPlayback/funcs/SoundPlayback.resume.md)|Resumes the playback\.|
 |`var pan`||
 |`var pitch`||
 |`var volume`||

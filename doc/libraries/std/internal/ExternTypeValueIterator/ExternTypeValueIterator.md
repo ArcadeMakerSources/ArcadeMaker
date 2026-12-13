@@ -5,7 +5,7 @@ Iterates over an instance of a \.NET type which implements `System.Collections.I
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/internal/ExternTypeValueIterator/funcs/ExternTypeValueIterator.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.value)`|Initializes a new iterator for the given .NET value. Throws an `Exception` if the value does not implement `System.Collections.IEnumerable`.|

@@ -4,7 +4,7 @@
 Represents a collection of nodes where each node points to the next one\.
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/LinkedList/funcs/LinkedList.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor()`|Initializes a new empty linked list.|

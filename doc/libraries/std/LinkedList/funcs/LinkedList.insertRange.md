@@ -1,5 +1,5 @@
 # LinkedList\.insertRange \(Function\)
-**Instance Function Of:** `std::LinkedList`
+**Instance Function Of:** [std::LinkedList](/doc/libraries/std/LinkedList/LinkedList.md)
 
 ### insertRange\(i, range\)
 Inserts a collection of values at the given index\. Throws an `Exception` if the index is out of range\.

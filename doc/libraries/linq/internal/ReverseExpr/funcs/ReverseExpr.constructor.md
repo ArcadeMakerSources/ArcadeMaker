@@ -1,5 +1,5 @@
 # ReverseExpr Constructor
-**Constructor Of:** `linq::ReverseExpr`
+**Constructor Of:** [linq::ReverseExpr](/doc/libraries/linq/internal/ReverseExpr/ReverseExpr.md)
 
 ### constructor\(this\.next, this\.end\)
 Initializes a new reverse expression\.

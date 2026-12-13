@@ -3,7 +3,7 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/ArcadeMaker/PathPoint/funcs/PathPoint.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(p1?, p2?, p3?)`||

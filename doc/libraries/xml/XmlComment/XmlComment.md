@@ -3,7 +3,7 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlComment/funcs/XmlComment.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.text)`||

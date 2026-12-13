@@ -1,5 +1,5 @@
 # Array Constructor
-**Constructor Of:** `std::Array`
+**Constructor Of:** [std::Array](/doc/libraries/std/Array/Array.md)
 
 ### constructor\(len\)
 Initializes a new array with the given length\.

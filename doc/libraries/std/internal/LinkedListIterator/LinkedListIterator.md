@@ -5,7 +5,7 @@ Iterates over the values or the nodes of a `LinkedList`\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/internal/LinkedListIterator/funcs/LinkedListIterator.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.node)`|Initializes a new iterator that yields values, starting from the given node. |

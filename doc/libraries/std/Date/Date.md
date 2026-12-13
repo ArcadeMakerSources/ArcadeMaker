@@ -11,11 +11,11 @@ Represents a specific date and time\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/Date/funcs/Date.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.year, this.month, this.day, this.hour, this.minute, this.sec, this.millis, this.nanos)`|Initializes a new date with all of its fields.|
 |`constructor(this.year, this.month, this.day, this.hour, this.minute)`|Initializes a new date from the given year, month, day, hour and minute. The seconds, milliseconds and nanoseconds are set to 0.|
+|`constructor(this.year, this.month, this.day, this.hour, this.minute, this.sec, this.millis, this.nanos)`|Initializes a new date with all of its fields.|
 
 
 

@@ -1,5 +1,5 @@
 # GameObject\.placeFree \(Function\)
-**Instance Function Of:** `game::GameObject`
+**Instance Function Of:** [game::GameObject](/doc/libraries/ArcadeMaker/GameObject/GameObject.md)
 
 ### placeFree\(x, y\)
 Determines whether the specified position is free of solid instances for the calling instance\.

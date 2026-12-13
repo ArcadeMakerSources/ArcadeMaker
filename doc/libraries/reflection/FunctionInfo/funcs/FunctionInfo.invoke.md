@@ -1,5 +1,5 @@
 # FunctionInfo\.invoke \(Function\)
-**Instance Function Of:** `reflection::FunctionInfo`
+**Instance Function Of:** [reflection::FunctionInfo](/doc/libraries/reflection/FunctionInfo/FunctionInfo.md)
 
 ### invoke\(inst?, args\)
 

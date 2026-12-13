@@ -1,5 +1,5 @@
 # XmlProcInstr Constructor
-**Constructor Of:** `xml::XmlProcInstr`
+**Constructor Of:** [xml::XmlProcInstr](/doc/libraries/xml/XmlProcInstr/XmlProcInstr.md)
 
 ### constructor\(this\.name\)
 

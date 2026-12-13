@@ -3,7 +3,7 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlDoc/funcs/XmlDoc.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(row)`||

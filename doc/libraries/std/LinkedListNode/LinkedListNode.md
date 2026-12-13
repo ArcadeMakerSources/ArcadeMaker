@@ -5,7 +5,7 @@ Represents a node in a `LinkedList`\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/LinkedListNode/funcs/LinkedListNode.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.value?, this.next?)`||
