@@ -11,13 +11,16 @@ class Document
 {
     public string Row { get; }
 
+    private const string DocDirName = "doc";
+    private const string LibDirName = "libraries";
+
     public Document(string row)
     {
         Row = row;
     }
 
     public static string LibrariesDocDirectory =>
-        Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent!.FullName, "doc", "libraries");
+        Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent!.FullName, DocDirName, LibDirName);
 
     private static string GetPathOf(IDefination def, char seperator, string? ns = null)
     {
@@ -53,7 +56,7 @@ class Document
     private static string GetFilePathOf(IDefination def, string? ns = null) =>
         LibrariesDocDirectory + Path.DirectorySeparatorChar + GetPathOf(def, Path.DirectorySeparatorChar, ns);
 
-    private static string GetLinkOf(IDefination def, string? ns = null) => "/doc/libraries" + GetPathOf(def, '/', ns);
+    private static string GetLinkOf(IDefination def, string? ns = null) => $"/{DocDirName}/{LibDirName}" + GetPathOf(def, '/', ns);
 
     public void Save(string filename)
     {
@@ -315,7 +318,7 @@ class Document
 
             if (hasAny)
             {
-                foreach (var ctor in cls.Funcs.OfType<ConstructorDefSpan>().Where(c => !c.Private && !IsInternal(c)))
+                foreach (var ctor in cls.Funcs.OfType<ConstructorDefSpan>().Where(c => !c.Private && !IsInternal(c)).OrderBy(c => c.Args.Length))
                 {
                     table.Add(SignatureCol, '`' + ConstructorDefSpan.Keyword + ctor.GetParamsSignature() + '`');
                     table.Add(SummaryCol, ctor.GetSummary() ?? "");
