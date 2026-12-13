@@ -1,5 +1,5 @@
 # GameObject\.startPath \(Function\)
-**Instance Function Of:** `game::GameObject`
+**Instance Function Of:** [game::GameObject](/doc/libraries/game/GameObject/GameObject.md)
 
 ### startPath\(pathID, speed, endAction, absolute\)
 Starts the instance following a path resource\.

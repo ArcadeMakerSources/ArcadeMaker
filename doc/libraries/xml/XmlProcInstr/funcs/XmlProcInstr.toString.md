@@ -1,5 +1,5 @@
 # XmlProcInstr\.toString \(Function\)
-**Instance Function Of:** `xml::XmlProcInstr`
+**Instance Function Of:** [xml::XmlProcInstr](/doc/libraries/xml/XmlProcInstr/XmlProcInstr.md)
 
 ### toString\(\)
 

@@ -1,5 +1,5 @@
 # LinkedListIterator Constructor
-**Constructor Of:** `std::LinkedListIterator`
+**Constructor Of:** [std::LinkedListIterator](/doc/libraries/std/internal/LinkedListIterator/LinkedListIterator.md)
 
 ### constructor\(this\.node\)
 Initializes a new iterator that yields values, starting from the given node\.

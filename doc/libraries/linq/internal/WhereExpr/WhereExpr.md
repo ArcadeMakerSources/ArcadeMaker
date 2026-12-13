@@ -6,7 +6,7 @@ A query expression which filters items by a condition\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/WhereExpr/funcs/WhereExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end, this.d)`|Initializes a new where expression.|

@@ -1,5 +1,5 @@
 # LinkedList\.addRange \(Function\)
-**Instance Function Of:** `std::LinkedList`
+**Instance Function Of:** [std::LinkedList](/doc/libraries/std/LinkedList/LinkedList.md)
 
 ### addRange\(range\)
 Adds a collection of values to the end of the list\.

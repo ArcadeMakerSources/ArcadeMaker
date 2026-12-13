@@ -1,5 +1,5 @@
 # Query\.any \(Function\)
-**Instance Function Of:** `linq::Query`
+**Instance Function Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
 ### any\(\)
 Returns whether the query contains any items\.

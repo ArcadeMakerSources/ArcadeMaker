@@ -1,5 +1,5 @@
 # Group Constructor
-**Constructor Of:** `linq::Group`
+**Constructor Of:** [linq::Group](/doc/libraries/linq/Group/Group.md)
 
 ### constructor\(this\.key, this\.items\)
 Initializes a new group\.

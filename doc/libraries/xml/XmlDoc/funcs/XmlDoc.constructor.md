@@ -1,5 +1,5 @@
 # XmlDoc Constructor
-**Constructor Of:** `xml::XmlDoc`
+**Constructor Of:** [xml::XmlDoc](/doc/libraries/xml/XmlDoc/XmlDoc.md)
 
 ### constructor\(row\)
 

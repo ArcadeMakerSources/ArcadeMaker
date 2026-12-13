@@ -1,5 +1,5 @@
 # List\.print \(Function\)
-**Instance Function Of:** `std::List`
+**Instance Function Of:** [std::List](/doc/libraries/std/List/List.md)
 
 ### print\(\)
 Prints the string representation of the list to the console\.

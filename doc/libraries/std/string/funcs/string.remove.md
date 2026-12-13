@@ -1,5 +1,5 @@
 # string\.remove \(Function\)
-**Instance Function Of:** `std::string`
+**Instance Function Of:** [std::string](/doc/libraries/std/string/string.md)
 
 ### remove\(start, count\)
 Returns a new string with the given range of chars removed\. This string is not modified\.

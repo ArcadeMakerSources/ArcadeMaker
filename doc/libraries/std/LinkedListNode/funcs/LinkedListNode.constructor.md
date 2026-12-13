@@ -1,5 +1,5 @@
 # LinkedListNode Constructor
-**Constructor Of:** `std::LinkedListNode`
+**Constructor Of:** [std::LinkedListNode](/doc/libraries/std/LinkedListNode/LinkedListNode.md)
 
 ### constructor\(this\.value?, this\.next?\)
 

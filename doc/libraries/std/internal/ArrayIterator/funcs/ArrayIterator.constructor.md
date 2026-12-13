@@ -1,5 +1,5 @@
 # ArrayIterator Constructor
-**Constructor Of:** `std::ArrayIterator`
+**Constructor Of:** [std::ArrayIterator](/doc/libraries/std/internal/ArrayIterator/ArrayIterator.md)
 
 ### constructor\(this\.arr\)
 Initializes a new iterator positioned before the first element of the given array\.

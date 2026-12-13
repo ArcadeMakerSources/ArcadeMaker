@@ -1,5 +1,5 @@
 # GameObject\.stopPath \(Function\)
-**Instance Function Of:** `game::GameObject`
+**Instance Function Of:** [game::GameObject](/doc/libraries/game/GameObject/GameObject.md)
 
 ### stopPath\(\)
 Stops any active path movement for the instance and resets its speed to zero\.

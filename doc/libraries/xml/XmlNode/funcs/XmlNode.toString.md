@@ -1,5 +1,5 @@
 # XmlNode\.toString \(Function\)
-**Instance Function Of:** `xml::XmlNode`
+**Instance Function Of:** [xml::XmlNode](/doc/libraries/xml/XmlNode/XmlNode.md)
 
 ### toString\(\)
 

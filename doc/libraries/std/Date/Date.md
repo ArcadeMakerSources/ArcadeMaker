@@ -11,7 +11,7 @@ Represents a specific date and time\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/Date/funcs/Date.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.year, this.month, this.day, this.hour, this.minute, this.sec, this.millis, this.nanos)`|Initializes a new date with all of its fields.|

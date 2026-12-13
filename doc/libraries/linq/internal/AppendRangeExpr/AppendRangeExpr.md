@@ -7,7 +7,7 @@ A query expression which appends a collection of values to the end of the query\
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/AppendRangeExpr/funcs/AppendRangeExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end, this.col)`|Initializes a new append expression.|

@@ -6,7 +6,7 @@ A query expression which keeps only the items that also appear in another collec
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/IntersectExpr/funcs/IntersectExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end, this.other)`|Initializes a new intersect expression.|

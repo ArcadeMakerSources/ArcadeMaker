@@ -3,7 +3,7 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlReader/funcs/XmlReader.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.stream)`||

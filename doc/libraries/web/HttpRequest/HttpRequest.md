@@ -7,7 +7,7 @@ Provides basic HTTP requests functionality\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/web/HttpRequest/funcs/HttpRequest.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.url, this.method, this.headers?, this.body?)`||

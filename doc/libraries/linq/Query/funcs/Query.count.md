@@ -1,5 +1,5 @@
 # Query\.count \(Function\)
-**Instance Function Of:** `linq::Query`
+**Instance Function Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
 ### count\(\)
 Gets the number of items in the query\.

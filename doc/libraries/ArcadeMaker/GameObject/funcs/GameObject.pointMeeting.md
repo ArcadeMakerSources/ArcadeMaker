@@ -1,5 +1,5 @@
 # GameObject\.pointMeeting \(Function\)
-**Instance Function Of:** `game::GameObject`
+**Instance Function Of:** [game::GameObject](/doc/libraries/game/GameObject/GameObject.md)
 
 ### pointMeeting\(x, y\)
 Tests whether a given point lies within the bounding rectangle of the calling instance\.

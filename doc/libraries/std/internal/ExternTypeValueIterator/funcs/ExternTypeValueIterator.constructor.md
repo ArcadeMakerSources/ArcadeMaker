@@ -1,5 +1,5 @@
 # ExternTypeValueIterator Constructor
-**Constructor Of:** `std::ExternTypeValueIterator`
+**Constructor Of:** [std::ExternTypeValueIterator](/doc/libraries/std/internal/ExternTypeValueIterator/ExternTypeValueIterator.md)
 
 ### constructor\(this\.value\)
 Initializes a new iterator for the given \.NET value\.

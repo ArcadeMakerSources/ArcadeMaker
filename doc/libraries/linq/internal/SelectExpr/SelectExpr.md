@@ -6,7 +6,7 @@ A query expression which projects each item into a new form\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/SelectExpr/funcs/SelectExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end, this.d)`|Initializes a new select expression.|

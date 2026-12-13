@@ -142,16 +142,16 @@ namespace ArcadeMaker.Core.ExpSrc
             var objClasses = runner.Game.Objects.Map(model => model.Class);
 
             // static classes to add
-            ClassDefSpan instanceStaticClass = new("Instance", [], []) { Namespace = EngineNamespace };
-            instanceStaticClass.Funcs = instanceStaticClass.Funcs.Append(new ConstructorDefSpan([], [], instanceStaticClass, runner.Interpreter) { Private = true }).ToArray();
+            //ClassDefSpan instanceStaticClass = new("Instance", [], []) { Namespace = EngineNamespace };
+            //instanceStaticClass.Funcs = instanceStaticClass.Funcs.Append(new ConstructorDefSpan([], [], instanceStaticClass, runner.Interpreter) { Private = true }).ToArray();
             ClassDefSpan spritesStaticClass = new("Sprites", [], []) { Namespace = EngineNamespace };
             spritesStaticClass.Funcs = spritesStaticClass.Funcs.Append(new ConstructorDefSpan([], [], spritesStaticClass, runner.Interpreter) { Private = true }).ToArray();
             spritesStaticClass.Vars.AddRange(runner.Game.Sprites.Map(s => new Variable(s.Name, s.ID.ToExp(), cons: true)));
             ClassDefSpan soundsStaticClass = new("Sounds", [], []) { Namespace = EngineNamespace };
-            soundsStaticClass.Funcs = instanceStaticClass.Funcs.Append(new ConstructorDefSpan([], [], soundsStaticClass, runner.Interpreter) { Private = true }).ToArray();
+            soundsStaticClass.Funcs = soundsStaticClass.Funcs.Append(new ConstructorDefSpan([], [], soundsStaticClass, runner.Interpreter) { Private = true }).ToArray();
             soundsStaticClass.Vars.AddRange(runner.Game.Sounds.Map(s => new Variable(s.Name, s.ID.ToExp(), cons: true)));
             ClassDefSpan pathsStaticClass = new("Paths", [], []) { Namespace = EngineNamespace };
-            pathsStaticClass.Funcs = instanceStaticClass.Funcs.Append(new ConstructorDefSpan([], [], pathsStaticClass, runner.Interpreter) { Private = true }).ToArray();
+            pathsStaticClass.Funcs = pathsStaticClass.Funcs.Append(new ConstructorDefSpan([], [], pathsStaticClass, runner.Interpreter) { Private = true }).ToArray();
             pathsStaticClass.Vars.AddRange(runner.Game.Paths.Map(p => new Variable(p.Name, p.ID.ToExp(), cons: true)));
             ClassDefSpan roomsStaticClass = new("Rooms", [], []) { Namespace = EngineNamespace };
             roomsStaticClass.Funcs = roomsStaticClass.Funcs.Append(new ConstructorDefSpan([], [], roomsStaticClass, runner.Interpreter) { Private = true }).ToArray();
@@ -159,7 +159,7 @@ namespace ArcadeMaker.Core.ExpSrc
             ClassDefSpan fontsStaticClass = new("Fonts", [], []) { Namespace = EngineNamespace };
             fontsStaticClass.Funcs = fontsStaticClass.Funcs.Append(new ConstructorDefSpan([], [], fontsStaticClass, runner.Interpreter) { Private = true }).ToArray();
             fontsStaticClass.Vars.AddRange(runner.Game.FontsData.Map(f => new Variable(f.Name, f.ID.ToExp(), cons: true)));
-            runner.Interpreter.definations.AddRange([spritesStaticClass, instanceStaticClass, soundsStaticClass, pathsStaticClass, roomsStaticClass, fontsStaticClass, SoundPlaybackInstance.Class]);
+            runner.Interpreter.definations.AddRange([spritesStaticClass/*, instanceStaticClass*/, soundsStaticClass, pathsStaticClass, roomsStaticClass, fontsStaticClass, SoundPlaybackInstance.Class]);
 
             // add all methods with [EngineFunc] attribute
             void AddMarkedFuncs(object? instance, Type? type = null)

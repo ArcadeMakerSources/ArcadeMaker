@@ -4,7 +4,6 @@ using System.IO;
 using System.Text;
 using Exp;
 using Exp.Spans;
-using Windows.UI.Composition.Scenes;
 
 namespace ArcadeMaker.IDE.Documentation;
 
@@ -33,7 +32,7 @@ class Document
         if (IsInternal(definingCls) || (isInternal && definingCls is null))
             sb.Append("internal" + seperator);
 
-        if ((def as ClassDefSpan ?? (def as FuncDefSpan)?.Def) is { } cls)
+        if ((def as ClassDefSpan ?? definingCls) is { } cls)
             sb.Append(cls.Name + seperator);
 
         if (def is FuncDefSpan { Def: { } clsOfFunc })
@@ -138,7 +137,7 @@ class Document
         string row = item switch
         {
             ClassDefSpan cls => GenerateForClass(cls, customNs),
-            FuncDefSpan func => GenerateForFunc(func),
+            FuncDefSpan func => GenerateForFunc([func], customNs),
             AttributeDefSpan attr => GenerateForAttr(attr),
             _ => $"The document could not be generated (unexpected summarizable item: {item.GetType().Name})"
         };
@@ -150,7 +149,7 @@ class Document
     /// Generates one document for all of the overloads of a function.
     /// </summary>
     /// <param name="funcs">All overloads of a function.</param>
-    private static string GenerateForFunc(params IEnumerable<FuncDefSpan> funcs)
+    private static string GenerateForFunc(IEnumerable<FuncDefSpan> funcs, string? customNs = null)
     {
         FuncDefSpan previewFunc =
             funcs.FirstOrDefault() ??
@@ -176,7 +175,7 @@ class Document
                 sb.AppendLine("# " + MD.Escape(definingClass.Name) + " Constructor");
             else
                 sb.AppendLine("# " + MD.Escape($"{definingClass.Name}.{previewFunc.Name} (Function)"));
-            sb.AppendLine($"**{parentTitle}:** `{MD.Escape(previewFunc.Def.GetExpTypeName(false))}`");
+            sb.AppendLine($"**{parentTitle}:** [{definingClass.GetExpTypeName(false)}]({GetLinkOf(definingClass, customNs)})");
         }
 
         // overloads
@@ -230,9 +229,17 @@ class Document
         WriteNamespace(sb, cls);
         WriteSummary(sb, cls);
 
+        string? ctorLink =
+            cls.Funcs.FirstOrDefault(f => f is ConstructorDefSpan { Static: false, Private: false } && !IsInternal(f)) is { } ctor ?
+            GetLinkOf(ctor, customNs) :
+            null;
+
         // members table
         sb.AppendLine();
-        sb.AppendLine("## Constructors:");
+        if (ctorLink is null)
+            sb.AppendLine("## Constructors:");
+        else
+            sb.AppendLine($"## [Constructors]({ctorLink}):");
         WriteCtorsTable();
         sb.AppendLine();
         sb.AppendLine();

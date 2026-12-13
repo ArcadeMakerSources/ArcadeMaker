@@ -3,7 +3,7 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlSerializerSettings/funcs/XmlSerializerSettings.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.primitivesIdentifying)`||

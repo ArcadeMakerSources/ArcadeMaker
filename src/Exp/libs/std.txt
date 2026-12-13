@@ -419,7 +419,7 @@ class Exception (msg, type, const source, const line, const col, data)
     /// An operation was not valid in the current state.
     static const INVALID_OPERATION       = "INVALID_OPERATION"
 
-    /// An operation implemented externally (by the host) failed.
+    /// An operation implemented externally failed.
     static const EXTERN_OPERATION_FAILED = "EXTERN_OPERATION_FAILED"
 
     /// A requested item was not found.

@@ -5,7 +5,7 @@ Iterates over the elements of an `Array`\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/internal/ArrayIterator/funcs/ArrayIterator.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.arr)`|Initializes a new iterator positioned before the first element of the given array.|

@@ -1,5 +1,5 @@
 # Date Constructor
-**Constructor Of:** `std::Date`
+**Constructor Of:** [std::Date](/doc/libraries/std/Date/Date.md)
 
 ### constructor\(this\.year, this\.month, this\.day, this\.hour, this\.minute\)
 Initializes a new date from the given year, month, day, hour and minute\. The seconds, milliseconds and nanoseconds are set to 0\.

@@ -1,5 +1,5 @@
 # GameObject\.destroy \(Function\)
-**Instance Function Of:** `game::GameObject`
+**Instance Function Of:** [game::GameObject](/doc/libraries/game/GameObject/GameObject.md)
 
 ### destroy\(\)
 Destroys an instance of a game object\.

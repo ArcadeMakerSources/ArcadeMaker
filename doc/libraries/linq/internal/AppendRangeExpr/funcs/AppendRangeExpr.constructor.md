@@ -1,5 +1,5 @@
 # AppendRangeExpr Constructor
-**Constructor Of:** `linq::AppendRangeExpr`
+**Constructor Of:** [linq::AppendRangeExpr](/doc/libraries/linq/internal/AppendRangeExpr/AppendRangeExpr.md)
 
 ### constructor\(this\.next, this\.end, this\.col\)
 Initializes a new append expression\.

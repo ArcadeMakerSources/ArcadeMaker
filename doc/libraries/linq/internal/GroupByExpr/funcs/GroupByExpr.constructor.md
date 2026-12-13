@@ -1,5 +1,5 @@
 # GroupByExpr Constructor
-**Constructor Of:** `linq::GroupByExpr`
+**Constructor Of:** [linq::GroupByExpr](/doc/libraries/linq/internal/GroupByExpr/GroupByExpr.md)
 
 ### constructor\(this\.next, this\.end, this\.keySel\)
 Initializes a new group\-by expression\.

@@ -997,7 +997,7 @@ public partial class Interpreter
 
                 // read full type name
                 StringSpan typeNameSpan = Read<StringSpan>();
-                string typeName = typeNameSpan.Text;
+                string typeName = typeNameSpan?.Text ?? "invalid";
 
                 // get the actual type
                 Type type = typeof(object);

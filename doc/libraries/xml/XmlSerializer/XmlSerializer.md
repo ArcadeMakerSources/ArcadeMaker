@@ -3,7 +3,7 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlSerializer/funcs/XmlSerializer.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor()`||

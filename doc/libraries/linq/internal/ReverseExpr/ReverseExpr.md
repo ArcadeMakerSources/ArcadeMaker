@@ -7,7 +7,7 @@ A query expression which reverses the order of the items\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/ReverseExpr/funcs/ReverseExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.next, this.end)`|Initializes a new reverse expression.|

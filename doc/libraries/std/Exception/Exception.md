@@ -9,7 +9,7 @@ Represents an error message which can be thrown using a `throw` statement\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/Exception/funcs/Exception.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.type?, this.msg)`|Initializes a new exception with a type and a message.|
@@ -34,7 +34,7 @@ Represents an error message which can be thrown using a `throw` statement\.
 |---------|---------|
 |`const ARGUMENT_NULL`|An argument that cannot be null was null\.|
 |`const DIVIDE_BY_ZERO`|An attempt to divide by zero was made\.|
-|`const EXTERN_OPERATION_FAILED`|An operation implemented externally \(by the host\) failed\.|
+|`const EXTERN_OPERATION_FAILED`|An operation implemented externally failed\.|
 |`const INDEX_OUT_OF_RANGE`|An index was outside the valid range\.|
 |`const INVALID_ARGUMENT`|An argument had an invalid value\.|
 |`const INVALID_OPERATION`|An operation was not valid in the current state\.|

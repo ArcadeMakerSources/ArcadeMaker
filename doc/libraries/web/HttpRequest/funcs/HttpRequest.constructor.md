@@ -1,5 +1,5 @@
 # HttpRequest Constructor
-**Constructor Of:** `web::HttpRequest`
+**Constructor Of:** [web::HttpRequest](/doc/libraries/web/HttpRequest/HttpRequest.md)
 
 ### constructor\(this\.url\)
 

@@ -1,5 +1,5 @@
 # MouseButton\.getValueName \(Function\)
-**Static Function Of:** `ArcadeMaker::MouseButton`
+**Static Function Of:** [ArcadeMaker::MouseButton](/doc/libraries/ArcadeMaker/MouseButton/MouseButton.md)
 
 ### getValueName\(value\)
 Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.

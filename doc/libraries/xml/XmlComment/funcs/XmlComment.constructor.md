@@ -1,5 +1,5 @@
 # XmlComment Constructor
-**Constructor Of:** `xml::XmlComment`
+**Constructor Of:** [xml::XmlComment](/doc/libraries/xml/XmlComment/XmlComment.md)
 
 ### constructor\(this\.text\)
 

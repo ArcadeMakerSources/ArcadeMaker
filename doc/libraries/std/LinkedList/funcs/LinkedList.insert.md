@@ -1,5 +1,5 @@
 # LinkedList\.insert \(Function\)
-**Instance Function Of:** `std::LinkedList`
+**Instance Function Of:** [std::LinkedList](/doc/libraries/std/LinkedList/LinkedList.md)
 
 ### insert\(i, val?\)
 Inserts a value at the given index\.

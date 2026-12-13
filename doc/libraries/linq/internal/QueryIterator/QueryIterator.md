@@ -6,7 +6,7 @@ Iterates over the results of a query\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/internal/QueryIterator/funcs/QueryIterator.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(this.expr, this.end)`|Initializes a new iterator of a query.  |

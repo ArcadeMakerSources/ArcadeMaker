@@ -3,7 +3,7 @@
 
 Represents a static\-length list for values of any type\.
 
-## Constructors:
+## [Constructors](/doc/libraries/std/Array/funcs/Array.constructor.md):
 |Signature|Summary|
 |---------|---------|
 |`constructor(len)`|Initializes a new array with the given length. |

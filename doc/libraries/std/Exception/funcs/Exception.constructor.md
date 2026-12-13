@@ -1,5 +1,5 @@
 # Exception Constructor
-**Constructor Of:** `std::Exception`
+**Constructor Of:** [std::Exception](/doc/libraries/std/Exception/Exception.md)
 
 ### constructor\(this\.msg\)
 Initializes a new exception with a message\.

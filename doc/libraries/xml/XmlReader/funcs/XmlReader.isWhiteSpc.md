@@ -1,5 +1,5 @@
 # XmlReader\.isWhiteSpc \(Function\)
-**Static Function Of:** `xml::XmlReader`
+**Static Function Of:** [xml::XmlReader](/doc/libraries/xml/XmlReader/XmlReader.md)
 
 ### isWhiteSpc\(chr\)
 

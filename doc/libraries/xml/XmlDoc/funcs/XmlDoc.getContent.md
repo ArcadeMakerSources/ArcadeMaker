@@ -1,5 +1,5 @@
 # XmlDoc\.getContent \(Function\)
-**Instance Function Of:** `xml::XmlDoc`
+**Instance Function Of:** [xml::XmlDoc](/doc/libraries/xml/XmlDoc/XmlDoc.md)
 
 ### getContent\(\)
 

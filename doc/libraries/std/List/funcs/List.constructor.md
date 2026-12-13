@@ -1,5 +1,5 @@
 # List Constructor
-**Constructor Of:** `std::List`
+**Constructor Of:** [std::List](/doc/libraries/std/List/List.md)
 
 ### constructor\(\)
 Initializes a new empty list\.
