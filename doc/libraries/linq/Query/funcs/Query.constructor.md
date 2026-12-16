@@ -1,5 +1,5 @@
 # Query Constructor
-**Constructor Of:** `linq::Query`
+**Constructor Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
 ### constructor\(this\.col\)
 Initializes a new query of the given collection\.

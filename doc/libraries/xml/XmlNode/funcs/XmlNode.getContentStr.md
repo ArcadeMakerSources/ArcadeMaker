@@ -1,5 +1,5 @@
 # XmlNode\.getContentStr \(Function\)
-**Instance Function Of:** `xml::XmlNode`
+**Instance Function Of:** [xml::XmlNode](/doc/libraries/xml/XmlNode/XmlNode.md)
 
 ### getContentStr\(depth\)
 

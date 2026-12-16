@@ -1,5 +1,5 @@
 # string\.join \(Function\)
-**Static Function Of:** `std::string`
+**Static Function Of:** [std::string](/doc/libraries/std/string/string.md)
 
 ### join\(strings\)
 Concatenates the given strings into one string\.

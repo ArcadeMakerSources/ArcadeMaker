@@ -1,5 +1,5 @@
 # cs\.exp \(Function\)
-**Static Function Of:** `std::cs`
+**Static Function Of:** [std::cs](/doc/libraries/std/cs/cs.md)
 
 ### exp\(o\)
 Converts the given object to a C\# `Exp` value\.

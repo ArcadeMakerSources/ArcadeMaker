@@ -11,13 +11,52 @@ class Document
 {
     public string Row { get; }
 
+    private const string DocDirName = "doc";
+    private const string LibDirName = "libraries";
+
     public Document(string row)
     {
         Row = row;
     }
 
     public static string LibrariesDocDirectory =>
-        Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent!.FullName, "doc", "libraries");
+        Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.Parent!.FullName, DocDirName, LibDirName);
+
+    private static string GetPathOf(IDefination def, char seperator, string? ns = null)
+    {
+        if (def is IClassMember { Def: not null } member and not FuncDefSpan)
+            def = member.Def;
+
+        bool isInternal = IsDefInternal(def);
+        ClassDefSpan? definingCls = (def as IClassMember)?.Def;
+
+        StringBuilder sb = new(seperator + (ns ?? def.Namespace ?? "global") + seperator);
+
+        if (IsInternal(definingCls) || (isInternal && definingCls is null))
+            sb.Append("internal" + seperator);
+
+        if ((def as ClassDefSpan ?? definingCls) is { } cls)
+            sb.Append(cls.Name + seperator);
+
+        if (def is FuncDefSpan { Def: { } clsOfFunc })
+        {
+            sb.Append("funcs" + seperator);
+            if (isInternal && !IsInternal(clsOfFunc))
+                sb.Append("internal" + seperator);
+            sb.Append(clsOfFunc.Name + '.');
+        }
+
+        sb.Append(def is ConstructorDefSpan ? "constructor" : def.Name);
+
+        sb.Append(".md");
+
+        return sb.ToString();
+    }
+
+    private static string GetFilePathOf(IDefination def, string? ns = null) =>
+        LibrariesDocDirectory + Path.DirectorySeparatorChar + GetPathOf(def, Path.DirectorySeparatorChar, ns);
+
+    private static string GetLinkOf(IDefination def, string? ns = null) => $"/{DocDirName}/{LibDirName}" + GetPathOf(def, '/', ns);
 
     public void Save(string filename)
     {
@@ -30,20 +69,18 @@ class Document
 
     public static void GenerateAll(Interpreter interpreter, Dictionary<string, string>? customDirectoryNames = null)
     {
-        foreach (var defsPerNs in interpreter.definations.GroupBy(GetLibDir))
+        foreach (var defsPerNs in interpreter.definations.GroupBy(GetNsOf))
         {
             var docLibDir = LibrariesDocDirectory;
-
-            string nsDir = Path.Combine(docLibDir, defsPerNs.Key);
 
             foreach (var overloads in defsPerNs.OfType<FuncDefSpan>().GroupBy(f => f.Name))
             {
                 // skip definitions with invalid file names / special names, which we don't want to document anyway
                 if (!IsValidFileName(overloads.Key))
                     continue;
-
-                string overloadsDoc = GenerateForFunc(overloads);
-                SaveDoc(new(overloadsDoc), Path.Combine(nsDir, $"{overloads.Key}.md"));
+                
+                string overloadsDoc = GenerateForFunc(overloads, defsPerNs.Key);
+                SaveDoc(new(overloadsDoc), GetFilePathOf(overloads.First(), defsPerNs.Key));
             }
 
             foreach (var def in defsPerNs.Where(d => d is not FuncDefSpan))
@@ -54,8 +91,6 @@ class Document
 
                 if (def is ICanSetAttr summarizable)
                 {
-                    string file = Path.Combine(nsDir, def.Name);
-
                     // for classes, generate member functions
                     if (def is ClassDefSpan cls)
                     {
@@ -65,16 +100,13 @@ class Document
                         {
                             bool isCtor = overloads.First() is ConstructorDefSpan;
 
-                            string overloadsDoc = GenerateForFunc(overloads);
-                            SaveDoc(new(overloadsDoc), Path.Combine(file, "funcs", $"{cls.Name}.{(isCtor ? ConstructorDefSpan.Keyword : overloads.Key)}.md"));
+                            string overloadsDoc = GenerateForFunc(overloads, defsPerNs.Key);
+                            SaveDoc(new(overloadsDoc), GetFilePathOf(overloads.First(), defsPerNs.Key));
                         }
-                        file = Path.Combine(file, cls.Name + ".md");
                     }
-                    else
-                        file += ".md";
 
-                    var doc = GenerateFor(summarizable);
-                    SaveDoc(doc, file);
+                    var doc = GenerateFor(summarizable, defsPerNs.Key);
+                    SaveDoc(doc, GetFilePathOf(def, defsPerNs.Key));
                 }
             }
         }
@@ -94,7 +126,7 @@ class Document
         static bool IsValidFileName(string fname) =>
             !string.IsNullOrWhiteSpace(fname) && !fname.ContainsAny(Path.GetInvalidFileNameChars());
 
-        string GetLibDir(IDefination def)
+        string GetNsOf(IDefination def)
         {
             string? result = def.Namespace;
             if (customDirectoryNames is not null && customDirectoryNames.TryGetValue(def.FullName, out string? customLibDir))
@@ -103,12 +135,12 @@ class Document
         }
     }
 
-    public static Document GenerateFor(ICanSetAttr item)
+    public static Document GenerateFor(ICanSetAttr item, string? customNs)
     {
         string row = item switch
         {
-            ClassDefSpan cls => GenerateForClass(cls),
-            FuncDefSpan func => GenerateForFunc(func),
+            ClassDefSpan cls => GenerateForClass(cls, customNs),
+            FuncDefSpan func => GenerateForFunc([func], customNs),
             AttributeDefSpan attr => GenerateForAttr(attr),
             _ => $"The document could not be generated (unexpected summarizable item: {item.GetType().Name})"
         };
@@ -120,7 +152,7 @@ class Document
     /// Generates one document for all of the overloads of a function.
     /// </summary>
     /// <param name="funcs">All overloads of a function.</param>
-    private static string GenerateForFunc(params IEnumerable<FuncDefSpan> funcs)
+    private static string GenerateForFunc(IEnumerable<FuncDefSpan> funcs, string? customNs = null)
     {
         FuncDefSpan previewFunc =
             funcs.FirstOrDefault() ??
@@ -146,7 +178,7 @@ class Document
                 sb.AppendLine("# " + MD.Escape(definingClass.Name) + " Constructor");
             else
                 sb.AppendLine("# " + MD.Escape($"{definingClass.Name}.{previewFunc.Name} (Function)"));
-            sb.AppendLine($"**{parentTitle}:** `{MD.Escape(previewFunc.Def.GetExpTypeName(false))}`");
+            sb.AppendLine($"**{parentTitle}:** [{definingClass.GetExpTypeName(false)}]({GetLinkOf(definingClass, customNs)})");
         }
 
         // overloads
@@ -192,7 +224,7 @@ class Document
         return sb.ToString();
     }
 
-    private static string GenerateForClass(ClassDefSpan cls)
+    private static string GenerateForClass(ClassDefSpan cls, string? customNs)
     {
         StringBuilder sb = new();
 
@@ -200,9 +232,17 @@ class Document
         WriteNamespace(sb, cls);
         WriteSummary(sb, cls);
 
+        string? ctorLink =
+            cls.Funcs.FirstOrDefault(f => f is ConstructorDefSpan { Static: false, Private: false } && !IsInternal(f)) is { } ctor ?
+            GetLinkOf(ctor, customNs) :
+            null;
+
         // members table
         sb.AppendLine();
-        sb.AppendLine("## Constructors:");
+        if (ctorLink is null)
+            sb.AppendLine("## Constructors:");
+        else
+            sb.AppendLine($"## [Constructors]({ctorLink}):");
         WriteCtorsTable();
         sb.AppendLine();
         sb.AppendLine();
@@ -226,14 +266,16 @@ class Document
             // add the functions rows. when there are any overloads, only pick the one with the fewest params,
             // and mention the number of existing overloads
             foreach (var funcOverloads in cls.Funcs
-                .Where(f => f.Static == statics && !f.Private && f is not ConstructorDefSpan)
+                .Where(f => f.Static == statics && !f.Private && !IsInternal(f) && f is not ConstructorDefSpan)
                 .OrderBy(f => f.Args.Length)
                 .GroupBy(f => f.Name))
             {
                 string fname =
                     funcOverloads.First().GetSignature(false) +
                     (funcOverloads.Count() is >= 2 and var cnt ? $" (+{cnt - 1} overloads)" : "");
-                table.Add(NameCol, MD.Escape(fname));
+                string link = GetLinkOf(funcOverloads.First(), customNs);
+
+                table.Add(NameCol, $"[{FuncDefSpan.Keyword_Const} {fname}]({link})");
                 table.Add(SummaryCol, MD.Escape(funcOverloads.First().GetSummary() ?? ""));
                 wasAny = true;
             }
@@ -241,18 +283,18 @@ class Document
             // add the properties rows
             if (statics)
             {
-                foreach (Variable prop in cls.Vars.Where(p => !p.Private).OrderBy(p => p.Name))
+                foreach (Variable prop in cls.Vars.Where(p => !p.Private && !IsInternal(p as ICanSetAttr)).OrderBy(p => p.Name))
                 {
-                    table.Add(NameCol, MD.Escape(prop.Name));
+                    table.Add(NameCol, $"`{(prop.Const ? ConstWordSpan.Keyword : SetWordSpan.Keyword)} {prop.Name}`");
                     table.Add(SummaryCol, MD.Escape((prop as ICanSetAttr)?.GetSummary() ?? ""));
                     wasAny = true;
                 }
             }
             else
             {
-                foreach (Property prop in cls.Props.Where(p => !p.Private).OrderBy(p => p.Name))
+                foreach (Property prop in cls.Props.Where(p => !p.Private && !IsInternal(p)).OrderBy(p => p.Name))
                 {
-                    table.Add(NameCol, MD.Escape(prop.Name));
+                    table.Add(NameCol, $"`{(prop.Const ? ConstWordSpan.Keyword : SetWordSpan.Keyword)} {prop.Name}`");
                     table.Add(SummaryCol, MD.Escape(prop.GetSummary() ?? ""));
                     wasAny = true;
                 }
@@ -271,14 +313,17 @@ class Document
             MD.Table table = new(SignatureCol, SummaryCol);
 
             // are there any ctors, even private ones?
-            bool hasAny = cls.Funcs.Where(f => f is ConstructorDefSpan { Static: false }).Any();
+            bool hasAny = cls.Funcs.Any(f => f is ConstructorDefSpan { Static: false });
             bool tableEmpty = true;
 
             if (hasAny)
             {
-                foreach (var ctor in cls.Funcs.OfType<ConstructorDefSpan>().Where(c => !c.Private))
+                foreach (var ctor in cls.Funcs
+                    .OfType<ConstructorDefSpan>()
+                    .Where(c => !c.Private && !IsInternal(c))
+                    .OrderBy(c => c.Args.Length))
                 {
-                    table.Add(SignatureCol, ConstructorDefSpan.Keyword + ctor.GetParamsSignature());
+                    table.Add(SignatureCol, '`' + ConstructorDefSpan.Keyword + ctor.GetParamsSignature() + '`');
                     table.Add(SummaryCol, ctor.GetSummary() ?? "");
                     tableEmpty = false;
                 }
@@ -445,4 +490,8 @@ class Document
             }
         };
     }
+
+    private static bool IsInternal(ICanSetAttr? taggable) => taggable?.HasTag(AttributeDefSpan.InternalAttr) is true;
+
+    private static bool IsDefInternal(IDefination def) => IsInternal(def as ICanSetAttr);
 }

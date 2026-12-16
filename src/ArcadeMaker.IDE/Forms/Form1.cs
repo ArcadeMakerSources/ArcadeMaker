@@ -4,6 +4,7 @@ using ArcadeMaker.IDE.Debugging.Deployment;
 using ArcadeMaker.IDE.Items;
 using ArcadeMaker.IDE.Properties;
 using DocumentFormat.OpenXml.Bibliography;
+using Exp;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -110,7 +111,7 @@ namespace ArcadeMaker.IDE
                     string modelSummary =
 
 $@"The model class of game objects in ArcadeMaker - every game object you create, contains the listed members.
-To initialize a new game object from within code - use `{Core.ExpSrc.ExpSrc.EngineNamespace}{Exp.Spans.NamespaceSpecificationSpan.Symbol}{nameof(Core.Runtime.GameRunner<>.CreateInstance)}`.";
+To initialize a new game object from within code - use `{Core.ExpSrc.ExpSrc.EngineNamespace}{Exp.Spans.NamespaceSpecificationSpan.Symbol}{nameof(Core.Runtime.GameRunner<>.CreateInstance).StartWithLowerCase()}`.";
                     
                     Dictionary<string, string> customDirNames = new();
                     string gameObjModelFullName =

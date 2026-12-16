@@ -13,11 +13,11 @@
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|pause\(\)|Pauses the playback\.|
-|resume\(\)|Resumes the playback\.|
-|pan||
-|pitch||
-|volume||
+|[func pause()](/doc/libraries/ArcadeMaker/SoundPlayback/funcs/SoundPlayback.pause.md)|Pauses the playback\.|
+|[func resume()](/doc/libraries/ArcadeMaker/SoundPlayback/funcs/SoundPlayback.resume.md)|Resumes the playback\.|
+|`var pan`||
+|`var pitch`||
+|`var volume`||
 
 
 ## Static Members:

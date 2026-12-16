@@ -1,55 +1,35 @@
-# Contributing to This Project
+# Contributing
 
-First off, thank you for considering contributing to this project! It’s people like you that make the open-source community such an amazing place to learn, inspire, and create.
+Contributions of all kinds are appreciated:
+- Code improvements
+- Bug fixes
+- Documentation
+- Feature proposals
+- Engine backend implementations
+- Language design ideas
 
-Please take a moment to review this document to understand our contribution process.
+I really want this project to have its own little community!
 
----
+## How to contribute
 
-## 🚀 How to Contribute
+The contribution process is pretty straightforward:
 
-We use a standard **Fork and Branch** workflow for this repository. Please follow these steps to propose changes:
+1. Fork the repository.
+2. Create a new branch for your feature or bug fix. Please avoid working directly on your `main` branch.
+3. Make your changes and commit them to your branch.
+4. Push your branch to your fork.
+5. Open a Pull Request against the original repository's `main` branch, describing your changes.
 
-### 1. Fork the Repository
-Click the **Fork** button at the top right of this GitHub page to create a copy of this repository under your own GitHub account.
+Before starting work on a new feature or a significant change, please open an issue to discuss your idea first. This helps avoid duplicated work and makes sure we're on the same page.
 
-### 2. Clone Your Fork
-Clone your fork to your local machine:
-git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY-NAME.git
+**Please don't submit pull requests containing LLM-generated code.** I want to keep ArcadeMaker entirely AI-code-free, and I won't approve PRs that include AI-generated code.
 
-### 3. Create a Feature Branch
-Never work directly on the master branch. Create a new, descriptively named branch for your changes:
-git checkout -b feature/your-feature-name
-OR for bug fixes:
-git checkout -b fix/bug-description
+This isn't because I don't recognize how much AI is changing the software engineering world. I know it can be an incredibly powerful tool that boosts developers' productivity, and I have nothing against people who choose to use it.
 
-### 4. Make Your Changes & Commit
-Write your code, fix the bug, or add the feature. When you are ready, save your changes with a clear commit message:
-git add .
-git commit -m "A short, descriptive message explaining what you changed"
+It's simply a personal choice. I enjoy writing code, figuring things out, and solving problems myself. That's a big part of why I started this project in the first place, and I want to preserve that experience.
 
-### 5. Push to Your Fork
-Push your new branch up to your GitHub fork:
-git push origin feature/your-feature-name
+I'd like ArcadeMaker to remain a somewhat retro project, not just in its design and inspiration, but also in the way it's developed. I want the code to be written by people who genuinely enjoy working on it, one line at a time.
 
-### 6. Open a Pull Request (PR)
-1. Go to the original repository on GitHub.
-2. You should see a green button that says "Compare & pull request". Click it.
-3. Describe your changes in the PR description (what you did and why).
-4. Submit the Pull Request!
+I hope contributors will respect this philosophy. Human-written contributions are very welcome!
 
----
-
-## 📝 Code of Conduct & Guidelines
-
-* **Keep PRs focused:** Please try to keep your Pull Requests focused on a single fix or feature. If you want to do multiple things, open separate branches and PRs.
-* **Be respectful:** This is a welcoming environment. Please be kind and constructive in your comments and reviews.
-* **Test your code:** Before submitting, make sure your changes work as intended and don't accidentally break existing features.
-
----
-
-## ❓ Need Help?
-
-If you have any questions, feel free to open an **Issue** on GitHub, and we can discuss it there!
-
-*This contribution file was written by an LLM
+Feel free to ask any question you have at any time :)

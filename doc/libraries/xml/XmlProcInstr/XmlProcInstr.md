@@ -3,21 +3,21 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlProcInstr/funcs/XmlProcInstr.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(this.name, this.attr)||
-|constructor(this.name)||
+|`constructor(this.name)`||
+|`constructor(this.name, this.attr)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|validateName\(\)||
-|toString\(\)||
-|attr||
-|name||
+|[func validateName()](/doc/libraries/xml/XmlProcInstr/funcs/XmlProcInstr.validateName.md)||
+|[func toString()](/doc/libraries/xml/XmlProcInstr/funcs/XmlProcInstr.toString.md)||
+|`const attr`||
+|`var name`||
 
 
 ## Static Members:

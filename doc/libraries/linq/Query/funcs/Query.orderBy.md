@@ -1,5 +1,5 @@
 # Query\.orderBy \(Function\)
-**Instance Function Of:** `linq::Query`
+**Instance Function Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
 ### orderBy\(d\)
 Sorts the items of the query in ascending order, using the default comparison\.

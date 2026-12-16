@@ -1,5 +1,5 @@
 # GameObject\.placeMeeting \(Function\)
-**Instance Function Of:** `game::GameObject`
+**Instance Function Of:** [game::GameObject](/doc/libraries/ArcadeMaker/GameObject/GameObject.md)
 
 ### placeMeeting\(x, y\)
 Tests whether placing the calling instance at a given position would collide with another instance or type\.

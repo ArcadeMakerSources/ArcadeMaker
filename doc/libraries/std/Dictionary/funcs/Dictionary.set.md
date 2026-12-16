@@ -1,5 +1,5 @@
 # Dictionary\.set \(Function\)
-**Instance Function Of:** `std::Dictionary`
+**Instance Function Of:** [std::Dictionary](/doc/libraries/std/Dictionary/Dictionary.md)
 
 ### set\(key, val?\)
 Sets the value associated with the given key\. Adds the key if it does not exist yet\.

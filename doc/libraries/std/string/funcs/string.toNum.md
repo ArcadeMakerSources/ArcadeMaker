@@ -1,5 +1,5 @@
 # string\.toNum \(Function\)
-**Instance Function Of:** `std::string`
+**Instance Function Of:** [std::string](/doc/libraries/std/string/string.md)
 
 ### toNum\(\)
 Parses the string as a number\. Supports an optional leading sign and a single decimal point\.

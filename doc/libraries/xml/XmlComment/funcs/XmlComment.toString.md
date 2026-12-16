@@ -1,5 +1,5 @@
 # XmlComment\.toString \(Function\)
-**Instance Function Of:** `xml::XmlComment`
+**Instance Function Of:** [xml::XmlComment](/doc/libraries/xml/XmlComment/XmlComment.md)
 
 ### toString\(\)
 

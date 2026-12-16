@@ -1,5 +1,5 @@
 # Primitive\.getValueName \(Function\)
-**Static Function Of:** `std::Primitive`
+**Static Function Of:** [std::Primitive](/doc/libraries/std/Primitive/Primitive.md)
 
 ### getValueName\(value\)
 Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.

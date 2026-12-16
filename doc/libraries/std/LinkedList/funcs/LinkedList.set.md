@@ -1,5 +1,5 @@
 # LinkedList\.set \(Function\)
-**Instance Function Of:** `std::LinkedList`
+**Instance Function Of:** [std::LinkedList](/doc/libraries/std/LinkedList/LinkedList.md)
 
 ### set\(i, val?\)
 Sets the value at the given index\.

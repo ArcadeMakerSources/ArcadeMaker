@@ -17,7 +17,7 @@
 ArcadeMaker is a simple 2D cross‑platform game engine that includes its own programming language (its prototype is called Exp) and an integrated IDE.  
 The engine and IDE themselves are written in C#, but the language you use inside ArcadeMaker to program your games is my custom language, not C#.
 
-Currently, the graphics and audio backend is powered by MonoGame, which allows exporting to desktop, mobile, and consoles. I’m also planning to add a KNI-engine implementation to enable web support.
+The graphics and audio backend is powered by MonoGame, which allows exporting to desktop, mobile, and consoles. MonoGame is also planned to add a web platform support.
 
 This project is not finished yet.  
 But since I have very little time to work on it, I decided to open‑source it in the hope that others will find it interesting and help turn it into something real.
@@ -33,29 +33,18 @@ ArcadeMaker has been built in several stages over the span of a few years, and d
 - Most of the IDE project was written about three years ago, when my programming skills were very different from what they are today.  
 - The Exp language was created after the IDE, but still before the current core engine and before the MonoGame implementation existed.
 
-Originally, ArcadeMaker started as a C#‑based engine where users wrote their game logic directly in C#. After leaving the project for a while, I eventually created my own programming language and decided to return to ArcadeMaker — replacing the old C# scripting layer with my language and rewriting the core engine around it.
-
-Because of this long, staggered development history, the IDE currently includes many features that the new engine backend does not yet support. For example:
-  
-- Parent objects — supported in the IDE, not yet implemented in the engine.  
-- Dll package manager - exists in the IDE, but currently has no any effect (it had when the engine used C# for scripting).
-
-The long‑term goal is to bring the new engine up to feature parity with the old C# version — and then expand far beyond it.
+Originally, ArcadeMaker started as a C#‑based engine where users wrote their game logic directly in C#. After leaving the project for a while, I eventually created my own programming language and decided to return to ArcadeMaker - replacing the old C# scripting layer with my language and rewriting the core engine around it.
 
 ---
 
-# Why Open Source?
+# Documentation
 
-I love working on ArcadeMaker, but I don’t have enough time to develop it at the pace it deserves.  
-By open‑sourcing it, I hope others will:
+ArcadeMaker has an extensive documentation directory covering the project, its architecture, the Exp programming language, the engine API, and more.
 
-- Experiment with the engine  
-- Improve the language and tooling  
-- Add missing features  
-- Fix bugs  
-- Help shape the future of the project  
+One of the most important parts is the **Libraries Documentation**, which provides a comprehensive reference of the functions and classes available in Exp. It covers everything from engine-specific libraries to the standard library and other available libraries, with summaries of their functionality.
 
-If you enjoy GameMaker‑style workflows or want to contribute to a lightweight, beginner‑friendly 2D engine, you’re more than welcome to join.
+Whether you're learning how to use the engine, looking for a specific function, exploring the language, or interested in contributing, make sure to check out the `doc` directory in the repository. It's the best place to start (together with the [example projects](https://github.com/ArcadeMakerSources/ArcadeMaker/tree/master/tests/Example%20Projects))!
+And anyway - feel free to ask any question you have at any time!
 
 ---
 
@@ -73,16 +62,28 @@ If you enjoy GameMaker‑style workflows or want to contribute to a lightweight,
 # Contributing
 
 Contributions of all kinds are appreciated:
-
 - Code improvements  
 - Bug fixes  
 - Documentation  
 - Feature proposals  
 - Engine backend implementations  
-- Language design ideas  
+- Language design ideas
+
+I really want this project to have its own little community!
 
 Before submitting a pull request, please open an issue to discuss your idea.
-Currently I'm only one dev working on this project alone in my free time, so documentation is really, really missing. I'll try do my best to improve it, but please feel free to ask any question you have about anything related to the project, I'll answer to anything!
+
+**Please don't submit pull requests containing LLM-generated code.** I want to keep ArcadeMaker entirely AI-code-free, and I won't approve PRs that include AI-generated code.
+
+This isn't because I don't recognize how much AI is changing the software engineering world. I know it can be an incredibly powerful tool that boosts developers' productivity, and I have nothing against people who choose to use it.
+
+It's simply a personal choice. I enjoy writing code, figuring things out, and solving problems myself. That's a big part of why I started this project in the first place, and I want to preserve that experience.
+
+I'd like ArcadeMaker to remain a somewhat retro project, not just in its design and inspiration, but also in the way it's developed. I want the code to be written by people who genuinely enjoy working on it, one line at a time.
+
+I hope contributors will respect this philosophy. Human-written contributions are very welcome!
+
+Feel free to ask any question you have at any time :)
 
 ---
 
@@ -97,8 +98,7 @@ See the LICENSE file for details.
 
 I used GPT to help write this README file.
 
-And since AI is mentioned, a few words about it:  
-This project contains almost 0% AI‑generated code or architecture. The only exception is that I used Claude to write the Separating Axis Theorem formulas for collision detection, because that math is a bit too heavy for me. Other than that, everything — the engine, the IDE, the language, the architecture — is hand‑written.
+As mentioned in the contributing section at this README, this project contains almost 0% AI‑generated code or architecture. The only exception is that I used Claude to write the Separating Axis Theorem formulas for collision detection, because that math is a bit too heavy for me. Other than that, everything — the engine, the IDE, the language, the architecture — is hand‑written.
 
 Not because there’s anything wrong with using AI as a programming tool. I know it’s a huge part of the future of software development.  
 It’s just that I built this project for fun and for the challenge, and personally I enjoy writing the code myself rather than having a machine do it for me.
@@ -109,5 +109,4 @@ And beyond learning, this engine can also be a great tool for anyone who simply 
 <img width="320" height="147" alt="dungif" src="https://github.com/user-attachments/assets/eb9c8ebc-718a-497b-83b6-7a0414ef6e67" />
 <img width="1599" height="868" alt="dungeon room" src="https://github.com/user-attachments/assets/6c2a3cee-5252-4cb7-9bdf-22dabffd1697" />
 <img width="1599" height="868" alt="dungeon open chest" src="https://github.com/user-attachments/assets/275b3142-dbcc-41dc-ace8-a509fd229ff2" />
-
 

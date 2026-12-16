@@ -1,5 +1,5 @@
 # string\.nullOrEmpty \(Function\)
-**Static Function Of:** `std::string`
+**Static Function Of:** [std::string](/doc/libraries/std/string/string.md)
 
 ### nullOrEmpty\(str?\)
 Returns whether the given string is null or has no chars\.

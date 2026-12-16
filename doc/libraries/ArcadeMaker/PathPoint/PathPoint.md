@@ -3,19 +3,19 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/ArcadeMaker/PathPoint/funcs/PathPoint.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(p1?, p2?, p3?)||
+|`constructor(p1?, p2?, p3?)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|speed||
-|x||
-|y||
+|`var speed`||
+|`var x`||
+|`var y`||
 
 
 ## Static Members:

@@ -1,5 +1,5 @@
 # HttpRequest\.send \(Function\)
-**Instance Function Of:** `web::HttpRequest`
+**Instance Function Of:** [web::HttpRequest](/doc/libraries/web/HttpRequest/HttpRequest.md)
 
 ### send\(onComplete?, onError?\)
 Sends the request asynchronously\.

@@ -1,5 +1,5 @@
 # XmlSerializer Constructor
-**Constructor Of:** `xml::XmlSerializer`
+**Constructor Of:** [xml::XmlSerializer](/doc/libraries/xml/XmlSerializer/XmlSerializer.md)
 
 ### constructor\(\)
 

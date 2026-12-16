@@ -3,17 +3,17 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlSerializerSettings/funcs/XmlSerializerSettings.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(this.primitivesIdentifying)||
+|`constructor(this.primitivesIdentifying)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|primitivesIdentifying||
+|`var primitivesIdentifying`||
 
 
 ## Static Members:

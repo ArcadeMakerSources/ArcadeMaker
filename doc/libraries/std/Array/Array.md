@@ -1,25 +1,23 @@
 # Array \(class\)
 **Namespace:** `std`
 
-Represents a collection of objects with a fixed size\.
+Represents a static\-length list for values of any type\.
 
-## Constructors:
+## [Constructors](/doc/libraries/std/Array/funcs/Array.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(len)|Initializes a new array with the given length. |
+|`constructor(len)`|Initializes a new array with the given length. |
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|length\(\)|Gets the number of elements in the array\.|
-|copy\(\)|Creates a shallow copy of the array\.|
-|getIterator\(\)|Gets an object that can iterate on the elements of this array\.|
-|array\.get\(i\)||
-|forEach\(action\)|Invokes the given action for each element of the array\. |
-|shiftAndInsert\(i, val?\)|Inserts a value at the given index by shifting elements within the array\. The size of the array does not change\.  |
-|array\.set\(i, operator, val?\)||
+|[func length()](/doc/libraries/std/Array/funcs/Array.length.md)|Gets the number of elements in the array\.|
+|[func copy()](/doc/libraries/std/Array/funcs/Array.copy.md)|Creates a shallow copy of the array\.|
+|[func getIterator()](/doc/libraries/std/Array/funcs/Array.getIterator.md)|Gets an object that can iterate on the elements of this array\.|
+|[func forEach(action)](/doc/libraries/std/Array/funcs/Array.forEach.md)|Invokes the given action for each element of the array\. |
+|[func shiftAndInsert(i, val?)](/doc/libraries/std/Array/funcs/Array.shiftAndInsert.md)|Inserts a value at the given index by shifting elements within the array\. The size of the array does not change\.  |
 
 
 ## Static Members:

@@ -1,5 +1,5 @@
 # Query\.lastOrNull \(Function\)
-**Instance Function Of:** `linq::Query`
+**Instance Function Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
 ### lastOrNull\(\)
 Gets the last item of the query, or null if the query is empty\.

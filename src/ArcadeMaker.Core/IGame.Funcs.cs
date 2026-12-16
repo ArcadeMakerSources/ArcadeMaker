@@ -190,7 +190,7 @@ public partial interface IGame
     /// <param name="_">The calling EXP instance (unused).</param>
     /// <param name="args">Arguments where args[0] is the gamepad number and args[1] is the button index to check (You can use the <see cref="ExpSrc.Controls.GamepadButton"/> enum for this.</param>
     /// <returns>True if the specified gamepad button is down; otherwise false.</returns>
-    [EngineFunc(1)]
+    [EngineFunc(2)]
     [Param("gamepad", ParamType.Number, "The gamepad number to check.")]
     [Param("button", ParamType.GamepadButton, "The button to test its state.")]
     BoolValue GamepadButtonDown(Exp.Instance? _, IValue?[] args);
@@ -218,8 +218,8 @@ public partial interface IGame
     {
         // arguments
         var inst = (Runtime.Instance)expinst!;
-        var x = args[0].ThrowIfNull().Number;
-        var y = args[1].ThrowIfNull().Number;
+        var x = args[0]!.Number;
+        var y = args[1]!.Number;
 
         // false if no mask
         if (inst.Mask == null)
@@ -247,9 +247,9 @@ public partial interface IGame
         if (inst.Sprite == null)
             return false;
 
-        var x = args[0].ThrowIfNull().Number;
-        var y = args[1].ThrowIfNull().Number;
-        int angle = (int)(args.Length >= 4 ? args[3].ThrowIfNull() : inst.ImageAngle.Value!).Number;
+        var x = args[0]!.Number;
+        var y = args[1]!.Number;
+        int angle = (int)(args.Length >= 4 ? args[3]! : inst.ImageAngle.Value!).Number;
 
         // if 3rd argument is an instance, only check it
         if (args.Length >= 3 && args[2] is Runtime.Instance other)
@@ -390,8 +390,6 @@ public partial interface IGame
     [Param("ignore", ParamType.GameObject, "An instance to ignore.", Optional = true)]
     Runtime.Instance? NearestInstance(Exp.Instance? _, IValue?[] args)
     {
-        args[0].ThrowIfNull();
-        args[1].ThrowIfNull();
         IValue? type = args.Length >= 3 ? args[2] : null;
         IValue? instToIgnore = args.Length >= 4 ? args[3] : null;
 
@@ -532,11 +530,11 @@ public partial interface IGame
         var inst = (Runtime.Instance)expinst!;
 
         // set direction
-        var direction = Math.Formulas.AngleBetween(inst.X.Value!.Number, inst.Y.Value!.Number * -1, args[0].ThrowIfNull().Number, args[1].ThrowIfNull().Number * -1) - 90;
+        var direction = Math.Formulas.AngleBetween(inst.X.Value!.Number, inst.Y.Value!.Number * -1, args[0]!.Number, args[1]!.Number * -1) - 90;
         inst.Direction.Value = direction.ToExp();
 
         // set speed
-        if (inst.speed != args[2].ThrowIfNull().Number)
+        if (inst.speed != args[2]!.Number)
             inst.Speed.Value = args[2];
 
         return Exp.Void.Return;
@@ -622,11 +620,11 @@ public partial interface IGame
     [Param("a", ParamType.Number, "The alpha value.", Optional = true)]
     public IValue ColorFromRGB(Exp.Instance? _, IValue?[] args)
     {
-        byte r = (byte)args[0].ThrowIfNull().Number;
-        byte g = (byte)args[1].ThrowIfNull().Number;
-        byte b = (byte)args[2].ThrowIfNull().Number;
+        byte r = (byte)args[0]!.Number;
+        byte g = (byte)args[1]!.Number;
+        byte b = (byte)args[2]!.Number;
         byte a = args.Length >= 4
-            ? (byte)args[3].ThrowIfNull().Number
+            ? (byte)args[3]!.Number
             : (byte)255;
 
         // Premultiply RGB by alpha
@@ -657,11 +655,11 @@ public partial interface IGame
     [Param("thickness", ParamType.Number, "Line thickness.", Optional = true)]
     Exp.Void DrawLine(Exp.Instance? _, IValue?[] args)
     {
-        double x1 = args[0].ThrowIfNull().Number;
-        double y1 = args[1].ThrowIfNull().Number;
-        double x2 = args[2].ThrowIfNull().Number;
-        double y2 = args[3].ThrowIfNull().Number;
-        double thickness = args.Length >= 5 ? args[4].ThrowIfNull().Number : 1;
+        double x1 = args[0]!.Number;
+        double y1 = args[1]!.Number;
+        double x2 = args[2]!.Number;
+        double y2 = args[3]!.Number;
+        double thickness = args.Length >= 5 ? args[4]!.Number : 1;
 
         DrawLine(x1, y1, x2, y2, thickness);
 
@@ -699,18 +697,18 @@ public partial interface IGame
     [Param("max", ParamType.Number, "Maximum value.")]
     Exp.Void DrawHealthbar(Exp.Instance? _, IValue?[] args)
     {
-        double x1 = args[0].ThrowIfNull().Number;
-        double y1 = args[1].ThrowIfNull().Number;
-        double x2 = args[2].ThrowIfNull().Number;
-        double y2 = args[3].ThrowIfNull().Number;
+        double x1 = args[0]!.Number;
+        double y1 = args[1]!.Number;
+        double x2 = args[2]!.Number;
+        double y2 = args[3]!.Number;
 
-        uint fullCol = (uint)args[4].ThrowIfNull().Number;
-        uint emptyCol = (uint)args[5].ThrowIfNull().Number;
-        uint frameCol = (uint)args[6].ThrowIfNull().Number;
+        uint fullCol = (uint)args[4]!.Number;
+        uint emptyCol = (uint)args[5]!.Number;
+        uint frameCol = (uint)args[6]!.Number;
 
-        double val = args[7].ThrowIfNull().Number;
-        double min = args[8].ThrowIfNull().Number;
-        double max = args[9].ThrowIfNull().Number;
+        double val = args[7]!.Number;
+        double min = args[8]!.Number;
+        double max = args[9]!.Number;
 
         double span = max - min;
         double pct = span > 0 ? System.Math.Clamp((val - min) / span, 0.0, 1.0) : 0.0;
@@ -799,16 +797,16 @@ public partial interface IGame
     Exp.Void DrawPath(Exp.Instance? _, IValue?[] args)
     {
         // get parameters
-        Resources.Path path = Paths.GetById((int)args[0].ThrowIfNull().Number);
+        Resources.Path path = Paths.GetById((int)args[0]!.Number);
 
         double x = path.StartPositionX, y = path.StartPositionY;
         if (args.Length == 4)
         {
-            x = args[1].ThrowIfNull().Number;
-            y = args[2].ThrowIfNull().Number;
+            x = args[1]!.Number;
+            y = args[2]!.Number;
         }
 
-        double thickness = args.Last().ThrowIfNull().Number;
+        double thickness = args.Last()!.Number;
 
         // draw path
         foreach (var point in path.Steps)
@@ -884,17 +882,17 @@ public partial interface IGame
         Runtime.Instance inst = (Runtime.Instance)expinst!;
 
         // get path
-        int id = (int)args[0].ThrowIfNull().Number;
+        int id = (int)args[0]!.Number;
         Resources.Path path = Paths.GetById(id);
 
         // get speed
-        double speed = args[1].ThrowIfNull().Number;
+        double speed = args[1]!.Number;
 
         // get end action
-        PathEndAction endAction = (PathEndAction)args[2].ThrowIfNull().Number;
+        PathEndAction endAction = (PathEndAction)args[2]!.Number;
 
         // if absolute == true, move to start point
-        if (args[3].ThrowIfNull().Bool)
+        if (args[3]!.Bool)
         {
             inst.X.Value = path.StartPositionX.ToExp();
             inst.Y.Value = path.StartPositionY.ToExp();
@@ -932,7 +930,7 @@ public partial interface IGame
     [Param("index", ParamType.Number, "The alarm index to retrieve.")]
     IValue GetAlarm(Exp.Instance? expinst, IValue?[] args)
     {
-        return ((Runtime.Instance)expinst!).Alarm[(int)args[0].ThrowIfNull().Number].number.ToExp();
+        return ((Runtime.Instance)expinst!).Alarm[(int)args[0]!.Number].number.ToExp();
     }
 
     /// <summary>
@@ -945,7 +943,7 @@ public partial interface IGame
     [Param("value", ParamType.Number, "The value to set to.")]
     Exp.Void SetAlarm(Exp.Instance? expinst, IValue?[] args)
     {
-        ((Runtime.Instance)expinst!).Alarm[(int)args[0].ThrowIfNull().Number].number = (int)args[1].ThrowIfNull().Number;
+        ((Runtime.Instance)expinst!).Alarm[(int)args[0]!.Number].number = (int)args[1]!.Number;
         return Exp.Void.Return;
     }
 
@@ -975,7 +973,7 @@ public partial interface IGame
     /// <returns>The view X position as a <see cref="NumberValue"/>.</returns>
     [Param("index", ParamType.Number, "The index of view to get its x.")]
     [EngineFunc(1)]
-    IValue GetViewX(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].X.ToExp();
+    IValue GetViewX(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].X.ToExp();
 
     /// <summary>
     /// Gets the Y position of the specified view in the active room.
@@ -985,7 +983,7 @@ public partial interface IGame
     /// <returns>The view Y position as a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its y.")]
-    IValue GetViewY(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].Y.ToExp();
+    IValue GetViewY(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].Y.ToExp();
 
     /// <summary>
     /// Gets the width of the specified view in the active room.
@@ -995,7 +993,7 @@ public partial interface IGame
     /// <returns>The view width as a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its width.")]
-    IValue GetViewWidth(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].Width.ToExp();
+    IValue GetViewWidth(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].Width.ToExp();
 
     /// <summary>
     /// Gets the height of the specified view in the active room.
@@ -1005,7 +1003,7 @@ public partial interface IGame
     /// <returns>The view height a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its height.")]
-    IValue GetViewHeight(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].Height.ToExp();
+    IValue GetViewHeight(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].Height.ToExp();
 
     /// <summary>
     /// Gets the port X position of the specified view in the active room.
@@ -1015,7 +1013,7 @@ public partial interface IGame
     /// <returns>The view port X position as a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its port x.")]
-    IValue GetViewPortX(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].PortX.ToExp();
+    IValue GetViewPortX(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].PortX.ToExp();
 
     /// <summary>
     /// Gets the port Y position of the specified view in the active room.
@@ -1025,7 +1023,7 @@ public partial interface IGame
     /// <returns>The view port Y position as a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its port y.")]
-    IValue GetViewPortY(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].PortY.ToExp();
+    IValue GetViewPortY(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].PortY.ToExp();
 
     /// <summary>
     /// Gets the port width of the specified view in the active room.
@@ -1035,7 +1033,7 @@ public partial interface IGame
     /// <returns>The view port width as a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its port width.")]
-    IValue GetViewPortWidth(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].PortWidth.ToExp();
+    IValue GetViewPortWidth(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].PortWidth.ToExp();
 
     /// <summary>
     /// Gets the port height of the specified view in the active room.
@@ -1045,7 +1043,7 @@ public partial interface IGame
     /// <returns>The view port height as a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its port height.")]
-    IValue GetViewPortHeight(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].PortHeight.ToExp();
+    IValue GetViewPortHeight(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].PortHeight.ToExp();
 
     /// <summary>
     /// Sets the X position of the specified view in the active room.
@@ -1058,8 +1056,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewX(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.SetPosition((int)args[1].ThrowIfNull().Number, view.Y);
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.SetPosition((int)args[1]!.Number, view.Y);
         return Exp.Void.Return;
     }
 
@@ -1074,8 +1072,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewY(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.SetPosition(view.X, (int)args[1].ThrowIfNull().Number);
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.SetPosition(view.X, (int)args[1]!.Number);
         return Exp.Void.Return;
     }
 
@@ -1090,8 +1088,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewWidth(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.SetSize((int)args[1].ThrowIfNull().Number, view.Height);
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.SetSize((int)args[1]!.Number, view.Height);
         return Exp.Void.Return;
     }
 
@@ -1106,8 +1104,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewHeight(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.SetSize(view.Width, (int)args[1].ThrowIfNull().Number);
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.SetSize(view.Width, (int)args[1]!.Number);
         return Exp.Void.Return;
     }
 
@@ -1122,8 +1120,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewPortX(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.SetPortPosition((int)args[1].ThrowIfNull().Number, view.PortY);
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.SetPortPosition((int)args[1]!.Number, view.PortY);
         return Exp.Void.Return;
     }
 
@@ -1138,8 +1136,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewPortY(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.SetPortPosition(view.PortX, (int)args[1].ThrowIfNull().Number);
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.SetPortPosition(view.PortX, (int)args[1]!.Number);
         return Exp.Void.Return;
     }
 
@@ -1154,8 +1152,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewPortWidth(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.SetPortSize((int)args[1].ThrowIfNull().Number, view.PortHeight);
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.SetPortSize((int)args[1]!.Number, view.PortHeight);
         return Exp.Void.Return;
     }
 
@@ -1170,8 +1168,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewPortHeight(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.SetPortSize(view.PortWidth, (int)args[1].ThrowIfNull().Number);
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.SetPortSize(view.PortWidth, (int)args[1]!.Number);
         return Exp.Void.Return;
     }
 
@@ -1183,7 +1181,7 @@ public partial interface IGame
     /// <returns>The view port width as a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its port width.")]
-    IValue GetViewFollowingHBor(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].Follow_HBorder.ToExp();
+    IValue GetViewFollowingHBor(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].Follow_HBorder.ToExp();
 
     /// <summary>
     /// Gets the vertical border for a following view in the active room.
@@ -1193,7 +1191,7 @@ public partial interface IGame
     /// <returns>The view port width as a <see cref="NumberValue"/>.</returns>
     [EngineFunc(1)]
     [Param("index", ParamType.Number, "The index of view to get its VBor.")]
-    IValue GetViewFollowingVBor(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number].Follow_VBorder.ToExp();
+    IValue GetViewFollowingVBor(Exp.Instance? _, IValue?[] args) => GetActivatedRoom().Views[(int)args[0]!.Number].Follow_VBorder.ToExp();
 
     /// <summary>
     /// Sets the horizontal border for a following view in the active room.
@@ -1206,8 +1204,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewFollowingHBor(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.Follow_HBorder = args[1].ThrowIfNull().Number;
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.Follow_HBorder = args[1]!.Number;
         return Exp.Void.Return;
     }
 
@@ -1222,8 +1220,8 @@ public partial interface IGame
     [Param("value", ParamType.Number)]
     Exp.Void SetViewFollowingVBor(Exp.Instance? _, IValue?[] args)
     {
-        var view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
-        view.Follow_VBorder = args[1].ThrowIfNull().Number;
+        var view = GetActivatedRoom().Views[(int)args[0]!.Number];
+        view.Follow_VBorder = args[1]!.Number;
         return Exp.Void.Return;
     }
 
@@ -1252,7 +1250,7 @@ public partial interface IGame
         }
 
         // get view
-        RoomView view = GetActivatedRoom().Views[(int)args[0].ThrowIfNull().Number];
+        RoomView view = GetActivatedRoom().Views[(int)args[0]!.Number];
 
         // set view's target
         view.SpecificInstanceToFollow = target;
@@ -1288,7 +1286,7 @@ public partial interface IGame
     [Param("name", ParamType.String, "The name of the resource to find its ID.")]
     IValue? GetResByName(Exp.Instance? _, IValue?[] args)
     {
-        string name = args[0].ThrowIfNull().ToString()!;
+        string name = args[0]!.ToString()!;
         IEnumerable<ISetsID>[] resLists = [Sprites, Sounds, Paths, Rooms];
 
         foreach (var ls in resLists)
@@ -1397,15 +1395,15 @@ public partial interface IGame
 
     private void SetActivationInRegion(IValue?[] args, bool setActive)
     {
-        bool outside = args.Length >= 5 && args[4].ThrowIfNull().Bool;
-        bool ignoreMasks = args.Length >= 6 && args[5].ThrowIfNull().Bool;
+        bool outside = args.Length >= 5 && args[4]!.Bool;
+        bool ignoreMasks = args.Length >= 6 && args[5]!.Bool;
 
         Math.Shapes.Rect region = new()
         {
-            X = args[0].ThrowIfNull().Number,
-            Y = args[1].ThrowIfNull().Number,
-            Width = (int)args[2].ThrowIfNull().Number,
-            Height = (int)args[3].ThrowIfNull().Number,
+            X = args[0]!.Number,
+            Y = args[1]!.Number,
+            Width = (int)args[2]!.Number,
+            Height = (int)args[3]!.Number,
         };
 
         List<Runtime.Instance> src = setActive ? CurrentRoom!.DeactivatedInstances : CurrentRoom!.Instances;

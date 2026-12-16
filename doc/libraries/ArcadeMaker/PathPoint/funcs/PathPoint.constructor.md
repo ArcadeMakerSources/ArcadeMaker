@@ -1,5 +1,5 @@
 # PathPoint Constructor
-**Constructor Of:** `ArcadeMaker::PathPoint`
+**Constructor Of:** [ArcadeMaker::PathPoint](/doc/libraries/ArcadeMaker/PathPoint/PathPoint.md)
 
 ### constructor\(p1?, p2?, p3?\)
 

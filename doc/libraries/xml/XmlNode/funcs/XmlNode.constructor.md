@@ -1,5 +1,5 @@
 # XmlNode Constructor
-**Constructor Of:** `xml::XmlNode`
+**Constructor Of:** [xml::XmlNode](/doc/libraries/xml/XmlNode/XmlNode.md)
 
 ### constructor\(this\.name\)
 

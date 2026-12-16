@@ -3,19 +3,19 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlDoc/funcs/XmlDoc.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(row)||
+|`constructor(row)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|getContent\(\)||
-|toString\(\)||
-|row||
+|[func getContent()](/doc/libraries/xml/XmlDoc/funcs/XmlDoc.getContent.md)||
+|[func toString()](/doc/libraries/xml/XmlDoc/funcs/XmlDoc.toString.md)||
+|`const row`||
 
 
 ## Static Members:

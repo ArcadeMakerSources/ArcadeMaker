@@ -3,28 +3,28 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlNode/funcs/XmlNode.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(this.name, this.attr, this.content)||
-|constructor(this.name)||
+|`constructor(this.name)`||
+|`constructor(this.name, this.attr, this.content)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|getValue\(\)||
-|getInnerNodes\(\)||
-|toString\(\) \(\+1 overloads\)||
-|getAttrStr\(\)||
-|getContentStr\(depth\)||
-|attr||
-|content||
-|name||
+|[func getValue()](/doc/libraries/xml/XmlNode/funcs/XmlNode.getValue.md)||
+|[func getInnerNodes()](/doc/libraries/xml/XmlNode/funcs/XmlNode.getInnerNodes.md)||
+|[func toString() (+1 overloads)](/doc/libraries/xml/XmlNode/funcs/XmlNode.toString.md)||
+|[func getAttrStr()](/doc/libraries/xml/XmlNode/funcs/XmlNode.getAttrStr.md)||
+|[func getContentStr(depth)](/doc/libraries/xml/XmlNode/funcs/XmlNode.getContentStr.md)||
+|`const attr`||
+|`const content`||
+|`var name`||
 
 
 ## Static Members:
 |Name|Summary|
 |---------|---------|
-|escape\(str\)||
+|[func escape(str)](/doc/libraries/xml/XmlNode/funcs/XmlNode.escape.md)||

@@ -10,10 +10,10 @@ _This class does not define public constructors._
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|name||
-|ns||
-|type||
-|values||
+|`const name`||
+|`const ns`||
+|`const type`||
+|`const values`||
 
 
 ## Static Members:

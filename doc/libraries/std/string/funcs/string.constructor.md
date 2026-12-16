@@ -1,5 +1,5 @@
 # string Constructor
-**Constructor Of:** `std::string`
+**Constructor Of:** [std::string](/doc/libraries/std/string/string.md)
 
 ### constructor\(\)
 Initializes a new empty string\.

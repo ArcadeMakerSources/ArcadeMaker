@@ -1,5 +1,5 @@
 # Color\.getValueName \(Function\)
-**Static Function Of:** `ArcadeMaker::Color`
+**Static Function Of:** [ArcadeMaker::Color](/doc/libraries/ArcadeMaker/Color/Color.md)
 
 ### getValueName\(value\)
 Gets the name of the given enum value\. You can set a different name using the `std::DisplayName` attribute\.

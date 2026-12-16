@@ -7,25 +7,25 @@ Provides basic HTTP requests functionality\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/web/HttpRequest/funcs/HttpRequest.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(this.url, this.method, this.headers?, this.body?)||
-|constructor(this.url)||
-|constructor(this.url, this.method)||
-|constructor(this.url, this.method, this.headers?)||
+|`constructor(this.url)`||
+|`constructor(this.url, this.method)`||
+|`constructor(this.url, this.method, this.headers?)`||
+|`constructor(this.url, this.method, this.headers?, this.body?)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|wait\(\)|Sends the request, waits for the result and returns it\.|
-|send\(onComplete?, onError?\)|Sends the request asynchronously\.  |
-|body|The request body\.|
-|headers|The headers for the request\. Must be a `std::Dictionary`\.|
-|method|The request method\. Must be a value of the `web::HttpRequestMethod` enum\.|
-|url|The url of the request\.|
+|[func wait()](/doc/libraries/web/HttpRequest/funcs/HttpRequest.wait.md)|Sends the request, waits for the result and returns it\.|
+|[func send(onComplete?, onError?)](/doc/libraries/web/HttpRequest/funcs/HttpRequest.send.md)|Sends the request asynchronously\.  |
+|`var body`|The request body\.|
+|`var headers`|The headers for the request\. Must be a `std::Dictionary`\.|
+|`var method`|The request method\. Must be a value of the `web::HttpRequestMethod` enum\.|
+|`var url`|The url of the request\.|
 
 
 ## Static Members:

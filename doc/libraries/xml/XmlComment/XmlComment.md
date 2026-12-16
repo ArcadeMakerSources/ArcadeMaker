@@ -3,18 +3,18 @@
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/xml/XmlComment/funcs/XmlComment.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(this.text)||
+|`constructor(this.text)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|toString\(\)||
-|text||
+|[func toString()](/doc/libraries/xml/XmlComment/funcs/XmlComment.toString.md)||
+|`var text`||
 
 
 ## Static Members:

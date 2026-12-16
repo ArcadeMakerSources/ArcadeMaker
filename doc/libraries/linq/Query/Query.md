@@ -10,52 +10,45 @@ Usually created using `std::q(col)`\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/linq/Query/funcs/Query.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(this.col)|Initializes a new query of the given collection.|
+|`constructor(this.col)`|Initializes a new query of the given collection.|
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|reset\(\)|Restarts the iteration of the source collection\.|
-|getIterator\(\)|Gets an object that can iterate on the results of the query\.|
-|exec\(\)|Gets the next item of the source collection, or the end sentinel if there are no more items\.|
-|reverse\(\)|Reverses the order of the items of the query\.|
-|shuffle\(\)|Randomizes the order of the items of the query\.|
-|toList\(\)|Executes the query and returns the results as a `List`\.|
-|toArr\(\)|Executes the query and returns the results as an `Array`\.|
-|count\(\) \(\+1 overloads\)|Gets the number of items in the query\.|
-|any\(\) \(\+1 overloads\)|Returns whether the query contains any items\.|
-|first\(\) \(\+1 overloads\)|Gets the first item of the query\. Throws an `Exception` if the query is empty\.|
-|firstOrNull\(\) \(\+1 overloads\)|Gets the first item of the query, or null if the query is empty\.|
-|last\(\) \(\+1 overloads\)|Gets the last item of the query\. Throws an `Exception` if the query is empty\.|
-|lastOrNull\(\) \(\+1 overloads\)|Gets the last item of the query, or null if the query is empty\.|
-|min\(\)|Gets the minimum item of the query\.|
-|max\(\)|Gets the maximum item of the query\.|
-|sum\(\)|Gets the sum of the items of the query\.|
-|average\(\)|Gets the average of the items of the query\.|
-|addExpr\(e\)|Adds an expression to the end of the query chain\. |
-|select\(d\)|Projects each item of the query into a new form\. |
-|where\(d\)|Filters the items of the query by a condition\. |
-|ofType\(type\)|Filters the items of the query, keeping only items of the given type / primitive\. |
-|intersect\(col\)|Keeps only the items that also appear in the given collection\. Each item of the given collection can match only once\. |
-|append\(val?\)|Appends a value to the end of the query\. |
-|appendRange\(range\)|Appends a collection of values to the end of the query\. |
-|orderBy\(d\) \(\+1 overloads\)|Sorts the items of the query in ascending order, using the default comparison\. |
-|groupBy\(keySel\)|Groups the items of the query by a key\. The query then yields `Group` objects\. |
-|contains\(val?\)|Returns whether the query contains the given value\. |
-|indexOf\(val?\)|Gets the index of the first occurrence of the given value in the query, or null if it was not found\. |
-|elementAt\(i\)|Gets the item at the given index\. Throws an `Exception` if the index is out of range\. |
-|elementAtOrNull\(i\)|Gets the item at the given index, or null if the index is out of range\. |
-|join\(range, sel1, sel2, resultSel\)|Correlates the items of the query with the items of another collection, based on matching keys\.    |
-|col|The collection being queried\.|
-|end|A sentinel value returned by expressions when there are no more items\.|
-|expr|The list of query expressions added so far\.|
-|it|The iterator of the source collection, used during execution\.|
-|lastExpr|The last expression in the chain, which is executed to get the next item of the query\.|
+|[func getIterator()](/doc/libraries/linq/Query/funcs/Query.getIterator.md)|Gets an object that can iterate on the results of the query\.|
+|[func reverse()](/doc/libraries/linq/Query/funcs/Query.reverse.md)|Reverses the order of the items of the query\.|
+|[func shuffle()](/doc/libraries/linq/Query/funcs/Query.shuffle.md)|Randomizes the order of the items of the query\.|
+|[func toList()](/doc/libraries/linq/Query/funcs/Query.toList.md)|Executes the query and returns the results as a `List`\.|
+|[func toArr()](/doc/libraries/linq/Query/funcs/Query.toArr.md)|Executes the query and returns the results as an `Array`\.|
+|[func count() (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.count.md)|Gets the number of items in the query\.|
+|[func any() (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.any.md)|Returns whether the query contains any items\.|
+|[func first() (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.first.md)|Gets the first item of the query\. Throws an `Exception` if the query is empty\.|
+|[func firstOrNull() (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.firstOrNull.md)|Gets the first item of the query, or null if the query is empty\.|
+|[func last() (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.last.md)|Gets the last item of the query\. Throws an `Exception` if the query is empty\.|
+|[func lastOrNull() (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.lastOrNull.md)|Gets the last item of the query, or null if the query is empty\.|
+|[func min()](/doc/libraries/linq/Query/funcs/Query.min.md)|Gets the minimum item of the query\.|
+|[func max()](/doc/libraries/linq/Query/funcs/Query.max.md)|Gets the maximum item of the query\.|
+|[func sum()](/doc/libraries/linq/Query/funcs/Query.sum.md)|Gets the sum of the items of the query\.|
+|[func average()](/doc/libraries/linq/Query/funcs/Query.average.md)|Gets the average of the items of the query\.|
+|[func select(d)](/doc/libraries/linq/Query/funcs/Query.select.md)|Projects each item of the query into a new form\. |
+|[func where(d)](/doc/libraries/linq/Query/funcs/Query.where.md)|Filters the items of the query by a condition\. |
+|[func ofType(type)](/doc/libraries/linq/Query/funcs/Query.ofType.md)|Filters the items of the query, keeping only items of the given type / primitive\. |
+|[func intersect(col)](/doc/libraries/linq/Query/funcs/Query.intersect.md)|Keeps only the items that also appear in the given collection\. Each item of the given collection can match only once\. |
+|[func append(val?)](/doc/libraries/linq/Query/funcs/Query.append.md)|Appends a value to the end of the query\. |
+|[func appendRange(range)](/doc/libraries/linq/Query/funcs/Query.appendRange.md)|Appends a collection of values to the end of the query\. |
+|[func orderBy(d) (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.orderBy.md)|Sorts the items of the query in ascending order, using the default comparison\. |
+|[func groupBy(keySel)](/doc/libraries/linq/Query/funcs/Query.groupBy.md)|Groups the items of the query by a key\. The query then yields `Group` objects\. |
+|[func contains(val?)](/doc/libraries/linq/Query/funcs/Query.contains.md)|Returns whether the query contains the given value\. |
+|[func indexOf(val?)](/doc/libraries/linq/Query/funcs/Query.indexOf.md)|Gets the index of the first occurrence of the given value in the query, or null if it was not found\. |
+|[func elementAt(i)](/doc/libraries/linq/Query/funcs/Query.elementAt.md)|Gets the item at the given index\. Throws an `Exception` if the index is out of range\. |
+|[func elementAtOrNull(i)](/doc/libraries/linq/Query/funcs/Query.elementAtOrNull.md)|Gets the item at the given index, or null if the index is out of range\. |
+|[func join(range, sel1, sel2, resultSel)](/doc/libraries/linq/Query/funcs/Query.join.md)|Correlates the items of the query with the items of another collection, based on matching keys\.    |
+|`const col`|The collection being queried\.|
 
 
 ## Static Members:

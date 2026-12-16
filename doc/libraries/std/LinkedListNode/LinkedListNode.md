@@ -5,18 +5,18 @@ Represents a node in a `LinkedList`\.
 
 
 
-## Constructors:
+## [Constructors](/doc/libraries/std/LinkedListNode/funcs/LinkedListNode.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|constructor(this.value?, this.next?)||
+|`constructor(this.value?, this.next?)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|next|The next node in the list, or null if this is the last node\.|
-|value|The value held by the node\.|
+|`var next`|The next node in the list, or null if this is the last node\.|
+|`var value`|The value held by the node\.|
 
 
 ## Static Members:

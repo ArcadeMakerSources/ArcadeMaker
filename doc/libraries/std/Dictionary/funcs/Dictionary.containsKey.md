@@ -1,5 +1,5 @@
 # Dictionary\.containsKey \(Function\)
-**Instance Function Of:** `std::Dictionary`
+**Instance Function Of:** [std::Dictionary](/doc/libraries/std/Dictionary/Dictionary.md)
 
 ### containsKey\(key\)
 Returns whether the dictionary contains the given key\.

@@ -1,5 +1,5 @@
 # Type\.get \(Function\)
-**Static Function Of:** `std::Type`
+**Static Function Of:** [std::Type](/doc/libraries/std/Type/Type.md)
 
 ### get\(obj\)
 Gets the type of the given object\.

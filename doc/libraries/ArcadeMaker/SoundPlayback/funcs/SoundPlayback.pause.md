@@ -1,5 +1,5 @@
 # SoundPlayback\.pause \(Function\)
-**Instance Function Of:** `ArcadeMaker::SoundPlayback`
+**Instance Function Of:** [ArcadeMaker::SoundPlayback](/doc/libraries/ArcadeMaker/SoundPlayback/SoundPlayback.md)
 
 ### pause\(\)
 Pauses the playback\.
