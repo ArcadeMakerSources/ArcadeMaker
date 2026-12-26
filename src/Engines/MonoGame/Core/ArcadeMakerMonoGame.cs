@@ -235,6 +235,7 @@ namespace ArcadeMaker.Engines.MonoGame.Core
             try
             {
                 GameRunner = new GameRunner<ArcadeMakerMonoGame>(this);
+                GameRunner.Setup();
                 GameRunner.Run(invokeInit: false);
             }
             catch (Exception ex)

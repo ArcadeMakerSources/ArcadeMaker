@@ -58,9 +58,31 @@ namespace ArcadeMaker.IDE
             }
 
             // validate no errors
+            if (Debugging.Debug.GameRunning)
+            {
+                MessageBox.Show(
+                    "The game is already running.",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+            if (Debugging.Debug.CurrentlyBuilding) // should stay right before the TryBuild() call
+            {
+                MessageBox.Show(
+                    "Cannot run the game while build is running. Try again in a few moments.",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
             if (!Debugging.Debug.TryBuild())
             {
-                MessageBox.Show("Couldn't run the game: Build Failed.\nSee error list for more details.", "Build Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Couldn't run the game: Build Failed.\nSee error list for more details.",
+                    "Build Failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
                 return;
             }
 
@@ -75,6 +97,7 @@ namespace ArcadeMaker.IDE
             {
                 try
                 {
+                    Debugging.Debug.GameRunning = true;
                     deployer.SetGameDataFileContent(debugPath);
                     deployer.LaunchDebugger();
                 }
@@ -89,6 +112,10 @@ namespace ArcadeMaker.IDE
                     var result = MessageBox.Show("An error occoured while trying to run the game.\n\n" + (debug ? ex.ToString() : ex.Message) + "\n\nDo you want to copy this error message to the clipboard?", "Deployment Error", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
                     if (result == DialogResult.Yes)
                         Global.form1.Invoke(() => Clipboard.SetText(ex.ToString())); // must be on STA thread
+                }
+                finally
+                {
+                    Debugging.Debug.GameRunning = false;
                 }
             }
             else

@@ -487,10 +487,10 @@ public partial class Interpreter
 
     internal PointingOrFuncCall ReadPointingOrFuncCall(bool isOp, WordSpan firstWord = null, bool readValue = false) => ReadPointingOrFuncCall(out bool _, isOp, firstWord, readValue);
 
-    internal PointingOrFuncCall ReadPointingOrFuncCall(out bool isCall, bool isOp, WordSpan firstWord = null, bool readValue = false)
+    internal PointingOrFuncCall ReadPointingOrFuncCall(out bool isCall, bool isOp, WordSpan? firstWord = null, bool readValue = false)
     {
-        PointingOrFuncCall pnt = null, first = null;
-        IVarSystem vs = null;
+        PointingOrFuncCall? pnt = null, first = null;
+        IVarSystem? vs = null;
         while (true)
         {
             // read name
@@ -498,12 +498,12 @@ public partial class Interpreter
             var word = firstWord ?? ReadWord();
             firstWord = null;
             var name = word?.FullText ?? "<<missing name>>";
-            string nsSpec = null;
-            vs ??= word.GetVS();
-            IEnumerable<INamedValue> possibilities = null;
+            string? nsSpec = null;
+            vs ??= word?.GetVS();
+            IEnumerable<INamedValue>? possibilities = null;
             List<IReadingOperation[]> argLists = [];
             int? paramsCounter = null;
-            PointingOrFuncCall newp = null;
+            PointingOrFuncCall? newp = null;
             bool setter = false; // on array index / extern property set, this becomes true meaning the while loop won't continue bc we're converting these to func calls (array.set(...) / extern.pgetset(...)) so without it something like this: "arr[0] = true.next" would pe possible
 
             // if the name is in format "ns::name", read the namespace specifier and the real name

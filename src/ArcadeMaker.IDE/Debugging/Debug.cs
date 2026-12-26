@@ -16,9 +16,15 @@ internal static class Debug
     internal static GameRunner<FutileGame>? GameRunner { get; private set; }
     internal static event EventHandler<HashSet<ProjectError>>? OnDebugBuild;
 
+    internal static bool CurrentlyBuilding { get; private set; } = false;
+    internal static bool GameRunning { get; set; } = false;
 
     internal static bool TryBuild((GameObject? obj, Exp.Spans.DocCommentSpan? doc) extraGameObject = default)
     {
+        if (CurrentlyBuilding || GameRunning)
+            return false;
+        CurrentlyBuilding = true;
+
         HashSet<ProjectError> errors = [];
         try
         {
@@ -69,7 +75,8 @@ internal static class Debug
             }));
 
             Interpreter.ParseDocumentationComments = true; // TODO: delete this one day (we use it for auto-completion items descriptions)
-            GameRunner = new(futileGame, removeEmptyEvents: false, (extraGameObject_class, extraGameObject.doc));
+            GameRunner = new(futileGame);
+            GameRunner.Setup(removeEmptyEvents: false, (extraGameObject_class, extraGameObject.doc));
             Interpreter.ParseDocumentationComments = false;
 
             // catch errors in event scripts
@@ -103,7 +110,7 @@ internal static class Debug
         {
             CatchErrors(ex.Errors.Select(e => new ProjectError(e)));
         }
-        catch (Exception ex) when (false)
+        catch (Exception ex)
         {
             System.Diagnostics.StackTrace stackTrace = new(ex, true);
             System.Diagnostics.StackFrame? frame = stackTrace.GetFrame(0);
@@ -112,6 +119,10 @@ internal static class Debug
             int line = frame?.GetFileLineNumber() ?? 0;
 
             CatchErrors([new("Debugger", $"Uncaught build exception: {ex.Message}.", "[Project Source Code] " + sourceFile, line, [])]);
+        }
+        finally
+        {
+            CurrentlyBuilding = false;
         }
 
         void CatchErrors(params IEnumerable<ProjectError> ex)

@@ -846,7 +846,7 @@ public partial class Interpreter
                         AttributeParamSpan prm;
 
                         // read param type
-                        WordSpan paramType = ReadWord();
+                        WordSpan? paramType = ReadWord();
                         string[] types = ["bool", "char", "number"];
                         Type[] types_ = [typeof(BoolValue), typeof(CharValue), typeof(NumberValue)];
                         int indexOf = Array.IndexOf(types, paramType?.Text);
@@ -859,7 +859,29 @@ public partial class Interpreter
                             // read class name
                             var defName = ReadDefName(paramType);
 
-                            prm = new AttributeParamSpan(defName, ReadWord()?.Text);
+
+                            string? name = ReadWord()?.FullText;
+                            if (name.IsLiterallyValidName()) // extension method, accepts null
+                            {
+                                prm = CreateParam(defName, name);
+                            }
+                            else
+                            {
+                                string err = name is null ?
+                                    "Missing attribute parameter name." :
+                                    $"{name} is not a valid attribute parameter name.";
+                                Error(err, textSpan);
+                                prm = CreateParam(defName, "<<invalid-attr-param-name>>");
+                            }
+
+                            static AttributeParamSpan CreateParam(DefNameSpan defName, string name)
+                            {
+                                if (defName is null) // an error should already be logged, just create a param so we
+                                                     // can continue in our life
+                                    return new(typeof(BoolValue), name);
+
+                                return new AttributeParamSpan(defName, name);
+                            }
                         }
 
                         prms.Add(prm);
@@ -874,6 +896,7 @@ public partial class Interpreter
                                 Error($"Unexpected end of code in attribute '{defnm}' declaration.");
                             else
                                 Error($"Unexpected span in attribute defination ('{next.FullText}').");
+                            break;
                         }
                     }
                 }

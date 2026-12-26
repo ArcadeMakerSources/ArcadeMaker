@@ -5,6 +5,7 @@ using Exp.Analysis;
 using Exp.Spans;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Text;
 
 namespace ArcadeMaker.IDE.Forms.Editors.Script;
@@ -39,10 +40,15 @@ class AutoCompleteProvider
     {
         _usings.Clear();
         _usings.AddRange(ArcadeMaker.Core.ExpSrc.ExpSrc.GlobalUsings);
-        _usings.AddRange(ScriptDocument.FromCode(_doc.Spans.ToArray(), "futile").Usings);
+        ScriptDocument doc = ScriptDocument.FromCode(_doc.Spans.ToArray(), "futile");
+        if (doc.Namespace is not null)
+            _usings.Add(doc.Namespace);
+        else
+            _usings.Add(ExpSrc.GameNamespace);
+        _usings.AddRange(doc.Usings);
     }
 
-    public IEnumerable<AutoCompleteSuggestion> GetSuggestions(int cursor, Interpreter interpreter)
+    public IEnumerable<AutoCompleteSuggestion> GetSuggestions(int cursor, InterpreterState interpreter)
     {
         TextSpan[] spans = _doc.Spans.ToArray();
         IEnumerable<AutoCompleteSuggestion> suggestions = [];
@@ -76,10 +82,10 @@ class AutoCompleteProvider
             // arg list
             else if (span is { type: SpanType.Brace, text: ")" })
             {
-                if (ReadArgList(spanIndex, out int openerIndex) is { } ls)
-                    exprSpans.InsertRange(0, ls);
-                else
+                if (prevWasWord || ReadArgList(spanIndex, out int openerIndex) is not { } ls)
                     break;
+                else
+                    exprSpans.InsertRange(0, ls);
                 spanIndex = openerIndex;
                 continue;
             }
@@ -179,7 +185,7 @@ class AutoCompleteProvider
         return exprSpans;
     }
 
-    private IEnumerable<AutoCompleteSuggestion> FindAllPossibilities(List<TextSpan> expr, Interpreter interpreter)
+    private IEnumerable<AutoCompleteSuggestion> FindAllPossibilities(List<TextSpan> expr, InterpreterState interpreter)
     {
         if (expr.Count == 0)
             return GetSuggestionsForEmptyExpr(interpreter);
@@ -190,7 +196,7 @@ class AutoCompleteProvider
         if (expr.Count == 2 && expr[0] is { type: SpanType.Normal } nsSpec && expr[1] is { type: SpanType.DotCom, text: NamespaceSpecificationSpan.Symbol_Const })
         {
             bool isEngineNs = nsSpec.text == ExpSrc.EngineNamespace;
-            var q = DiscludeFuncOverloads(interpreter.definations.DiscludeInternalsAndPrivates().Where(d => d.Namespace == nsSpec.text), d => false, out var funcs, isEngineNs, false)
+            var q = DiscludeFuncOverloads(interpreter.Definations.DiscludeInternalsAndPrivates().Where(d => d.Namespace == nsSpec.text), d => false, out var funcs, isEngineNs, false)
                 .Select(DefToSug).AppendRange(funcs);
             return q;
         }
@@ -211,7 +217,7 @@ class AutoCompleteProvider
             }
             
             // prepare the query
-            IEnumerable<ClassDefSpan> classes = interpreter.definations
+            IEnumerable<ClassDefSpan> classes = interpreter.Definations
                 .OfType<ClassDefSpan>()
                 .DiscludeInternalsAndPrivates();
             if (nsFilter is not null)
@@ -220,7 +226,10 @@ class AutoCompleteProvider
                 .SelectMany(cls => cls.Funcs.OfType<ConstructorDefSpan>().Where(ctor => !ctor.Static))
                 .DiscludeInternalsAndPrivates();
 
-            return GetOverloadsWithFewestParams(ctors, insertNs: ctor => nsFilter is null && ctor.Def?.Namespace is { } ns && !_usings.Contains(ns));
+            var sugs = GetOverloadsWithFewestParams(ctors, insertNs: ctor => nsFilter is null && ctor.Def?.Namespace is { } ns && !_usings.Contains(ns));
+            if (nsFilter is null)
+                sugs = sugs.AppendRange(GetNamespacesSuggestions(interpreter));
+            return sugs;
         }
         else if (expr[0] is { type: SpanType.Tag })
         {
@@ -231,7 +240,7 @@ class AutoCompleteProvider
                 return [];
 
             IEnumerable<AttributeDefSpan> src =
-                interpreter.definations.OfType<AttributeDefSpan>().DiscludeInternalsAndPrivates();
+                interpreter.Definations.OfType<AttributeDefSpan>().DiscludeInternalsAndPrivates();
 
             if (nsFilter is not null)
                 src = src.Where(a => a.Namespace == nsFilter);
@@ -290,28 +299,27 @@ class AutoCompleteProvider
     }
 
 
-    private IEnumerable<AutoCompleteSuggestion> GetSuggestionsForEmptyExpr(Interpreter interpreter)
+    private IEnumerable<AutoCompleteSuggestion> GetSuggestionsForEmptyExpr(InterpreterState interpreter)
     {
         return
             // all namespaces
-            interpreter.AllNamespaces
-            .Select(ns => new AutoCompleteSuggestion("", ns) { Description = NamespaceWordSpan.Keyword + ' ' + ns })
+            GetNamespacesSuggestions(interpreter)
 
             // all definitions
-            .AppendRange(DiscludeFuncOverloads(interpreter.definations.DiscludeInternalsAndPrivates(), InsertNs, out var funcs, engineStatics: true, engineNonStatics: _gameObject is not null)
+            .AppendRange(DiscludeFuncOverloads(interpreter.Definations.DiscludeInternalsAndPrivates(), InsertNs, out var funcs, engineStatics: true, engineNonStatics: _gameObject is not null)
             .Select(d => DefToSug(d, InsertNs(d))))
             .AppendRange(funcs)
 
             // all keywords
-            .AppendRange(Filter.Keywords.Select(kw => new AutoCompleteSuggestion("keyword", kw)
-            { DisplayTextColor = AutoCompleteSuggestion.Colors.Keyword}));
+            .AppendRange(Filter.Keywords.Select(kw => new AutoCompleteSuggestion("", kw)
+            { DisplayTextColor = AutoCompleteSuggestion.Colors.Keyword, Description = $"{kw} keyword" }));
 
 
         bool InsertNs(IDefination d) => d.Namespace is not null && !_usings.Contains(d.Namespace);
     }
 
 
-    private IEnumerable<AutoCompleteSuggestion> GetSuggestionsForExpr(List<TextSpan> expr, Interpreter interpreter)
+    private IEnumerable<AutoCompleteSuggestion> GetSuggestionsForExpr(List<TextSpan> expr, InterpreterState interpreter)
     {
         int cursor = 0;
 
@@ -347,7 +355,7 @@ class AutoCompleteProvider
                 // if it's a top level func, set the source to all top level funcs.
                 IEnumerable<IDefination> possibleDefs = nsFilter is null ?
                         GetUsedDefsByName(nextName, interpreter) :
-                        interpreter.definations.Where(d => d.Namespace == nsFilter && d.Name == nextName);
+                        interpreter.Definations.Where(d => d.Namespace == nsFilter && d.Name == nextName);
                 if (!thereIsArgList)
                 {
                     if (possibleDefs.Count() == 1 && possibleDefs.First() is ClassDefSpan cls)
@@ -440,9 +448,9 @@ class AutoCompleteProvider
             .AppendRange(cls.Funcs.Where(f => f.Static == statics && f is not ConstructorDefSpan)).DiscludeInternalsAndPrivates();
     }
 
-    private IEnumerable<IDefination> GetUsedDefs(Interpreter interpreter) =>
-        interpreter.definations.DiscludeInternalsAndPrivates().Where(d => d.Namespace is null || _usings.Contains(d.Namespace));
-    private IEnumerable<IDefination> GetUsedDefsByName(string name, Interpreter interpreter) =>
+    private IEnumerable<IDefination> GetUsedDefs(InterpreterState interpreter) =>
+        interpreter.Definations.DiscludeInternalsAndPrivates().Where(d => d.Namespace is null || _usings.Contains(d.Namespace));
+    private IEnumerable<IDefination> GetUsedDefsByName(string name, InterpreterState interpreter) =>
         GetUsedDefs(interpreter).Where(d => d.Name == name);
         
     private static int GetSpanIndex(TextSpan[] spans, int cursor)
@@ -457,6 +465,10 @@ class AutoCompleteProvider
         }
         return spanIndex;
     }
+
+    private static IEnumerable<AutoCompleteSuggestion> GetNamespacesSuggestions(InterpreterState interpreter) =>
+        interpreter.AllNamespaces.Select(ns => new AutoCompleteSuggestion("", ns)
+        { Description = NamespaceWordSpan.Keyword + " " + ns });
 
     private static AutoCompleteSuggestion DefToSug(IDefination def) => DefToSug(def, false);
 
@@ -618,5 +630,18 @@ class AutoCompleteProvider
             sb.Append("\n\n").Append(sum);
 
         return sb;
+    }
+}
+
+readonly struct InterpreterState
+{
+    public ImmutableArray<IDefination> Definations { get; }
+
+    public ImmutableHashSet<string> AllNamespaces { get; }
+
+    public InterpreterState(Interpreter interpreter)
+    {
+        Definations = [.. interpreter.definations];
+        AllNamespaces = [.. interpreter.AllNamespaces];
     }
 }

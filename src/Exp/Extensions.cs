@@ -2,6 +2,7 @@ using Exp.Operations;
 using Exp.Spans;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
@@ -358,7 +359,7 @@ public static class Extensions
         throw new ArgumentException($"Argument {index} must be of type {typeof(T).FullName}.");
     }
 
-    public static bool IsLiterallyValidName(this string? name, bool ignoreKeywords = false)
+    public static bool IsLiterallyValidName([NotNullWhen(true)] this string? name, bool ignoreKeywords = false)
     {
         static bool IsAbcOr_(char c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c == '_');
 

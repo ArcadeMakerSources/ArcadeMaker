@@ -162,7 +162,6 @@ namespace ArcadeMaker.IDE
 #else
                     false;
 #endif
-#pragma warning disable CS8360 // Filter expression is a constant 'false'. 
                 try
                 {
                     TextSpan? currSpan = scriptBox.GetSpanByCharIndex(scriptBox.SelectionStart - 1);
@@ -192,8 +191,11 @@ namespace ArcadeMaker.IDE
                         }
                     }
                 }
-                catch when (!DEBUG) { }
-#pragma warning restore CS8360 // Filter expression is a constant 'false'. 
+                catch (System.Exception ex)
+                {
+                    _ = ex;
+                    System.Diagnostics.Debug.Assert(!DEBUG);
+                }
             }
         }
 
@@ -208,7 +210,7 @@ namespace ArcadeMaker.IDE
             if (Debug.GameRunner is null)
                 return;
 
-            _lastSuggestions = _autoComplete.GetSuggestions(currSpan?.DocumentLocation + 1 ?? 0, Debug.GameRunner.Interpreter);
+            _lastSuggestions = _autoComplete.GetSuggestions(currSpan?.DocumentLocation + 1 ?? 0, new(Debug.GameRunner.Interpreter));
         }
 
         private void ShowSuggestions(TextSpan? triggerSpan)
