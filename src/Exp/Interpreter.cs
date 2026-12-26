@@ -74,6 +74,7 @@ namespace Exp
         public string Name { get; }
         public Overload[] Overloads { get; }
         public string? Namespace { get; }
+        public ExpTypeInfo? ReturnType { get; init; }
 
         public record Overload(string? Summary, KeyValuePair<(string name, bool nullable), string?>[] ParamsAndSummaries);
 
@@ -131,7 +132,7 @@ namespace Exp
                 {
                     @params[i++] = new(param.Key.name, !param.Key.nullable);
                 }
-                FuncDefSpan invoker = new(fn.Name, @params, [], def) { Namespace = fn.Namespace, Static = statc };
+                FuncDefSpan invoker = new(fn.Name, @params, [], def) { Namespace = fn.Namespace, Static = statc, ProvenType = fn.ReturnType };
                 invoker.Operations = [new ReturnStatement(invoker, new ExternFuncInvocationOperation(invoker, fn), null)];
                 if (def == null)
                     definations.Add(invoker);
@@ -255,7 +256,7 @@ namespace Exp
             void OperateFunc(FuncDefSpan func)
             {
                 func.Operations ??= ReadOperations(func.InnerSource, func);
-                func.ProvenType = Analysis.FuncAnalysis.TryProvingReturnType(func);
+                func.ProvenType ??= Analysis.FuncAnalysis.TryProvingReturnType(func);
             }
             definations.Except(defsToImport).OfType<FuncDefSpan>().ForEach(OperateFunc);
 

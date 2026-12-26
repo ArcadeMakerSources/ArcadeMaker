@@ -1,4 +1,5 @@
 ﻿using ArcadeMaker.Core.ExpSrc;
+using ArcadeMaker.Core.Models;
 using ArcadeMaker.IDE.Items;
 using Exp;
 using Exp.Analysis;
@@ -29,6 +30,7 @@ class AutoCompleteProvider
             .Where(extrn => extrn is ExternEngineProperty or ExternEngineFunc { Static: false })
             .Select(extrn => new AutoCompleteSuggestion(extrn)).ToArray()
     ];
+    private readonly ObjectModel _gameObjectModel = new("GameObject", null, [], []);
 
     public AutoCompleteProvider(SpansTextBox2 document, GameObject? gameObject)
     {
@@ -395,6 +397,12 @@ class AutoCompleteProvider
             {
                 source = GetSourceFromClass(type.Def, statics: false);
                 srcCls = type.Def;
+            }
+            else if (member.ProvenType == ExpSrc.GameObjectTypeInfo)
+            {
+                ClassDefSpan cls = _gameObjectModel.Class;
+                source = GetSourceFromClass(cls, statics: false);
+                srcCls = cls;
             }
             else
             {

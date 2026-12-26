@@ -21,6 +21,7 @@ namespace ArcadeMaker.Core.ExpSrc
 
         public static HashSet<string> GlobalUsings { get; } = ["std", EngineNamespace];
 
+        public static ExpTypeInfo GameObjectTypeInfo { get; } = new();
 
         internal static void CreatePropertiesInitializers<T>(GameRunner<T> runner) where T : IGame
         {
@@ -170,12 +171,7 @@ namespace ArcadeMaker.Core.ExpSrc
                     
                     if (attr != null)
                     {
-                        string? summary =
-#if DEBUG
-                        XmlDocReader.GetMethodSummary(methodInfo);
-#else
-                        null;
-#endif
+                        string? summary = XmlDocReader.GetMethodSummary(methodInfo);
 
                         int[] overloadsPrmsCounts = attr.ParamsCounts;
                         if (overloadsPrmsCounts.Length == 0)
@@ -195,15 +191,32 @@ namespace ArcadeMaker.Core.ExpSrc
                             overloads[i] = new(summary, prms);
                         }
 
+                        ExpTypeInfo? retType = null;
+                        if (attr.ReturnType == EngineFuncAttribute.GameObjectReturnTypeName)
+                            retType = GameObjectTypeInfo;
+                        else if (attr.ReturnType is not null)
+                        {
+                            string? ns = null;
+                            string[] splitted = attr.ReturnType.Split(NamespaceSpecificationSpan.Symbol_Const);
+                            if (splitted.Length <= 2 && splitted.Length > 0)
+                            {
+                                if (splitted.Length == 2)
+                                    ns = splitted[0];
+                                var cls = runner.Interpreter.GetDef<ClassDefSpan>(ns, splitted.Last());
+                                if (cls is not null)
+                                    retType = new ObjectReturnValue(cls);
+                            }
+                        }
+
                         // create Func<...> from methodInfo
                         var invoker = (Func<Exp.Instance?, IValue?[], IValue?>)Delegate.CreateDelegate(typeof(Func<Exp.Instance?, IValue?[], IValue?>), instance, methodInfo);
                         string invokerName = attr.CustomName ?? methodInfo.Name.StartWithLowerCase();
 
                         // add to interpreter
                         if (attr.IsNonStaticFuncOfGameObjects)
-                            objClasses.ForEach(objCls => runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName), objCls));
+                            objClasses.ForEach(objCls => runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName) { ReturnType = retType }, objCls));
                         else
-                            runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName, EngineNamespace));
+                            runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName, EngineNamespace) { ReturnType = retType });
                     }
                 }
             }
@@ -212,8 +225,12 @@ namespace ArcadeMaker.Core.ExpSrc
             AddMarkedFuncs(null, typeof(Formulas));
 
             // manually add non-static functions that cannot be marked with [EngineFunc]
-            runner.Interpreter.AddExternFunc(new(runner.Game.PauseSound, [new("Pauses the playback.", [])], "pause"), SoundPlaybackInstance.Class);
-            runner.Interpreter.AddExternFunc(new(runner.Game.ResumeSound, [new("Resumes the playback.", [])], "resume"), SoundPlaybackInstance.Class);
+            if (!SoundPlaybackInstance.PauseAndResumeFuncsWereAddedToClass)
+            {
+                SoundPlaybackInstance.PauseAndResumeFuncsWereAddedToClass = true;
+                runner.Interpreter.AddExternFunc(new(runner.Game.PauseSound, [new("Pauses the playback.", [])], "pause"), SoundPlaybackInstance.Class);
+                runner.Interpreter.AddExternFunc(new(runner.Game.ResumeSound, [new("Resumes the playback.", [])], "resume"), SoundPlaybackInstance.Class);
+            }
 
             // add "all()" functions and "i" / "first" getters
             foreach (var cls in objClasses)

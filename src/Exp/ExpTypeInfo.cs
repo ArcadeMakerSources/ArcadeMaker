@@ -11,7 +11,7 @@ public class ExpTypeInfo
     public static ExpTypeInfo Number { get; } = new();
     public static ExpTypeInfo FuncPntr { get; } = new();
 
-    protected ExpTypeInfo() { }
+    public ExpTypeInfo() { }
 }
 
 public sealed class ObjectReturnValue : ExpTypeInfo

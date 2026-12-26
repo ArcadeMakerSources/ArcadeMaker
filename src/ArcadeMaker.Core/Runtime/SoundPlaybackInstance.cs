@@ -29,10 +29,13 @@ public abstract class SoundPlaybackInstance<T> : Exp.Instance
 
 public static class SoundPlaybackInstance
 {
+    public const string CLASS_NAME = "SoundPlayback";
     public const string VolumePName = "volume";
     public const string PanPName    = "pan";
     public const string PitchPName  = "pitch";
-    public static ClassDefSpan Class { get; } = new("SoundPlayback", [
+
+    public static bool PauseAndResumeFuncsWereAddedToClass { get; set; }
+    public static ClassDefSpan Class { get; } = new(CLASS_NAME, [
         new(null, false, VolumePName, false),
         new(null, false, PanPName,    false),
         new(null, false, PitchPName,  false)
