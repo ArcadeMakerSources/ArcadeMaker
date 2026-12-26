@@ -1,7 +1,7 @@
 # string \(class\)
 **Namespace:** `std`
 
-Represents text as a read\-only sequence of UTF\-16 units\.
+Represents text as a read\-only sequence of UTF\-16 code units\.
 
 
 ## [Constructors](/doc/libraries/std/string/funcs/string.constructor.md):

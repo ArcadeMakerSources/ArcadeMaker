@@ -13,6 +13,10 @@ namespace ArcadeMaker.Core;
 
 public partial interface IGame
 {
+    private const string ReturnType_GameObject = EngineFuncAttribute.GameObjectReturnTypeName;
+    private const string ReturnType_Array = "std::Array";
+    private const string ReturnType_String = "std::String";
+
     /// <summary>
     /// Writes a value to the debug output.
     /// </summary>
@@ -70,7 +74,7 @@ public partial interface IGame
     /// <param name="_">(Unused).</param>
     /// <param name="args">(Unused).</param>
     /// <returns>An <see cref="Exp.Instance"/> which its <see cref="Exp.Instance.ArrayValues"/> property contains all of the currently pressed keys.</returns>
-    [EngineFunc]
+    [EngineFunc(ReturnType = ReturnType_Array)]
     ArrayInstance GetPressedKeys(Exp.Instance? _, IValue?[] args);
 
     /// <summary>
@@ -201,7 +205,7 @@ public partial interface IGame
     /// <param name="_">(Unused).</param>
     /// <param name="args">([inRoom]).</param>
     /// <returns></returns>
-    [EngineFunc(0, 1)]
+    [EngineFunc(0, 1, ReturnType = ReturnType_Array)]
     [Param("inRoom", ParamType.Bool, "Whether the positions should be relative to the room transformation rather than the game window. Default is false.", Optional = true)]
     ArrayInstance GetTouchCollection(Exp.Instance? _, IValue?[] args);
 
@@ -294,7 +298,7 @@ public partial interface IGame
     /// <param name="expinst">The calling runtime instance.</param>
     /// <param name="args">Arguments where args[0] and args[1] are the target X and Y coordinates and args[2] is the type to search for.</param>
     /// <returns>The first instance found that collides at the specified position, or null if none found.</returns>
-    [EngineFunc(2, 3, 4, IsNonStaticFuncOfGameObjects = true)]
+    [EngineFunc(2, 3, 4, IsNonStaticFuncOfGameObjects = true, ReturnType = ReturnType_GameObject)]
     [Param("x", ParamType.Number, "Position x.")]
     [Param("y", ParamType.Number, "Position y.")]
     [Param("type", ParamType.Type, "The object type to check for collision with.", Optional = true)]
@@ -383,7 +387,7 @@ public partial interface IGame
     /// <param name="_"></param>
     /// <param name="args">(pointX, pointY, type (null for any)).</param>
     /// <returns>The nearest instance, or <c>null</c> if there is no any instance in the room.</returns>
-    [EngineFunc(2, 3, 4)]
+    [EngineFunc(2, 3, 4, ReturnType = ReturnType_GameObject)]
     [Param("x", ParamType.Number, "Position x.")]
     [Param("y", ParamType.Number, "Position y.")]
     [Param("type", ParamType.Number, "The type to get its nearest instance.", Optional = true)]
@@ -415,7 +419,7 @@ public partial interface IGame
     /// <param name="_"></param>
     /// <param name="args">(pointX, pointY, type (null for any)).</param>
     /// <returns>The furthest instance, or <c>null</c> if there is no any instance in the room.</returns>
-    [EngineFunc(2, 3, 4)]
+    [EngineFunc(2, 3, 4, ReturnType = ReturnType_GameObject)]
     [Param("x", ParamType.Number, "Position x.")]
     [Param("y", ParamType.Number, "Position y.")]
     [Param("type", ParamType.Number, "The type to get its furthest instance.", Optional = true)]
@@ -505,7 +509,7 @@ public partial interface IGame
     /// <summary>
     /// Gets the text currently stored in the system clipboard, or null if the clipboard holds no text.
     /// </summary>
-    [EngineFunc]
+    [EngineFunc(ReturnType = ReturnType_String)]
     IValue? GetClipboardText(Exp.Instance? _, IValue?[] args);
 
     /// <summary>
@@ -825,7 +829,7 @@ public partial interface IGame
     /// <param name="_">The calling EXP instance (unused).</param>
     /// <param name="args">[soundId, [looping], [volume], [pan], [pitch]].</param>
     /// <returns>A <see cref="Runtime.SoundPlaybackInstance{T}"/> instance can be used to control the playback.</returns>
-    [EngineFunc(1, 2, 3, 4, 5)]
+    [EngineFunc(1, 2, 3, 4, 5, ReturnType = $"{ExpSrc.ExpSrc.EngineNamespace}::{SoundPlaybackInstance.CLASS_NAME}")]
     [Param("soundID", ParamType.Number, "The ID of the sound to play. Use 'Sounds' enum for that, e.g. Sounds.SndShooting.")]
     [Param("looping", ParamType.Number, "Indicates whether the playback should automatically restart after it's finished.", Optional = true)]
     [Param("volume", ParamType.Number, "The volume to play in.", Optional = true)]

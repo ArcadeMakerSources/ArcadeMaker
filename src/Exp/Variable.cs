@@ -120,12 +120,13 @@ class ExternPropertyVar : Variable
     }
 }
 
-class ClassStaticVar : Variable, IClassMember, IExpItem
+public class ClassStaticVar : Variable, IClassMember, IExpItem
 {
     public static new string ItemName { get; } = "class static variable";
     public List<Span[]> TagsCode { get; set; }
     public List<Instance> AttrInfo { get; set; } = [];
     public ClassDefSpan Def { get; set; }
+    public ExpTypeInfo? ProvenType => null;
     internal Span[] InitValueCode { get; set; }
 
     internal ClassStaticVar(string name, IValue value, ClassDefSpan def, Span settingSpan, bool prvt = false, bool cons = false) : base(name, value, settingSpan, prvt, cons) { this.Def = def; }

@@ -2,6 +2,7 @@ using Exp.Operations;
 using Exp.Spans;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
@@ -134,15 +135,36 @@ public static class Extensions
             hs.Add(x);
     }
 
+    /// <summary>
+    /// Streams the values from <paramref name="collection"/> one by one, and
+    /// then streams the values from <paramref name="range"/> one by one.
+    /// </summary>
     public static IEnumerable<T> AppendRange<T>(this IEnumerable<T> collection, IEnumerable<T> range)
     {
         ArgumentNullException.ThrowIfNull(collection);
         ArgumentNullException.ThrowIfNull(range);
 
-        foreach (var x in range)
-            collection = collection.Append(x);
+        foreach (T x in collection)
+            yield return x;
 
-        return collection;
+        foreach (T x in range)
+            yield return x;
+    }
+
+    /// <summary>
+    /// Streams the values from <paramref name="range"/> one by one, and
+    /// then streams the values from <paramref name="collection"/> one by one.
+    /// </summary>
+    public static IEnumerable<T> PrependRange<T>(this IEnumerable<T> collection, IEnumerable<T> range)
+    {
+        ArgumentNullException.ThrowIfNull(collection);
+        ArgumentNullException.ThrowIfNull(range);
+
+        foreach (T x in range)
+            yield return x;
+
+        foreach (T x in collection)
+            yield return x;
     }
 
     public static void ForEach<T>(this IEnumerable<T> collection, Action<T> action)
@@ -305,6 +327,12 @@ public static class Extensions
 
     public static bool HasTag(this ICanSetAttr item, AttributeDefSpan attr) => item.HasTag(attr, out var _);
 
+    public static IEnumerable<T> DiscludeInternalsAndPrivates<T>(this IEnumerable<T> src) => // where T : ICanSetAttr =>
+        src.Where(v =>
+            (v as ICanSetAttr)?.HasTag(AttributeDefSpan.InternalAttr) is not true &&
+            (v as IClassMember)?.Private is not true
+        );
+
     public static string ReadLib(string fileNameWithoutExt)
     {
         var assembly = Assembly.GetExecutingAssembly();
@@ -331,7 +359,7 @@ public static class Extensions
         throw new ArgumentException($"Argument {index} must be of type {typeof(T).FullName}.");
     }
 
-    public static bool IsLiterallyValidName(this string? name, bool ignoreKeywords = false)
+    public static bool IsLiterallyValidName([NotNullWhen(true)] this string? name, bool ignoreKeywords = false)
     {
         static bool IsAbcOr_(char c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c == '_');
 

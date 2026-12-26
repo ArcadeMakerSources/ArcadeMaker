@@ -61,7 +61,14 @@ public partial class Interpreter
                             Error("Init code of a for loop can only contain 1 operation.");
                         if (step.Length >= 2)
                             Error("Step code of a for loop can only contain 1 operation.");
-
+                        ErrIfInvalidOp(init.FirstOrDefault(), "init statement");
+                        ErrIfInvalidOp(step.FirstOrDefault(), "iteration statement");
+                        void ErrIfInvalidOp(IOperation? op, string name)
+                        {
+                            if (op is null) return;
+                            if (!(op is PointingOrFuncCall or VariablesDeclaration or Assignment))
+                                Error("Only function call or variable assignment is allowed as the " + name + " of a for loop.", @for);
+                        }
                         operation = new ForStatement(@for, init.FirstOrNull(), ReadReadingOperation(@for.Condition), step.FirstOrNull(), ReadOperations(@for.InnerSource, @for), counter);
                     }
                     else if (loop is ForEachLoopSpan fe)
@@ -172,10 +179,15 @@ public partial class Interpreter
                     Dictionary<string, IReadingOperation> decs = [];
                     while (true)
                     {
-                        string name = ReadWord().Text;
-                        ValidateLocalNameLegallity(name, vs);
+                        string? name = ReadWord()?.Text;
+                        ValidateLocalNameLegallity(name, vs, errLocMark: word);
+                        if (name is null)
+                        {
+                            operation = Operation.Error;
+                            goto GetOutOfCaseVarDec;
+                        }
                         var next = Spoiler();
-                        IReadingOperation val = null;
+                        IReadingOperation? val = null;
                         if (next is SetSymbolSpan)
                         {
                             ReadSpan();
@@ -203,6 +215,7 @@ public partial class Interpreter
                     }
 
                     operation = new VariablesDeclaration(vars);
+                GetOutOfCaseVarDec:;
                 }
                 else if (word is PrintWordSpan)
                 {
@@ -217,6 +230,9 @@ public partial class Interpreter
 
                     // this way we get FuncPntr with Instance property set:
                     PointingOrFuncCall funcPntrReader = GetPointingOrFuncCallForLocalFunc(func);
+
+                    if (func.Container is not null)
+                        FindParentContext<FuncDefSpan>(func.Container)?.LocalFuncs.Add(func);
 
                     // functions are created with Static = true by default
                     if (func.IsDeclaredInsideInstanceFunc(out var _))

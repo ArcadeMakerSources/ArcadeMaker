@@ -4,6 +4,7 @@ using ArcadeMaker.Core.Models;
 using ArcadeMaker.Core.Runtime;
 using ArcadeMaker.IDE.Items;
 using Exp;
+using Exp.Spans;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,8 +15,16 @@ internal static class Debug
 {
     internal static GameRunner<FutileGame>? GameRunner { get; private set; }
     internal static event EventHandler<HashSet<ProjectError>>? OnDebugBuild;
+
+    internal static bool CurrentlyBuilding { get; private set; } = false;
+    internal static bool GameRunning { get; set; } = false;
+
     internal static bool TryBuild((GameObject? obj, Exp.Spans.DocCommentSpan? doc) extraGameObject = default)
     {
+        if (CurrentlyBuilding || GameRunning)
+            return false;
+        CurrentlyBuilding = true;
+
         HashSet<ProjectError> errors = [];
         try
         {
@@ -65,7 +74,10 @@ internal static class Debug
                 return new RoomModel(r.name, "", 0, 0, default, new([.. roomInsts]));
             }));
 
-            GameRunner = new(futileGame, removeEmptyEvents: false, (extraGameObject_class, extraGameObject.doc));
+            Interpreter.ParseDocumentationComments = true; // TODO: delete this one day (we use it for auto-completion items descriptions)
+            GameRunner = new(futileGame);
+            GameRunner.Setup(removeEmptyEvents: false, (extraGameObject_class, extraGameObject.doc));
+            Interpreter.ParseDocumentationComments = false;
 
             // catch errors in event scripts
             futileGame.Objects.ForEach(model =>
@@ -96,7 +108,7 @@ internal static class Debug
         }
         catch (BuildFailureException ex)
         {
-            CatchErrors(ex.Errors.Map(e => new ProjectError(e)));
+            CatchErrors(ex.Errors.Select(e => new ProjectError(e)));
         }
         catch (Exception ex)
         {
@@ -107,6 +119,10 @@ internal static class Debug
             int line = frame?.GetFileLineNumber() ?? 0;
 
             CatchErrors([new("Debugger", $"Uncaught build exception: {ex.Message}.", "[Project Source Code] " + sourceFile, line, [])]);
+        }
+        finally
+        {
+            CurrentlyBuilding = false;
         }
 
         void CatchErrors(params IEnumerable<ProjectError> ex)

@@ -13,7 +13,7 @@ class OverridesAttribute(string? ns, string? cls, string? func = null) : Attribu
     public string? Class => cls;
     public string? Func { get => func; private set => func = value; }
 
-    internal static void ApplyForAll(Interpreter interpreter)
+    internal static void ApplyForAll(Interpreter interpreter, IEnumerable<IDefination> defsToIgnore)
     {
         // find all C# methods with [Overrides] tag
         foreach (Type type in typeof(OverridesAttribute).Assembly.GetTypes())
@@ -32,10 +32,19 @@ class OverridesAttribute(string? ns, string? cls, string? func = null) : Attribu
 
                     if (!matchFuncs.Any())
                     {
+                        // search in "defsToIgnore"
+                        bool foundInDefsToIgnore = false;
+                        foundInDefsToIgnore =
+                            defsToIgnore.OfType<FuncDefSpan>().Any(f => IsMatch(f, attr)) ||
+                            defsToIgnore.OfType<ClassDefSpan>().Any(c => c.Funcs.Any(f => IsMatch(f, attr)));
+
                         // if no matching exp func found, make a build-time error
-                        string msg = $"Method {type.FullName}.{method.Name} is marked with [Overrides] but no matching Exp function found ";
-                        msg += $"(Namespace: {attr.Namespace ?? "<NONE>"}, Class: {attr.Class ?? "<NONE>"}, Function: {attr.Func}).";
-                        interpreter.Error(msg);
+                        if (!foundInDefsToIgnore)
+                        {
+                            string msg = $"Method {type.FullName}.{method.Name} is marked with [Overrides] but no matching Exp function found ";
+                            msg += $"(Namespace: {attr.Namespace ?? "<NONE>"}, Class: {attr.Class ?? "<NONE>"}, Function: {attr.Func}).";
+                            interpreter.Error(msg);
+                        }
                     }
                     else
                     {

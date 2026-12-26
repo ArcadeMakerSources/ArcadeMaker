@@ -176,7 +176,7 @@ class CountSpan : Span
 
 class EllipsisSpan() : Span(Symbol), ISymbol { public static string Symbol => "..."; }
 
-class NamespaceWordSpan : WordSpan, IKeyword
+public class NamespaceWordSpan : WordSpan, IKeyword
 {
     public static string Keyword => "namespace";
     internal string Namespace { get; }
@@ -198,9 +198,10 @@ class UsingWordSpan : WordSpan, IKeyword
     internal override string FullText => $"{Keyword} {Namespace}";
 }
 
-class ExternClassDefSpan : WordSpan, IDefination, IKeyword, IExpItem
+public class ExternClassDefSpan : WordSpan, IDefination, IKeyword, IExpItem
 {
-    public static string Keyword => "extern";
+    public const string Keyword_Const = "extern";
+    public static string Keyword => Keyword_Const;
     public static string ItemName { get; } = "extern class";
     public string Name => RefName;
     public string Namespace { get; set; }
@@ -210,12 +211,14 @@ class ExternClassDefSpan : WordSpan, IDefination, IKeyword, IExpItem
     internal ConstructorInfo[] Constructors { get; }
     internal PropertyInfo[] Props { get; }
     public bool IsEnum { get; }
+    public bool IsInterface { get; }
     public Dictionary<string, IValue> EnumValues { get; } = [];
     internal ExternClassDefSpan(string refName, Type type) : base(Keyword)
     {
         this.RefName = refName;
         this.Type = type;
         this.IsEnum = type.IsEnum;
+        this.IsInterface = type.IsInterface;
 
         if (IsEnum)
         {
@@ -310,7 +313,8 @@ class TypeOfSpan : WordSpan
 
 public class NamespaceSpecificationSpan : WordSpan, ISymbol
 {
-    public static string Symbol { get; } = "::";
+    public const string Symbol_Const = "::";
+    public static string Symbol => Symbol_Const;
     internal NamespaceSpecificationSpan() : base(Symbol) { }
 }
 
@@ -1151,9 +1155,11 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
     internal bool Return { get; set; } = false;
     internal IValue? Returns { get; set; }
     internal bool SpanItselfIsReadedAsValue { get; set; }
+    internal List<FuncDefSpan> LocalFuncs { get; } = [];
 
-    internal ClassDefSpan DefinedAt { get; }
-    public ClassDefSpan Def => DefinedAt;
+    internal ClassDefSpan? DefinedAt { get; }
+    public ClassDefSpan? Def => DefinedAt;
+    public ExpTypeInfo? ProvenType { get; internal set; }
 
     public string TypeName => ItemName;
 
@@ -1259,7 +1265,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
     }
 
     string IDefination.FullName => FullNameWithoutParamsCount + (Args.Length == 0 ? "()" : ("(.." + Args.Length + ")"));
-    public override string ToString() => Keyword + " " + ((IDefination)this).FullName;
+    public override string ToString() => GetSignature(true);
 
     private string FullNameWithoutParamsCount =>
         (DefinedAt != null ? (DefinedAt.GetExpTypeName(false) + ".") : (Namespace == null ? "" : (Namespace + NamespaceSpecificationSpan.Symbol))) + Name;
@@ -1289,8 +1295,9 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
 
 public class ConstructorDefSpan : FuncDefSpan, IKeyword, IExpItem
 {
-    public static string Keyword => "constructor";
-    public static string ItemName { get; } = "constructor";
+    public new const string Keyword_Const = "constructor";
+    public static new string Keyword => Keyword_Const;
+    public static new string ItemName => Keyword_Const;
     public bool OverridesInit { get; init; }
     public bool Auto { get; init; }
     public ConstructorDefSpan(ArgumentSpan[] args, Span[] innerSource, ClassDefSpan definedAt, Interpreter toThrowWith) : base(definedAt == null ? null : $"{definedAt.Name}.ctor", args, innerSource, definedAt, Keyword)
@@ -1305,10 +1312,10 @@ public class ConstructorDefSpan : FuncDefSpan, IKeyword, IExpItem
     /// Initializes the <see cref="FuncDefSpan.Args"/> collection for every auto ctor in the given interpreter instance.
     /// </summary>
     /// <param name="interpreter">The interpreter to resolve all of the auto ctors in its classes.</param>
-    internal static void ResolveAutoCtors(Interpreter interpreter)
+    internal static void ResolveAutoCtors(Interpreter interpreter, IEnumerable<IDefination> defsToIgnore)
     {
         // find all auto ctors
-        foreach (ClassDefSpan cls in interpreter.definations.OfType<ClassDefSpan>())
+        foreach (ClassDefSpan cls in interpreter.definations.Except(defsToIgnore).OfType<ClassDefSpan>())
         {
             bool alreadyFound = false;
             foreach (var func in cls.Funcs)
@@ -1353,9 +1360,9 @@ public class ConstructorDefSpan : FuncDefSpan, IKeyword, IExpItem
     /// Inserts an operation for initializing the instance's properties to the beginning of the operations
     /// list of every auto ctor OR A CTOR WHICH CONTAINS "this." PARAMETERS in the given interpreter instance.
     /// </summary>
-    internal static void OperateAutoCtors(Interpreter interpreter)
+    internal static void OperateAutoCtors(Interpreter interpreter, IEnumerable<IDefination> defsToIgnore)
     {
-        foreach (ClassDefSpan cls in interpreter.definations.OfType<ClassDefSpan>())
+        foreach (ClassDefSpan cls in interpreter.definations.Except(defsToIgnore).OfType<ClassDefSpan>())
         {
             foreach (ConstructorDefSpan ctor in cls.Funcs.OfType<ConstructorDefSpan>().Where(ctor => !ctor.Static))
             {
@@ -1407,9 +1414,9 @@ public class ConstructorDefSpan : FuncDefSpan, IKeyword, IExpItem
     /// Sets the <see cref="ArgumentSpan.NotNull"/> properties of auto ctors to <see langword="false"/>
     /// where the target property is marked with the <see cref="AttributeDefSpan.NullableArgAttr"/> attribute.
     /// </summary>
-    internal static void SetAutoCtorsParamsNullability(Interpreter interpreter)
+    internal static void SetAutoCtorsParamsNullability(Interpreter interpreter, IEnumerable<IDefination> defsToIgnore)
     {
-        foreach (ClassDefSpan cls in interpreter.definations.OfType<ClassDefSpan>())
+        foreach (ClassDefSpan cls in interpreter.definations.Except(defsToIgnore).OfType<ClassDefSpan>())
         {
             foreach (FuncDefSpan func in cls.Funcs)
             {
@@ -1540,7 +1547,7 @@ public class ClassDefSpan : WordSpan, IDefination, IVarSystem, IKeyword, ICanSet
                                                                                   new Property(null, true, "name", false),
                                                                                   new Property(null, true, "values", false)]);
 
-    internal const string Const_Keyword = "class";
+    public const string Const_Keyword = "class";
     public static string Keyword => Const_Keyword;
     public static string ItemName => Const_Keyword;
     public string? Namespace { get; set; }
@@ -1568,7 +1575,7 @@ public class ClassDefSpan : WordSpan, IDefination, IVarSystem, IKeyword, ICanSet
     public List<Span[]> TagsCode { get; set; } = [];
     public List<Instance> AttrInfo { get; } = [];
 
-    internal new FuncDefSpan ToString { get; set; }
+    public new FuncDefSpan? ToString { get; set; }
     internal FuncDefSpan Equalizer { get; set; }
 
     public ClassDefSpan(string name, Property[] props, FuncDefSpan[]? funcs = null, Instance[]? attr = null) : base(Keyword)
@@ -1648,7 +1655,7 @@ class EnumValueSpan : WordSpan, ICanSetAttr, IExpItem
     internal override string FullText => Name + (CustomValue ? $" = {Value}" : "");
 }
 
-class InstInitSpan : WordSpan, IKeyword, IExpItem
+public class InstInitSpan : WordSpan, IKeyword, IExpItem
 {
     public static string Keyword => "new";
     public static string ItemName { get; } = "new statement";
@@ -1667,7 +1674,10 @@ class InstInitSpan : WordSpan, IKeyword, IExpItem
 
 class ThisWordSpan : WordSpan, IKeyword
 {
-    public static string Keyword => "this";
+    public const string Keyword_Const = "this";
+
+    public static string Keyword => Keyword_Const;
+
     internal ThisWordSpan() : base(Keyword) { }
 }
 

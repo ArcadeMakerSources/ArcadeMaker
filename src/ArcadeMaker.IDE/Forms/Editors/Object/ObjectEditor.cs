@@ -259,7 +259,7 @@ namespace ArcadeMaker.IDE
             if (scriptsListView.SelectedItem is not EventScript script)
                 return;
 
-            ScriptEditor editor = new(script) { Owner = this };
+            ScriptEditor editor = new(script, gameObject: obj) { Owner = this };
 
             void OnOKClicked(object? sender, string text)
             {

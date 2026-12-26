@@ -16,14 +16,42 @@ public sealed class GameRunner<TGame> where TGame : IGame // we COULD use a non-
 {
     public TGame Game { get; }
     public Interpreter Interpreter { get; }
+    public bool IsSetup { get; private set; }
 
-    public GameRunner(TGame game, bool removeEmptyEvents = true, (ICanSetAttr? summarizable, DocCommentSpan? doc) customDoc = default)
+    public static List<IDefination> CoreDefs { get; } = [];
+    private static bool _builtCoreLibs;
+    private static readonly List<ExpError> _coreLibsErrors = [];
+
+    private static void BuildCoreLibs()
+    {
+        Interpreter interpreter = new();
+        try
+        {
+            interpreter.Build(ScriptDocument.FromCode([], "main"));
+            CoreDefs.AddRange(interpreter.definations);
+            _builtCoreLibs = true;
+        }
+        catch (BuildFailureException ex)
+        {
+            _coreLibsErrors.AddRange(ex.Errors);
+        }
+    }
+
+    public GameRunner(TGame game)
     {
         ArgumentNullException.ThrowIfNull(game);
 
         this.Game = game;
         game.Scripts.AddRange(ExpSrc.ExpSrc.GetScripts());
         Interpreter = new();
+    }
+
+    public void Setup(bool removeEmptyEvents = true, (ICanSetAttr? summarizable, DocCommentSpan? doc) customDoc = default)
+    {
+        var game = this.Game;
+
+        if (!_builtCoreLibs)
+            BuildCoreLibs();
 
         if (customDoc.summarizable is not null && customDoc.doc is not null)
             Interpreter.Summaries.TryAdd(customDoc.summarizable, customDoc.doc);
@@ -33,7 +61,15 @@ public sealed class GameRunner<TGame> where TGame : IGame // we COULD use a non-
 
         // build
         ExpError[]? eventsErrors = null;
-        Interpreter.Build(ScriptDocument.FromString("", "main.script"), game.Objects.Map(model => model.Class), game.Scripts.ToArray());
+
+        try
+        {
+            Interpreter.Build(addCoreLibs: false, ScriptDocument.FromString("", "main.script"), CoreDefs.AppendRange(game.Objects.Select(model => model.Class)), game.Scripts.ToArray());
+        }
+        catch (BuildFailureException ex)
+        {
+            throw new BuildFailureException(ex.Errors.PrependRange(_coreLibsErrors));
+        }
 
         // build instance scripts (events & room-instances' creation-codes)
         if (removeEmptyEvents)
@@ -60,6 +96,8 @@ public sealed class GameRunner<TGame> where TGame : IGame // we COULD use a non-
                 model.RemoveEmptyEvents();
             }
         }
+
+        IsSetup = true;
     }
 
     public void FireStep()
@@ -305,6 +343,9 @@ public sealed class GameRunner<TGame> where TGame : IGame // we COULD use a non-
 
     public void Run(bool invokeInit = true)
     {
+        if (!IsSetup)
+            throw new InvalidOperationException($"This GameRunner was not successfuly set up. Make sure to call {nameof(Setup)}(...).");
+
         // initialize the game
         try
         {

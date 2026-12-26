@@ -50,14 +50,15 @@ public class ScriptDocument
     public string? Namespace { get; set; }
     internal IOperation[] Operations { get; set; }
 
-    protected ScriptDocument(string script, string name)
+    protected ScriptDocument(TextSpan[] src, string name)
     {
-        ArgumentNullException.ThrowIfNull(script);
+        ArgumentNullException.ThrowIfNull(src);
 
         this.Name = name;
-        this.Script = script.Replace("\r", "");
 
-        TextSpans = Spanner.GetTextSpans(this.Script);
+        Script = string.Join("", src.Select(s => s.text)).Replace("\r", "");
+
+        TextSpans = src;
         var (updated, errors) = RemoveDisabledCode();
         TextSpans = updated;
         SettingsErrors.AddRange(errors);
@@ -65,6 +66,11 @@ public class ScriptDocument
         ReadDocSettings();
         foreach (var span in TextSpans)
             span.Document = this;
+    }
+
+    protected ScriptDocument(string script, string name) : this(Spanner.GetTextSpans(script), name)
+    {
+
     }
 
     private void ReadDocSettings()
@@ -407,13 +413,12 @@ public class ScriptDocument
 
     public static ScriptDocument FromFile(string path)
     {
-        char endd = '\\';
-#if ANDROID
-        endd = '/';
-#endif
+        char endd = Path.DirectorySeparatorChar;
 
         return new ScriptDocument(File.ReadAllText(path), path.Contains(endd) ? path[(path.LastIndexOf(endd) + 1)..] : path);
     }
+
+    public static ScriptDocument FromCode(TextSpan[] textSpans, string name) => new(textSpans, name);
 
     public static ScriptDocument[] FromFiles(string[] paths)
     {

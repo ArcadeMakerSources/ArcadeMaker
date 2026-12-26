@@ -77,6 +77,8 @@ namespace ArcadeMaker.IDE
             projectTree.ImageList = treeImages;
             treeImages.Images.Add(folderKey, Properties.Resources.folder);
 
+            StartInitialBuild();
+
 #if DEBUG
             static void GenerateLibDoc(object? s, EventArgs e)
             {
@@ -133,11 +135,32 @@ To initialize a new game object from within code - use `{Core.ExpSrc.ExpSrc.Engi
 #endif
         }
 
-        private void SetFormTitle(GameProject forProject = null)
+        private void StartInitialBuild()
         {
-            if (forProject == null)
-                forProject = Environment.Project;
-            Text = forProject.name + " - " + Global.ProgramName;
+            // we want to build so that any errors would be shown on opening,
+            // but also for auto-completion to work immidiately, so we'll do
+            // it even if the project is empty
+            Task.Run(() =>
+            {
+                try
+                {
+                    Debugging.Debug.TryBuild();
+                }
+                catch (Exception ex)
+                {
+                    try
+                    {
+                        MessageBox.Show(ex.ToString(), "Build Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    catch { }
+                }
+            });
+        }
+
+        private void SetFormTitle(GameProject? forProject = null)
+        {
+            forProject ??= Environment.Project;
+            Text = (forProject?.name ?? "New Project") + " - " + Global.ProgramName;
         }
 
         public Form1()

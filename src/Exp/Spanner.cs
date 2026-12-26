@@ -25,6 +25,7 @@ public static class Spanner
         for (int i = 0; i < text.Length; i++)
         {
             char c = text[i];
+
             if (c == '\t' && replaceTabSpaceWith != null)
             {
                 text = text.Remove(i, 1).Insert(i, replaceTabSpaceWith);

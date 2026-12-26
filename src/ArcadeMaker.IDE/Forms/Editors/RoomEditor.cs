@@ -154,7 +154,7 @@ namespace ArcadeMaker.IDE
 
                         editCreationCodeBtn.Click += (s, ea) =>
                         {
-                            ScriptEditor editor = new(obj, obj.Script);
+                            ScriptEditor editor = new(obj, obj.Script, gameObject: obj.obj);
                             editor.OKClicked += (ss, ee) => obj.Script = ee;
                             editor.ShowDialog();
                         };

@@ -34,6 +34,12 @@ class Invocation(PointingOrFuncCall call) : IOperation
 
 class OperatorResultOperation(OperatorSpan opertor, IReadingOperation left, IReadingOperation right) : IReadingOperation
 {
+    internal OperatorSpan Operator => opertor;
+
+    internal IReadingOperation Left => left;
+
+    internal IReadingOperation Right => right;
+
     public IValue Read()
     {
         return opertor.Result(left, right);
@@ -42,6 +48,12 @@ class OperatorResultOperation(OperatorSpan opertor, IReadingOperation left, IRea
 
 class Assignment(PointingOrFuncCall pointing, OperatorSpan opertor, IReadingOperation? readingOperation) : IOperation
 {
+    internal PointingOrFuncCall Pointing => pointing;
+
+    internal OperatorSpan Operator => opertor;
+
+    internal IReadingOperation Expr => readingOperation;
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static (Variable? variable, IValue? readingResult) GetVariable(PointingOrFuncCall pointing)
     {
@@ -86,6 +98,8 @@ class Assignment(PointingOrFuncCall pointing, OperatorSpan opertor, IReadingOper
 
 class VariablesDeclaration(Dictionary<Variable, IReadingOperation> decs) : IOperation
 {
+    internal Dictionary<Variable, IReadingOperation> VarInitPairs => decs;
+
     public void Make()
     {
         foreach (var v in decs)
@@ -332,7 +346,7 @@ class ForeachStatement(ForEachLoopSpan ctx, Variable var, IReadingOperation read
             counterNum = (++index).ToExp();
             counter?.SetSkippingConstant(counterNum);
         }
-        break_fe:;
+    break_fe:;
     }
 }
 
@@ -432,7 +446,10 @@ class ContinueStatement(ContinueWordSpan cword, ILoopContext loop) : IOperation
 
 class ReturnStatement(FuncDefSpan func, IReadingOperation readingOperation, ReturnWordSpan? rword) : IOperation
 {
-    internal FuncDefSpan Func => func ?? throw new ArgumentNullException();
+    internal FuncDefSpan Func => func;
+
+    internal IReadingOperation Expr => readingOperation;
+
     public void Make()
     {
         // break any loop until getting to the function, and return
@@ -527,9 +544,9 @@ class InitOperation : IReadingOperation
     {
         this.Def = def ?? throw new ArgumentNullException(nameof(def));
         this.Args = args ?? throw new ArgumentNullException(nameof(args));
-        
+
         _newWord = newWord;
-        
+
         // find the constructor with the given num of arguments
         var ctors = def.Funcs.Where(f => !f.Static && f.Args.Length == args.Length && f is ConstructorDefSpan).ToArray();
         if (ctors.Length == 0 && (def.Funcs.OfType<ConstructorDefSpan>().Any(ctor => !ctor.Static) || args.Length >= 1))
@@ -634,6 +651,10 @@ class ExternFuncInvocationOperation(FuncDefSpan invoker, ExternFunc externFunc) 
 
 class TryStatement(TryWordSpan ctx, IOperation[] body, CatchStatement catc, FinallyStatement finaly) : OperationWithInnerSource(body, ctx)
 {
+    internal CatchStatement? Catch => catc;
+
+    internal FinallyStatement? Finally => finaly;
+
     internal override void Run()
     {
         try
@@ -745,7 +766,7 @@ class PointingOrFuncCall(bool isOperationButNotReadingOperation, string name, IE
         int numOfParams = paramsCounter ?? argLists.FirstOrDefault()?.Length ?? -1;
         INamedValue? item =
             Known ??
-            Interpreter.Activated.GetNamedValueItem(VS, name, span, first, numOfParams);
+            Interpreter.Activated.GetNamedValueItem(true, VS, name, span, first, numOfParams);
         if (item == null)
         {
             Interpreter.Activated.ThrowRuntime(

@@ -9,7 +9,7 @@ namespace ArcadeMaker.Core.ExpSrc;
 
 public abstract record class ExternEngineItem(string Name, string? Desc);
 
-public record class ExternEngineFunc(string Name, string? Desc, MethodInfo Method) : ExternEngineItem(Name, Desc)
+public record class ExternEngineFunc(string Name, string? Desc, bool Static, MethodInfo Method) : ExternEngineItem(Name, Desc)
 {
     public ParamAttribute[] Params { get; } = GetParams(Method);
 

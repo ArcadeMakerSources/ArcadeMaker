@@ -1,7 +1,7 @@
 # List \(class\)
 **Namespace:** `std`
 
-Represents a muttable collection\.
+Represents a mutable collection\.
 
 
 ## [Constructors](/doc/libraries/std/List/funcs/List.constructor.md):

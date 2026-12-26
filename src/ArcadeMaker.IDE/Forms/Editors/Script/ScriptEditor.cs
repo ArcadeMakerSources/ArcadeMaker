@@ -1,24 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
+﻿using ArcadeMaker.Core.Resources.Serializeables;
+using ArcadeMaker.IDE.Debugging;
+using ArcadeMaker.IDE.Forms.Editors.Script;
+using ArcadeMaker.IDE.Items;
 using ArcadeMaker.IDE.Scripting;
 using Exp;
-using ArcadeMaker.IDE.Debugging;
-using ArcadeMaker.IDE.Items;
-using ArcadeMaker.Core.Resources.Serializeables;
+using Exp.Spans;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace ArcadeMaker.IDE
 {
     public partial class ScriptEditor : Form
     {
         private string classname = null;
-        private readonly IContainsScript obj = null;
+        private readonly IContainsScript obj;
+        private readonly GameObject? _gameObject;
 
         private List<Exp.Spans.TextSpan> Spans => scriptBox.Spans;
 
-        public ScriptEditor(IContainsScript obj, string defaultText = "", string classname = null)
+        public ScriptEditor(IContainsScript obj, string defaultText = "", string classname = null, GameObject? gameObject = null)
         {
             this.obj = obj;
+            _gameObject = gameObject;
+
             InitializeComponent();
             ShowInTaskbar = false;
             if (defaultText != null)
@@ -29,7 +35,7 @@ namespace ArcadeMaker.IDE
             scriptBox.SelectionStartChanged += async (s, e) => await Task.Run(() => ScriptBox_SelectionStartChanged(s, e));
             scriptBox.MouseHover += async (s, e) => await Task.Run(() => ScriptBox_MouseHover(s, e));
 
-            expSuggestions.Sort();
+            //expSuggestions.Sort();
             //scriptBox.OnCompletionItemShowInfo += ScriptBox_OnCompletionItemInfo;
             //scriptBox.CharAlerts.Add('.');
             //scriptBox.CharAlert += ScriptBox_CharAlert;
@@ -141,38 +147,116 @@ namespace ArcadeMaker.IDE
             textChangedTimer.Tick += textChangedTimer_Tick;
         }
 
-        private readonly System.Windows.Forms.Timer textChangedTimer = new() { Interval = 5000 };
+        private readonly System.Windows.Forms.Timer textChangedTimer = new() { Interval = 2000 };
         private void scriptBox_TextChanged(object sender, SpansTextBox2TextChangedEventArgs e)
         {
             textChangedTimer.Stop();
             textChangedTimer.Start();
 
-            LoadAndShowSuggestions();
+            // auto complete
+            if (!e.BySuggestion)
+            {
+                const bool DEBUG =
+#if DEBUG
+                    true;
+#else
+                    false;
+#endif
+                try
+                {
+                    TextSpan? currSpan = scriptBox.GetSpanByCharIndex(scriptBox.SelectionStart - 1);
+
+                    if (e is { Kind: not TextChangedKind.Remove })
+                    {
+                        if (currSpan?.type == SpanType.Normal || currSpan?.text is ".")
+                        {
+                            if (currSpan.text.Length == 1 || currSpan.DocumentLocation != _lastSuggestionsTarget?.DocumentLocation)
+                            {
+                                _lastSuggestionsTarget = currSpan;
+                                LoadSuggestions(currSpan);
+                            }
+                            ShowSuggestions(currSpan);
+                        }
+                        else
+                            scriptBox.HideSuggestions();
+                    }
+                    else
+                    {
+                        if (currSpan?.type is SpanType.Normal)
+                            ShowSuggestions(currSpan);
+                        else
+                        {
+                            _lastSuggestions = null;
+                            scriptBox.HideSuggestions();
+                        }
+                    }
+                }
+                catch (System.Exception ex)
+                {
+                    _ = ex;
+                    System.Diagnostics.Debug.Assert(!DEBUG);
+                }
+            }
         }
 
+        private AutoCompleteProvider? _autoComplete;
+        private IEnumerable<AutoCompleteSuggestion>? _lastSuggestions;
+        private TextSpan? _lastSuggestionsTarget;
 
-        // all engine funcs and properties:
-        private static readonly List<SpansTextBox2Suggestion> expSuggestions =
-        [..
-            Core.ExpSrc.ExpSrc.AllExternFuncsAndProperties
-            .Map(extrn => new SpansTextBox2Suggestion(extrn))
-            .AppendRange(Exp.Spans.Filter.Keywords.Map(kw => new SpansTextBox2Suggestion("keyword", kw) { TypeLabelColor = Color.Yellow }))
-        ];
-
-        private void LoadAndShowSuggestions()
+        private void LoadSuggestions(TextSpan? currSpan)
         {
-            // get the word the caret is currently on
-            var textSpan = scriptBox.GetSpanByCharIndex(scriptBox.SelectionStart - 1, out int spanStart);
-            if (textSpan == null)
+            _autoComplete ??= new(scriptBox, _gameObject);
+
+            if (Debug.GameRunner is null)
                 return;
 
-            string? word = textSpan.type == Exp.Spans.SpanType.Normal ? textSpan.text : null;
+            _lastSuggestions = _autoComplete.GetSuggestions(currSpan?.DocumentLocation + 1 ?? 0, new(Debug.GameRunner.Interpreter));
+        }
+
+        private void ShowSuggestions(TextSpan? triggerSpan)
+        {
+            if (_lastSuggestions is null) return;
+
+            string? word = triggerSpan?.type == Exp.Spans.SpanType.Normal ? triggerSpan.text : null;
+            bool isDot = triggerSpan is { type: SpanType.DotCom, text: "." };
 
             // if it's a word and not another kind of span, show the suggestions which contains this word
-            if (word != null)
+            if (isDot || word is not null)
             {
-                var suggestions = expSuggestions.Where(sug => sug.Text.Contains(word, StringComparison.CurrentCultureIgnoreCase));
-                scriptBox.ShowSuggestions([.. suggestions], spanStart, spanStart + word.Length);
+                var sugs = _lastSuggestions;
+                int spanStart;
+                if (triggerSpan is null)
+                    spanStart = 0;
+                else
+                    spanStart = triggerSpan.DocumentLocation;
+                if (spanStart > 0)
+                    spanStart += isDot ? 2 : 1;
+
+                int selectionIndex = -1, i = 0;
+                AutoCompleteSuggestion[] matchingSugs = isDot ?
+                    sugs.ToArray() :
+                    sugs.Where(s =>
+                    {
+                        bool contains = s.ContainsQuery(word!, out bool fullMatch);
+                        if (contains)
+                        {
+                            if (fullMatch)
+                                selectionIndex = i;
+                            i++;
+                            return true;
+                        }
+                        return false;
+                    }).ToArray();
+
+                if (matchingSugs.Length == 0)
+                {
+                    scriptBox.HideSuggestions();
+                    return;
+                }
+
+                selectionIndex = (isDot || selectionIndex < 0) ? 0 : selectionIndex;
+
+                scriptBox.ShowSuggestions(matchingSugs, spanStart, spanStart + (isDot ? 0 : triggerSpan?.text.Length) ?? 0, selectionIndex);
             }
         }
 
@@ -191,18 +275,6 @@ namespace ArcadeMaker.IDE
 
             obj.Script = scriptBu;
         }
-
-        private CancellationTokenSource getCompletion_cancellationToken = new CancellationTokenSource();
-        private bool getCompletion_isRunning = false;
-        private SpansTextBox2Suggestion[] lastSugList = null;
-
-
-        private static bool checkErrorsThreadFree = true;
-
-        
-
-        string gameSettings = null;
-        string gameResources = null;
 
         private void ColorScriptEditor()
         {

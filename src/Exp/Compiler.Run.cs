@@ -855,10 +855,10 @@ $"Gets the name of the given enum value. You can set a different name using the 
         return srcCode.ToArray();
     }
 
-    private void ResolveAttributes()
+    private void ResolveAttributes(IEnumerable<IDefination> defsToIgnore)
     {
         // all attribute params should be now resolved
-        definations.OfType<AttributeDefSpan>().ForEach(attr =>
+        definations.Except(defsToIgnore).OfType<AttributeDefSpan>().ForEach(attr =>
         {
             attr.Params.ForEach(p =>
             {
@@ -869,8 +869,8 @@ $"Gets the name of the given enum value. You can set a different name using the 
         });
 
         // all attributes tag should now be resolved
-        definations.OfType<ICanSetAttr>().ForEach(d => { if (d is not AttributeDefSpan) LoadAttributes(d); });
-        definations.OfType<ClassDefSpan>().ForEach(c => { c.Props.ForEach(LoadAttributes); c.Vars.OfType<ICanSetAttr>().ForEach(LoadAttributes); c.Funcs.ForEach(LoadAttributes); });
+        definations.Except(defsToIgnore).OfType<ICanSetAttr>().ForEach(d => { if (d is not AttributeDefSpan) LoadAttributes(d); });
+        definations.Except(defsToIgnore).OfType<ClassDefSpan>().ForEach(c => { c.Props.ForEach(LoadAttributes); c.Vars.OfType<ICanSetAttr>().ForEach(LoadAttributes); c.Funcs.ForEach(LoadAttributes); });
 
 #if DEBUG
         try
@@ -1227,14 +1227,7 @@ $"Gets the name of the given enum value. You can set a different name using the 
     internal void RunOp(IOperation op)
     {
         lastOp = op;
-        try
-        {
-            op.Make();
-        }
-        catch (StackOverflowException)
-        {
-            ThrowRuntime("Operation caused a stack overflow.", RuntimeException.STACK_OVERFLOW);
-        }
+        op.Make();
     }
 }
 

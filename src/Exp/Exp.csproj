@@ -4,10 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <LangVersion>15</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="libs\json.txt" />
     <None Remove="libs\linq.txt" />
     <None Remove="libs\reflection.txt" />
     <None Remove="libs\web.txt" />
@@ -15,7 +15,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="libs\json.txt" />
     <EmbeddedResource Include="libs\linq.txt" />
     <EmbeddedResource Include="libs\reflection.txt" />
     <EmbeddedResource Include="libs\std.txt" />

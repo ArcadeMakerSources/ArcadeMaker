@@ -96,7 +96,7 @@ class ArrayIterator (const arr, i)
     func getValue() => arr[i]
 }
 
-/// Represents text as a read-only sequence of UTF-16 units.
+/// Represents text as a read-only sequence of UTF-16 code units.
 /// @chars: The characters of the string.
 @Iterable
 class string (@Iterator const chars private) 
@@ -176,12 +176,19 @@ class string (@Iterator const chars private)
     /// @len: The number of chars in the substring.
     func substr(stind, len)
     {
-        var str = ""
-        for (var i = stind; i < stind + len; i++)
+        const strlen = length()
+        if stind < 0 | stind >= strlen | len < 0 | len > (strlen - stind)
         {
-            str += chars[i]
+            throw new Exception(Exception.INVALID_ARGUMENT, "Invalid range.")
         }
-        return str
+
+        const str = new Array(len)
+        for (var i = 0; i < len; i++)
+        {
+            str[i] = chars[i + stind]
+        }
+
+        return new string(str)
     }
 
     /// Returns a new string with the given range of chars removed. This string is not modified.
@@ -190,17 +197,22 @@ class string (@Iterator const chars private)
     @ReadOnly
     func remove(start, count)
     {
-        var str = ""
-
-        foreach c in chars : counter i
+        const strlen = length()
+        if start < 0 | start >= strlen | count < 0 | count > (strlen - start)
         {
-            if i < start | i >= start + count
-            {
-                str += c
-            }
+            throw new Exception(Exception.INVALID_ARGUMENT, "Invalid range.")
         }
 
-        return str
+        const str = new Array(strlen - count)
+        for (var i = 0; true; i++) : counter c
+        {
+            if c == start  { i += count }
+            if i >= strlen { break }
+
+            str[c] = chars[i]
+        }
+
+        return new string(str)
     }
     
     /// Returns a new string in which the occurrences of the given text are replaced with another text. This string is not modified.
@@ -538,7 +550,7 @@ class Type (const name, const fullName, const def private)
 #EndIf
 }
 
-/// Represents a muttable collection.
+/// Represents a mutable collection.
 /// @array: The array which holds the elements of the list.
 @Iterable
 class List (@Iterator array private) 
@@ -1304,7 +1316,6 @@ attribute Iterable()
 attribute StackTraceHidden()
 
 /// Marks an item as internal, indicating it is not intended for public use.
-@Internal
 attribute Internal()
 
 /// Defines whether a static or non-static member is required.
