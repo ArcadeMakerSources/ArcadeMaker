@@ -6,7 +6,25 @@ namespace Exp.Analysis;
 
 static class FuncAnalysis
 {
-    public static ExpTypeInfo? TryProvingReturnType(FuncDefSpan func)
+    internal static Stack<FuncDefSpan> ProvingStack { get; } = [];
+    
+    public static ExpTypeInfo TryProvingReturnType(FuncDefSpan func)
+    {
+        if (ProvingStack.Contains(func))
+            return null;
+        
+        ProvingStack.Push(func);
+        try
+        {
+            return _TryProvingReturnType_(func) ?? ExpTypeInfo.Unknown;
+        }
+        finally
+        {
+            ProvingStack.Pop();
+        }
+    }
+    
+    private static ExpTypeInfo? _TryProvingReturnType_(FuncDefSpan func)
     {
         ExpTypeInfo? type = ExpTypeInfo.Void;
 

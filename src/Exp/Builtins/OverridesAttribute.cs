@@ -12,6 +12,7 @@ class OverridesAttribute(string? ns, string? cls, string? func = null) : Attribu
     public string? Namespace => ns;
     public string? Class => cls;
     public string? Func { get => func; private set => func = value; }
+    public int Params { get; init; } = -1;
 
     internal static void ApplyForAll(Interpreter interpreter, IEnumerable<IDefination> defsToIgnore)
     {
@@ -69,6 +70,8 @@ class OverridesAttribute(string? ns, string? cls, string? func = null) : Attribu
                     {
                         if (func.Name != attr.Func)
                             return false;
+                            if (attr.Params >= 0 && func.Args.Length != attr.Params)
+                        return false;
 
                         if (func.Def != null)
                             return func.Def.Namespace == attr.Namespace && func.Def.Name == attr.Class;

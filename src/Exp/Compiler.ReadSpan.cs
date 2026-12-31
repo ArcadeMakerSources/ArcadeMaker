@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Globalization;
+using System.Text;
 
 namespace Exp;
 
@@ -96,7 +97,7 @@ public partial class Interpreter
         else if (textSpan.type == SpanType.Comment)
         {
             // read summary comments
-            string? summaryOfNext = null;
+            StringBuilder? summaryOfNext = null;
             Dictionary<string, string> paramsSums = [];
             int i;
             for (i = spansCursor - 1; i < SourceSpans.Length; i++)
@@ -110,41 +111,43 @@ public partial class Interpreter
                     if (itext.StartsWith("///")) // summary comment
                     {
                         if (summaryOfNext is null)
-                            summaryOfNext = "";
+                            summaryOfNext = new("");
                         else
-                            summaryOfNext += '\n';
-                        string? line =
+                            summaryOfNext.Append('\n');
+                        ReadOnlySpan<char> line =
                             itext.Length >= 4 ?
-                            itext.Substring(3).Trim() :
-                            null;
-                        if (string.IsNullOrWhiteSpace(line))
+                            itext.AsSpan(3).Trim() :
+                            [];
+                        if (line.IsWhiteSpace())
                             line = "\n";
                         else if (line[0] is '@')
                         {
                             // read param name
-                            string pname = "";
+                            int pnameLength = 0;
                             int j;
-                            for (j = 1; j < line.Length;)
+                            for (j = 1; j < line.Length; j++)
                             {
-                                if (line[j] is ':')
+                                char c = line[j];
+
+                                if (c is ':')
                                     break;
-                                else if ((pname + line[j]).IsLiterallyValidName(ignoreKeywords: true))
-                                    pname += line[j++];
+                                else if (!char.IsWhiteSpace(c))
+                                    pnameLength++;
                                 else
                                 {
-                                    line = null;
+                                    pnameLength = 0;
                                     break;
                                 }
                             }
 
-                            if (line is not null && j < line.Length - 1 && !string.IsNullOrEmpty(pname))
+                            if (pnameLength >= 1 && j < line.Length - 1)
                             {
-                                paramsSums[pname] = line.Substring(j + 1).Trim();
+                                paramsSums[line[new Range(1, pnameLength + 1)].ToString()] = line[Range.StartAt(j + 1)].Trim().ToString();
                                 line = "";
                             }
                         }
 
-                        summaryOfNext += line;
+                        summaryOfNext.Append(line);
                         spansCursor = i + 1;
                     }
                 }
@@ -154,7 +157,7 @@ public partial class Interpreter
             var nextSpan = Spoiler();
             if (summaryOfNext is not null)
             {
-                DocCommentSpan docComment = new(summaryOfNext);
+                DocCommentSpan docComment = new(summaryOfNext.ToString());
                 foreach (var pair in paramsSums)
                     docComment.ParamsSummary.TryAdd(pair.Key, pair.Value);
 
