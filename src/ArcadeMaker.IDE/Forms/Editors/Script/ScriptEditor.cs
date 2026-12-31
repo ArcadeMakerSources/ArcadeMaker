@@ -209,7 +209,7 @@ namespace ArcadeMaker.IDE
 
             if (Debug.GameRunner is null)
                 return;
-
+            
             _lastSuggestions = _autoComplete.GetSuggestions(currSpan?.DocumentLocation + 1 ?? 0, new(Debug.GameRunner.Interpreter));
         }
 

@@ -30,66 +30,66 @@ namespace ArcadeMaker.IDE
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RoomInstanceCreationCodeEditor));
-            this.codeBox = new ArcadeMaker.IDE.GSScriptBox();
-            this.okBtn = new System.Windows.Forms.Button();
-            this.toolStrip1 = new System.Windows.Forms.ToolStrip();
-            this.resetCodeBtn = new System.Windows.Forms.ToolStripButton();
-            this.toolStrip1.SuspendLayout();
-            this.SuspendLayout();
+            codeBox = new GSScriptBox();
+            okBtn = new Button();
+            toolStrip1 = new ToolStrip();
+            resetCodeBtn = new ToolStripButton();
+            toolStrip1.SuspendLayout();
+            SuspendLayout();
             // 
             // codeBox
             // 
-            this.codeBox.Location = new System.Drawing.Point(13, 37);
-            this.codeBox.Name = "codeBox";
-            this.codeBox.SelectionLength = 0;
-            this.codeBox.SelectionStart = 0;
-            this.codeBox.Size = new System.Drawing.Size(775, 345);
-            this.codeBox.TabIndex = 0;
+            codeBox.Location = new Point(13, 37);
+            codeBox.Margin = new Padding(4, 3, 4, 3);
+            codeBox.Name = "codeBox";
+            codeBox.Size = new Size(775, 345);
+            codeBox.TabIndex = 0;
+            codeBox.Load += codeBox_Load;
             // 
             // okBtn
             // 
-            this.okBtn.Location = new System.Drawing.Point(13, 415);
-            this.okBtn.Name = "okBtn";
-            this.okBtn.Size = new System.Drawing.Size(75, 23);
-            this.okBtn.TabIndex = 1;
-            this.okBtn.Text = "OK";
-            this.okBtn.UseVisualStyleBackColor = true;
-            this.okBtn.Click += new System.EventHandler(this.okBtn_Click);
+            okBtn.Location = new Point(13, 415);
+            okBtn.Name = "okBtn";
+            okBtn.Size = new Size(75, 23);
+            okBtn.TabIndex = 1;
+            okBtn.Text = "OK";
+            okBtn.UseVisualStyleBackColor = true;
+            okBtn.Click += okBtn_Click;
             // 
             // toolStrip1
             // 
-            this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.resetCodeBtn});
-            this.toolStrip1.Location = new System.Drawing.Point(0, 0);
-            this.toolStrip1.Name = "toolStrip1";
-            this.toolStrip1.Size = new System.Drawing.Size(800, 25);
-            this.toolStrip1.TabIndex = 2;
-            this.toolStrip1.Text = "toolStrip1";
+            toolStrip1.Items.AddRange(new ToolStripItem[] { resetCodeBtn });
+            toolStrip1.Location = new Point(0, 0);
+            toolStrip1.Name = "toolStrip1";
+            toolStrip1.Size = new Size(800, 25);
+            toolStrip1.TabIndex = 2;
+            toolStrip1.Text = "toolStrip1";
             // 
             // resetCodeBtn
             // 
-            this.resetCodeBtn.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.resetCodeBtn.Image = ((System.Drawing.Image)(resources.GetObject("resetCodeBtn.Image")));
-            this.resetCodeBtn.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.resetCodeBtn.Name = "resetCodeBtn";
-            this.resetCodeBtn.Size = new System.Drawing.Size(23, 22);
-            this.resetCodeBtn.Text = "↶";
-            this.resetCodeBtn.Click += new System.EventHandler(this.resetCodeBtn_Click);
+            resetCodeBtn.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            resetCodeBtn.Image = (Image)resources.GetObject("resetCodeBtn.Image");
+            resetCodeBtn.ImageTransparentColor = Color.Magenta;
+            resetCodeBtn.Name = "resetCodeBtn";
+            resetCodeBtn.Size = new Size(23, 22);
+            resetCodeBtn.Text = "↶";
+            resetCodeBtn.Click += resetCodeBtn_Click;
             // 
             // RoomInstanceCreationCodeEditor
             // 
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Controls.Add(this.toolStrip1);
-            this.Controls.Add(this.okBtn);
-            this.Controls.Add(this.codeBox);
-            this.Name = "RoomInstanceCreationCodeEditor";
-            this.Text = "Edit creation code for instance of object";
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.RoomInstanceCreationCodeEditor_FormClosing);
-            this.toolStrip1.ResumeLayout(false);
-            this.toolStrip1.PerformLayout();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(800, 450);
+            Controls.Add(toolStrip1);
+            Controls.Add(okBtn);
+            Controls.Add(codeBox);
+            Name = "RoomInstanceCreationCodeEditor";
+            Text = "Edit creation code for instance of object";
+            FormClosing += RoomInstanceCreationCodeEditor_FormClosing;
+            toolStrip1.ResumeLayout(false);
+            toolStrip1.PerformLayout();
+            ResumeLayout(false);
+            PerformLayout();
 
         }
 

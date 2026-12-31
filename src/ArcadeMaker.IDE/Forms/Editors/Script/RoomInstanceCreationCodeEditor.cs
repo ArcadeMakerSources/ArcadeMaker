@@ -59,5 +59,10 @@ namespace ArcadeMaker.IDE
         {
             obj.Script = codeBox.Text;
         }
+
+        private void codeBox_Load(object sender, EventArgs e)
+        {
+            
+        }
     }
 }
