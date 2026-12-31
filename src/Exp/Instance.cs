@@ -137,7 +137,7 @@ public class Instance : IVarSystem, IValue, IExpItem //, IEnumerable<IValue>
 
 public class ArrayInstance : Instance
 {
-    public ArrayInstance(ClassDefSpan cls, IValue[] array, bool addProperties = true) : base(cls, addProperties)
+    public ArrayInstance(ClassDefSpan cls, IValue?[] array, bool addProperties = true) : base(cls, addProperties)
     {
         ArrayValues = array;
     }

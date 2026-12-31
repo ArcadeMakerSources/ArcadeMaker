@@ -9,6 +9,7 @@ using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using static Exp.ExternFunc;
 
 namespace Exp;
 
@@ -269,7 +270,27 @@ public static class Extensions
     }
 
     public static string? GetSummary(this ICanSetAttr summarizable) =>
-        summarizable.GetAttrInfoOf(AttributeDefSpan.SummaryAttr).FirstOrDefault()?.Vars.First(v => v.Name == "values").Value.Inst.ArrayValues.First().ToString();
+        summarizable.GetAttrInfoOf(AttributeDefSpan.SummaryAttr).FirstOrDefault()?.Vars?.First(v => v.Name == "values").Value?.Inst.ArrayValues?.First()?.ToString();
+
+    public static void SetSummary(this ICanSetAttr summarizable, string? summary)
+    {
+        Instance summaryAttrInfo = new(ClassDefSpan.ExpAttrInfoDef);
+
+        summaryAttrInfo
+            .Vars
+            .First(v => v.Name == "ns")
+            .SetSkippingConstant(AttributeDefSpan.SummaryAttr.Namespace?.ToExpString());
+        summaryAttrInfo
+            .Vars
+            .First(v => v.Name == "name")
+            .SetSkippingConstant(AttributeDefSpan.SummaryAttr.Name.ToExpString());
+        summaryAttrInfo
+            .Vars
+            .First(v => v.Name == "values")
+            .SetSkippingConstant(new ArrayInstance(ClassDefSpan.ExpArrayDef, [summary?.ToExpString()]));
+
+        summarizable.AttrInfo.Add(summaryAttrInfo);
+    }
 
     /// <summary>
     /// Sets the documentation for a summarizable.

@@ -1159,7 +1159,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
 
     internal ClassDefSpan? DefinedAt { get; }
     public ClassDefSpan? Def => DefinedAt;
-    public ExpTypeInfo? ProvenType { get; internal set; }
+    public ExpTypeInfo? ProvenType { get; set; }
 
     public string TypeName => ItemName;
 
@@ -1214,7 +1214,7 @@ public class FuncDefSpan : WordSpan, IContext, IDefination, IKeyword, IClassMemb
     }
 
     internal Variable[] ParamVariables { get; private protected set; }
-    internal FuncDefSpan(string name, ArgumentSpan[] args, Span[] innerSource, ClassDefSpan definedAt, string text = null) : base(text ?? Keyword)
+    public FuncDefSpan(string name, ArgumentSpan[] args, Span[] innerSource, ClassDefSpan definedAt, string text = null) : base(text ?? Keyword)
     {
         this.Name = name;
         this.Args = args;
@@ -1479,7 +1479,7 @@ public class ArgumentSpan : WordSpan, IExpItem, ICanSetAttr
     public List<Span[]> TagsCode { get; set; }
     public List<Instance> AttrInfo { get; } = [];
 
-    internal ArgumentSpan(string name, bool notNull = false) : base(name)
+    public ArgumentSpan(string name, bool notNull = false) : base(name)
     {
         this.Name = name;
         this.NotNull = notNull;

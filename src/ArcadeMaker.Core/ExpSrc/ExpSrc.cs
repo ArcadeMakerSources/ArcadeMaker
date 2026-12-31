@@ -23,6 +23,8 @@ namespace ArcadeMaker.Core.ExpSrc
 
         public static ExpTypeInfo GameObjectTypeInfo { get; } = new();
 
+        public static List<ExternFunc>? GameObjectInstanceFuncs { get; private set; } = null;
+
         internal static void CreatePropertiesInitializers<T>(GameRunner<T> runner) where T : IGame
         {
             List<ExpError> InitializersErrors = [];
@@ -139,6 +141,9 @@ namespace ArcadeMaker.Core.ExpSrc
 
         internal static void AddFuncsToInterpreter<T>(GameRunner<T> runner) where T : IGame
         {
+            bool initGameObjectInstFuncsList = GameObjectInstanceFuncs is null;
+            GameObjectInstanceFuncs ??= [];
+
             List<ExternFunc> funcs = [];
             var objClasses = runner.Game.Objects.Map(model => model.Class);
 
@@ -214,7 +219,12 @@ namespace ArcadeMaker.Core.ExpSrc
 
                         // add to interpreter
                         if (attr.IsNonStaticFuncOfGameObjects)
-                            objClasses.ForEach(objCls => runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName) { ReturnType = retType }, objCls));
+                        {
+                            ExternFunc finfo = new(invoker, overloads, invokerName) { ReturnType = retType };
+                            if (initGameObjectInstFuncsList)
+                                GameObjectInstanceFuncs?.Add(finfo); // it shouldn't be null, but lets not take the risk
+                            objClasses.ForEach(objCls => runner.Interpreter.AddExternFunc(finfo, objCls));
+                        }
                         else
                             runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName, EngineNamespace) { ReturnType = retType });
                     }
