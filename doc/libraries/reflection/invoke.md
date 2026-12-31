@@ -2,6 +2,16 @@
 **Namespace:** `reflection`
 
 
+### invoke\(funcPntr, args\)
+
+
+**Parameters:**
+|Name|Nullable|Description|
+|---------|---------|---------|
+|funcPntr|No||
+|args|No||
+
+
 ### invoke\(type?, name, inst?, args\)
 
 

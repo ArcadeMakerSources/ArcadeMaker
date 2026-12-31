@@ -56,6 +56,8 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
         return this
     }
     
+    /// Projects each element of a sequence to a collection and flattens the resulting sequences into one sequence.
+    /// @selector: A transform function to apply to each element.
     func selectMany(selector)
     {
         addExpr(new SelectManyExpr(lastExpr, end, selector))
@@ -226,6 +228,8 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
         return this
     }
     
+    /// Produces the set union of two sequences.
+    /// @col: A collection whose distinct elements form the second set for the union.
     func union(col)
     {
         addExpr(new UnionExpr(lastExpr, end, col))
@@ -265,11 +269,11 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
     /// Executes the query and returns the results as an `Array`.
     func toArr() => toList().array
     
-    /// Executes the query and returns a std::Dictionaty of the results, using the given key selector.
+    /// Executes the query and returns a `std::Dictionary` of the results, using the given key selector.
     /// @keySelector: A function that receives an element and returns its key.
     func toDictionary(keySelector) => toDictionary(keySelector, null)
     
-    /// Executes the query and returns a std::Dictionary of the results, using the given key selector and value selector.
+    /// Executes the query and returns a `std::Dictionary` of the results, using the given key selector and value selector.
     /// @keySelector: A function that receives an element and returns its key.
     /// @valSelector: A function that receives an element and returns its value.
     func toDictionary(keySelector, valSelector?)
@@ -616,8 +620,13 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
         }
     }
     
+    /// Determines whether the given sequence equals the queried one, using the default comparison.
+    /// @seq: A sequence of values to compare to the queried sequence.
     func sequenceEquals(seq) => sequenceEquals(seq, null)
     
+    /// Determines whether the given sequence equals the queried one by comparing their elements by using a specified comparer.
+    /// @seq: A sequence of values to compare to the queried sequence.
+    /// @comparer: A function that gets 2 items and returns `0` or `true` if they are equal. If `null` is received, the default comparison is used.
     func sequenceEquals(seq, comparer?)
     {
         reset()
@@ -627,7 +636,12 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
         foreach a in seq
         {
             const b = nxt.exec()
-            if b == end | (comparer == null ? (a != b) : (comparer(a, b) != 0))
+            const areEqual = comparer == null ? (a == b) : comparer(a, b)
+
+            // when using a custom comparer, we trust a return value of either 0 or true as "equal".
+            // this way functions that compare with 3 states (left, equal or right), like "StringComparer.ordinalIgnoreCase"
+            // can be used as well as simple boolean functions
+            if b == end | (areEqual != 0 & areEqual != true)
             {
                 return false
             }
@@ -651,10 +665,6 @@ class EmptyQuery (const end)
     func exec() => end
 }
 
-/// Iterates over the results of a query.
-/// @expr: The expression to execute to get the next item.
-/// @end: The sentinel value returned by the expression when there are no more items.
-/// @current: The current item.
 @Internal
 @Iterator
 class QueryIterator (const expr private, const end private, current private)
@@ -675,10 +685,6 @@ class QueryIterator (const expr private, const end private, current private)
     func getValue() => current
 }
 
-/// A query expression which projects each item into a new form.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @d: The projection function.
 @Internal
 class SelectExpr (const next, const end, const d)
 {
@@ -718,10 +724,6 @@ class SelectManyExpr (const next, const end, const selector, currRange)
     }
 }
 
-/// A query expression which filters items by a condition.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @d: The condition function.
 @Internal
 class WhereExpr (const next, const end, const d)
 {
@@ -742,11 +744,6 @@ class WhereExpr (const next, const end, const d)
     }
 }
 
-/// A query expression which appends a collection of values to the end of the query.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @col: The collection of values to append.
-/// @colIt: The iterator of the appended collection. Null until the previous expression is exhausted.
 @Internal
 class AppendRangeExpr (const next, const end, const col, colIt)
 {
@@ -776,13 +773,6 @@ class AppendRangeExpr (const next, const end, const col, colIt)
     }
 }
 
-/// A query expression which sorts the items in ascending order.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @d: A function that returns the value to sort by for an item.
-/// @comparer: A custom comparison function, or null to use the default comparison.
-/// @orderedLs: The list of sorted key-value pairs. Null until the first execution.
-/// @i: The index of the next item to return.
 @Internal
 class OrderByExpr (const next, const end, const d, const comparer, orderedLs, i)
 {
@@ -841,13 +831,6 @@ class OrderByExpr (const next, const end, const d, const comparer, orderedLs, i)
     }
 }
 
-/// A query expression which correlates items with the items of another collection, based on matching keys.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @range2: The collection to join with.
-/// @selector1: A function that returns the key of an item of the query.
-/// @selector2: A function that returns the key of an item of the joined collection.
-/// @resultSel: A function that returns the result for a matching pair of items.
 @Internal
 class JoinExpr (const next, const end, const range2, const selector1, const selector2, const resultSel)
 {
@@ -877,10 +860,6 @@ class JoinExpr (const next, const end, const range2, const selector1, const sele
     }
 }
 
-/// A query expression which keeps only the items that also appear in another collection.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @other: The collection to intersect with. After construction it holds the values of the collection, without duplicates.
 @Internal
 class IntersectExpr (const next, const end, other)
 {
@@ -925,16 +904,9 @@ class Group (key, items)
     constructor(...); 
 }
 
-/// A query expression which groups the items by a key.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @keySel: A function that returns the key of an item.
-/// @groups: The list of groups. Null until the first execution.
-/// @i: The index of the next group to return.
 @Internal
 class GroupByExpr (const next, const end, const keySel, groups, i)
 {
-    /// Initializes a new group-by expression.
     constructor(this.next, this.end, this.keySel);
         
     func reset()
@@ -942,9 +914,7 @@ class GroupByExpr (const next, const end, const keySel, groups, i)
         groups = null
         i = 0
     }
-    
-    /// Gets the next `Group`, or the end sentinel if there are no more groups.
-    /// On the first call, all of the items are loaded and grouped.
+
     func exec()
     {
         if groups == null
@@ -962,7 +932,6 @@ class GroupByExpr (const next, const end, const keySel, groups, i)
         return end
     }
     
-    /// Reads all of the items from the previous expression and distributes them into groups by key.
     func group()
     {
         while true
@@ -984,15 +953,9 @@ class GroupByExpr (const next, const end, const keySel, groups, i)
     }
 }
 
-/// A query expression which reverses the order of the items.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @buffer: The list of loaded items. Null until the first execution.
-/// @i: The index of the next item to return.
 @Internal
 class ReverseExpr (const next, const end, buffer, i)
 {
-    /// Initializes a new reverse expression.
     constructor(this.next, this.end);
         
     func reset()
@@ -1000,8 +963,6 @@ class ReverseExpr (const next, const end, buffer, i)
         buffer = null
     }
     
-    /// Gets the next item in reversed order, or the end sentinel if there are no more items.
-    /// On the first call, all of the items are loaded.
     func exec()
     {
         if buffer == null
@@ -1019,7 +980,6 @@ class ReverseExpr (const next, const end, buffer, i)
         return end
     }
     
-    /// Reads all of the items from the previous expression into the buffer.
     func loadBuffer()
     {
         while true
@@ -1033,15 +993,9 @@ class ReverseExpr (const next, const end, buffer, i)
     }
 }
 
-/// A query expression which randomizes the order of the items.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @buffer: The list of items not yet returned. Null until the first execution.
-/// @blen: The number of items left in the buffer.
 @Internal
 class ShuffleExpr (const next, const end, buffer, blen)
 {
-    /// Initializes a new shuffle expression.
     constructor(this.next, this.end);
         
     func reset()
@@ -1049,8 +1003,6 @@ class ShuffleExpr (const next, const end, buffer, blen)
         buffer = null
     }
     
-    /// Gets a random item out of the items not yet returned, or the end sentinel if there are no more items.
-    /// On the first call, all of the items are loaded.
     func exec()
     {
         if buffer == null
@@ -1071,7 +1023,6 @@ class ShuffleExpr (const next, const end, buffer, blen)
         return end
     }
     
-    /// Reads all of the items from the previous expression into the buffer.
     func loadBuffer()
     {
         while true

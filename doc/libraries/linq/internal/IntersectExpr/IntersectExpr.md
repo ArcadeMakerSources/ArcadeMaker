@@ -1,9 +1,6 @@
 # IntersectExpr \(class\)
 **Namespace:** `linq`
 
-A query expression which keeps only the items that also appear in another collection\.
-
-
 
 
 ## [Constructors](/doc/libraries/linq/internal/IntersectExpr/funcs/IntersectExpr.constructor.md):
@@ -16,10 +13,11 @@ A query expression which keeps only the items that also appear in another collec
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
+|[func reset()](/doc/libraries/linq/internal/IntersectExpr/funcs/IntersectExpr.reset.md)||
 |[func exec()](/doc/libraries/linq/internal/IntersectExpr/funcs/IntersectExpr.exec.md)|Gets the next item that also appears in the other collection, or the end sentinel if there are no more items\.|
-|`const end`|The sentinel value which marks the end of the query\.|
-|`const next`|The previous expression in the chain\.|
-|`const other`|The collection to intersect with\. After construction it holds the values of the collection, without duplicates\.|
+|`const end`||
+|`const next`||
+|`var other`||
 
 
 ## Static Members:

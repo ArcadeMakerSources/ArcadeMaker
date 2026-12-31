@@ -169,7 +169,7 @@ class AutoCompleteProvider
             // non-keyword word -> read
             else if (span.type is SpanType.Normal)
             {
-                if (prevWasWord || Filter.Keywords.Contains(span.text))
+                if (prevWasWord || Filter.Keywords.Except([ThisWordSpan.Keyword_Const]).Contains(span.text))
                     break;
                 prevWasWord = true;
             }
@@ -405,7 +405,19 @@ class AutoCompleteProvider
                         interpreter.Definations.Where(d => d.Namespace == nsFilter && d.Name == nextName);
                 if (!thereIsArgList)
                 {
-                    if (possibleDefs.Count() == 1 && possibleDefs.First() is ClassDefSpan cls)
+                    if (nsFilter is null && nextName is Exp.Spans.ThisWordSpan.Keyword_Const)
+                    {
+                        if (_gameObject is not null)
+                        {
+                            source = GetSourceFromClass(_gameObjectModel.Class, false);
+                            srcCls = _gameObjectModel.Class;
+                            
+                            if (++cursor >= expr.Count)
+                                goto Return;
+                        }
+                        return [];
+                    }
+                    else if (possibleDefs.Count() == 1 && possibleDefs.First() is ClassDefSpan cls)
                     {
                         source = GetSourceFromClass(cls, true);
                         srcCls = cls;

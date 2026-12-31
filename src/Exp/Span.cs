@@ -1672,7 +1672,7 @@ public class InstInitSpan : WordSpan, IKeyword, IExpItem
     }
 }
 
-class ThisWordSpan : WordSpan, IKeyword
+public class ThisWordSpan : WordSpan, IKeyword
 {
     public const string Keyword_Const = "this";
 

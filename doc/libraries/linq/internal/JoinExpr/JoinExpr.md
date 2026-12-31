@@ -1,12 +1,6 @@
 # JoinExpr \(class\)
 **Namespace:** `linq`
 
-A query expression which correlates items with the items of another collection, based on matching keys\.
-
-
-
-
-
 
 
 ## [Constructors](/doc/libraries/linq/internal/JoinExpr/funcs/JoinExpr.constructor.md):
@@ -19,13 +13,14 @@ A query expression which correlates items with the items of another collection, 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
+|[func reset()](/doc/libraries/linq/internal/JoinExpr/funcs/JoinExpr.reset.md)||
 |[func exec()](/doc/libraries/linq/internal/JoinExpr/funcs/JoinExpr.exec.md)|Gets the next joined result, or the end sentinel if there are no more items\.|
-|`const end`|The sentinel value which marks the end of the query\.|
-|`const next`|The previous expression in the chain\.|
-|`const range2`|The collection to join with\.|
-|`const resultSel`|A function that returns the result for a matching pair of items\.|
-|`const selector1`|A function that returns the key of an item of the query\.|
-|`const selector2`|A function that returns the key of an item of the joined collection\.|
+|`const end`||
+|`const next`||
+|`const range2`||
+|`const resultSel`||
+|`const selector1`||
+|`const selector2`||
 
 
 ## Static Members:

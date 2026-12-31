@@ -1,9 +1,6 @@
 # WhereExpr \(class\)
 **Namespace:** `linq`
 
-A query expression which filters items by a condition\.
-
-
 
 
 ## [Constructors](/doc/libraries/linq/internal/WhereExpr/funcs/WhereExpr.constructor.md):
@@ -16,10 +13,11 @@ A query expression which filters items by a condition\.
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
+|[func reset()](/doc/libraries/linq/internal/WhereExpr/funcs/WhereExpr.reset.md)||
 |[func exec()](/doc/libraries/linq/internal/WhereExpr/funcs/WhereExpr.exec.md)|Gets the next item that matches the condition, or the end sentinel if there are no more items\.|
-|`const d`|The condition function\.|
-|`const end`|The sentinel value which marks the end of the query\.|
-|`const next`|The previous expression in the chain\.|
+|`const d`||
+|`const end`||
+|`const next`||
 
 
 ## Static Members:

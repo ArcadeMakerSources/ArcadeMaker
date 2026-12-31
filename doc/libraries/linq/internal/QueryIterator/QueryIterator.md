@@ -1,9 +1,6 @@
 # QueryIterator \(class\)
 **Namespace:** `linq`
 
-Iterates over the results of a query\.
-
-
 
 
 ## [Constructors](/doc/libraries/linq/internal/QueryIterator/funcs/QueryIterator.constructor.md):
