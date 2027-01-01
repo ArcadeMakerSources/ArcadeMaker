@@ -22,7 +22,15 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
     }
 
     /// Restarts the iteration of the source collection.
-    private func reset() { it = col.getIterator() }
+    private func reset()
+    {
+        foreach e in expr
+        {
+            e.reset()
+        }
+        
+        it = col.getIterator()
+    }
     
     /// Gets an object that can iterate on the results of the query.
     func getIterator()
@@ -48,6 +56,14 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
         return this
     }
     
+    /// Projects each element of a sequence to a collection and flattens the resulting sequences into one sequence.
+    /// @selector: A transform function to apply to each element.
+    func selectMany(selector)
+    {
+        addExpr(new SelectManyExpr(lastExpr, end, selector))
+        return this
+    }
+    
     /// Filters the items of the query by a condition.
     /// @d: A function that receives an item and returns whether it should be kept.
     func where(d)
@@ -57,7 +73,9 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
     }
     
     /// Filters the items of the query, keeping only items of the given type / primitive.
-    /// @type: The type to keep. Either a `std::Type` or a `std::Primitive` value.
+    /// Example 1: `const enemies = q(gameObjects).ofType(<obj_enemy>).toList()`.
+    /// Example 2: `const numbers = q(inputs).ofType(Primitive._number).toList()`.
+    /// @type: The type to keep. Either a std::Type or a std::Primitive value.
     func ofType(type)
     {
         var d
@@ -91,16 +109,24 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
         addExpr(new IntersectExpr(lastExpr, end, col))
         return this
     }
+
+    /// Adds a value to the beginning of the sequence.
+    /// @val: The value to prepend.
+    func prepend(val?)
+    {
+        addExpr(new PrependExpr(lastExpr, end, val))
+        return this
+    }
     
     /// Appends a value to the end of the query.
     /// @val: The value to append.
     func append(val?) => appendRange([val])
     
-    /// Appends a collection of values to the end of the query.
+    /// Appends a sequence onto the end of the query.
     /// @range: The values to append.
-    func appendRange(range)
+    func concat(range)
     {
-        addExpr(new AppendRangeExpr(lastExpr, end, range))
+        addExpr(new ConcatExpr(lastExpr, end, range))
         return this
     }
     
@@ -150,30 +176,155 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
         return this
     }
     
-    /// Executes the query and returns the results as a `List`.
-    func toList() => new List(toArr())
-    
-    /// Executes the query and returns the results as an `Array`.
-    func toArr()
+    /// Returns a specified number of contiguous elements from the start of a sequence.
+    /// @num: The number of elements to take.
+    func take(num)
     {
-        // perform 2 iterations: 1 for counting and 1 for filling the array
+        if (num < 0)
+        {
+            throw new Exception(
+                Exception.INVALID_ARGUMENT,
+                "Argument 'num' must be higher than or equal to 0, but " + num + " received."
+            )
+        }
         
-        const arr = new Array(count())
-        
+        return take(0, num - 1)
+    }
+    
+    /// Returns a specified range of contiguous elements from the query.
+    /// @startIndex: The zero-based start index.
+    /// @endIndex: The zero-based end index.
+    func take(startIndex, endIndex)
+    {
+        const e =
+            startIndex < 0 | endIndex < startIndex ?
+            new EmptyQuery(end) :
+            new TakeExpr(lastExpr, end, startIndex, endIndex)
+            
+        addExpr(e)
+        return this
+    }
+    
+    /// Returns the items of the query until a condition fails.
+    /// @predicate: A function that gets an item and returns `false` if this item signals the end of the query, or `true` if the query should continue to the next item.
+    func takeWhile(predicate)
+    {
+        addExpr(new TakeWhileExpr(lastExpr, end, predicate))
+        return this
+    }
+    
+    /// Returns the items of the query starting at the first item which does not match a condition.
+    /// @predicate: A function that gets an item and returns whether it should be skipped.
+    func skipWhile(predicate)
+    {
+        addExpr(new SkipWhileExpr(lastExpr, end, predicate))
+        return this
+    }
+    
+    /// Removes duplicates from the query.
+    func distinct()
+    {
+        addExpr(new DistinctExpr(lastExpr, end))
+        return this
+    }
+    
+    /// Discludes the values of the given collection from the query.
+    /// @values: A collection of values to disclude from the query.
+    func except(values)
+    {
+        addExpr(new ExceptExpr(lastExpr, end))
+        return this
+    }
+    
+    /// Produces the set union of two sequences.
+    /// @col: A collection whose distinct elements form the second set for the union.
+    func union(col)
+    {
+        addExpr(new UnionExpr(lastExpr, end, col))
+        return this
+    }
+    
+    /// Merges multiple sequences element-by-element into a single sequence of projected values, stopping as soon as the shortest input sequence runs out of elements.
+    /// Example:
+    /// ```
+    /// const words   = ["one", "two", "three"]
+    /// const symbols = ["I", "II", "III"]
+    /// const formatted = q(words).zip([symbols], func(word, symbol) => word + " : " + symbol)
+    /// ```
+    /// @collections: an std::Array containing collections of values.
+    /// @projector: A function that receives x items, where x is the number of the given collections, and returns a value.
+    func zip(collections, projector)
+    {
+        addExpr(new ZipExpr(lastExpr, end, collections, projector))
+        return this
+    }
+    
+    /// Executes the query and returns the results as a `List`.
+    func toList()
+    {
         reset()
         
+        const ls = new List()
         const nxt = lastExpr
-        foreach x in arr : counter c
+        while true
         {
-            arr[c] = nxt.exec()
+            const x = nxt.exec()
+            if x == end { return ls }
+            ls.add(x)
         }
-        return arr
+    }
+    
+    /// Executes the query and returns the results as an `Array`.
+    func toArr() => toList().array
+    
+    /// Executes the query and returns a `std::Dictionary` of the results, using the given key selector.
+    /// @keySelector: A function that receives an element and returns its key.
+    func toDictionary(keySelector) => toDictionary(keySelector, null)
+    
+    /// Executes the query and returns a `std::Dictionary` of the results, using the given key selector and value selector.
+    /// @keySelector: A function that receives an element and returns its key.
+    /// @valSelector: A function that receives an element and returns its value.
+    func toDictionary(keySelector, valSelector?)
+    {
+        reset()
+        
+        const dictionary = new Dictionary()
+        const nxt = lastExpr
+        while true
+        {
+            var v = nxt.exec()
+            
+            if v == end { break }
+            
+            const k =
+                keySelector(v) ??
+                throw new Exception(
+                    Exception.ARGUMENT_NULL,
+                    "The key selector returned null.",
+                    v
+                )
+            if valSelector != null
+                { v = valSelector(v) }
+                
+            if dictionary.containsKey(k)
+            {
+                throw new Exception(
+                    Exception.INVALID_OPERATION,
+                    "The sequence contained a duplicate key.",
+                    k
+                )
+            }
+            
+            dictionary.set(k, v)
+        }
+        
+        return dictionary
     }
     
     /// Gets the number of items in the query.
     func count()
     {
-        // let's try to avoid the iteration
+        // lets try to avoid the iteration
         if expr.count() == 0
         {
             if col is Array { return lenof col }
@@ -476,47 +627,74 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
             if c == i { return x }
         }
     }
+    
+    /// Determines whether the given sequence equals the queried one, using the default comparison.
+    /// @seq: A sequence of values to compare to the queried sequence.
+    func sequenceEquals(seq) => sequenceEquals(seq, null)
+    
+    /// Determines whether the given sequence equals the queried one by comparing their elements by using a specified comparer.
+    /// @seq: A sequence of values to compare to the queried sequence.
+    /// @comparer: A function that gets 2 items and returns `0` or `true` if they are equal. If `null` is received, the default comparison is used.
+    func sequenceEquals(seq, comparer?)
+    {
+        reset()
+        
+        const nxt = lastExpr
+        
+        foreach a in seq
+        {
+            const b = nxt.exec()
+            const areEqual = comparer == null ? (a == b) : comparer(a, b)
+
+            // when using a custom comparer, we trust a return value of either 0 or true as "equal".
+            // this way functions that compare with 3 states (left, equal or right), like "StringComparer.ordinalIgnoreCase"
+            // can be used as well as simple boolean functions
+            if b == end | (areEqual != 0 & areEqual != true)
+            {
+                return false
+            }
+        }
+        
+        return nxt.exec() == end
+    }
 }
 
 /// The type of the sentinel value which marks the end of a query.
 @Internal
 class QueryEndResult () {}
 
-/// Iterates over the results of a query.
-/// @expr: The expression to execute to get the next item.
-/// @end: The sentinel value returned by the expression when there are no more items.
-/// @current: The current item.
+@Internal
+class EmptyQuery (const end)
+{
+    constructor(...);
+    
+    func reset() { }
+    
+    func exec() => end
+}
+
 @Internal
 @Iterator
 class QueryIterator (const expr private, const end private, current private)
 {
-    /// Initializes a new iterator of a query.
-    /// @expr: The expression to execute to get the next item.
-    /// @end: The sentinel value returned by the expression when there are no more items.
     constructor(this.expr, this.end);
 
-    /// Moves to the next item. Returns whether there is a current item.
     func next()
     {
         current = expr.exec()
         return current != end
     }
 
-    /// Gets the current item.
     func getValue() => current
 }
 
-/// A query expression which projects each item into a new form.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @d: The projection function.
 @Internal
 class SelectExpr (const next, const end, const d)
 {
-    /// Initializes a new select expression.
     constructor(...);
+        
+    func reset() { }
     
-    /// Gets the next projected item, or the end sentinel if there are no more items.
     func exec()
     {
         const x = next.exec()
@@ -524,17 +702,36 @@ class SelectExpr (const next, const end, const d)
     }
 }
 
-/// A query expression which filters items by a condition.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @d: The condition function.
+@Internal
+class SelectManyExpr (const next, const end, const selector, currRange)
+{
+    constructor(this.next, this.end, this.selector);
+        
+    func reset() { currRange = null }
+    
+    func exec()
+    {
+        while true
+        {
+            if currRange?.next() == true
+            {
+                return currRange.getValue()
+            }
+            
+            const x = next.exec()
+            if x == end { return x }
+            currRange = selector(x).getIterator()
+        }
+    }
+}
+
 @Internal
 class WhereExpr (const next, const end, const d)
 {
-    /// Initializes a new where expression.
     constructor(...);
+        
+    func reset() { }
     
-    /// Gets the next item that matches the condition, or the end sentinel if there are no more items.
     func exec()
     {
         var x = next.exec()
@@ -546,19 +743,32 @@ class WhereExpr (const next, const end, const d)
     }
 }
 
-/// A query expression which appends a collection of values to the end of the query.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @col: The collection of values to append.
-/// @colIt: The iterator of the appended collection. Null until the previous expression is exhausted.
 @Internal
-class AppendRangeExpr (const next, const end, const col, colIt)
+class PrependExpr (const next, const end, const value, prepended)
 {
-    /// Initializes a new append expression.
+    constructor(this.next, this.end, this.value);
+
+    func reset() { prepended = false }
+
+    func exec()
+    {
+        if !prepended
+        {
+            prepended = true
+            return value
+        }
+
+        return next.exec()
+    }
+}
+
+@Internal
+class ConcatExpr (const next, const end, const col, colIt)
+{
     constructor(this.next, this.end, this.col);
+        
+    func reset() { colIt = null }
     
-    /// Gets the next item, first from the previous expression and then from the appended collection,
-    /// or the end sentinel if there are no more items.
     func exec()
     {
         if colIt != null
@@ -578,24 +788,17 @@ class AppendRangeExpr (const next, const end, const col, colIt)
     }
 }
 
-/// A query expression which sorts the items in ascending order.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @d: A function that returns the value to sort by for an item.
-/// @comparer: A custom comparison function, or null to use the default comparison.
-/// @orderedLs: The list of sorted key-value pairs. Null until the first execution.
-/// @i: The index of the next item to return.
 @Internal
 class OrderByExpr (const next, const end, const d, const comparer, orderedLs, i)
 {
-    /// Initializes a new order-by expression.
-    constructor(this.next, this.end, this.d, this.comparer?)
+    constructor(this.next, this.end, this.d, this.comparer?);
+    
+    func reset()
     {
+        orderedLs = null
         i = 0
     }
     
-    /// Gets the next item in sorted order, or the end sentinel if there are no more items.
-    /// On the first call, all of the items are loaded and sorted.
     func exec()
     {
         // TODO: consider using a linked list insead of an array list
@@ -636,26 +839,17 @@ class OrderByExpr (const next, const end, const d, const comparer, orderedLs, i)
             return orderedLs.array[i - 1].key
         }
         
-        i = 0
-        orderedLs = null
         return end
     }
 }
 
-/// A query expression which correlates items with the items of another collection, based on matching keys.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @range2: The collection to join with.
-/// @selector1: A function that returns the key of an item of the query.
-/// @selector2: A function that returns the key of an item of the joined collection.
-/// @resultSel: A function that returns the result for a matching pair of items.
 @Internal
 class JoinExpr (const next, const end, const range2, const selector1, const selector2, const resultSel)
 {
-    /// Initializes a new join expression.
     constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel);
+        
+    func reset() { }
     
-    /// Gets the next joined result, or the end sentinel if there are no more items.
     func exec()
     {
         while true
@@ -676,17 +870,13 @@ class JoinExpr (const next, const end, const range2, const selector1, const sele
     }
 }
 
-/// A query expression which keeps only the items that also appear in another collection.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @other: The collection to intersect with. After construction it holds the values of the collection, without duplicates.
 @Internal
-class IntersectExpr (const next, const end, const other)
+class IntersectExpr (const next, const end, other)
 {
-    /// Initializes a new intersect expression.
-    constructor(...)
+    constructor(...);
+    
+    func reset()
     {
-        // convert other to a list, excluding duplicates
         const ls = new List()
         foreach x in other
         {
@@ -695,7 +885,6 @@ class IntersectExpr (const next, const end, const other)
         other = ls
     }
     
-    /// Gets the next item that also appears in the other collection, or the end sentinel if there are no more items.
     func exec()
     {
         while true
@@ -716,29 +905,30 @@ class IntersectExpr (const next, const end, const other)
 /// Represents a group of items which share the same key.
 /// @key: The key shared by the items of the group.
 /// @items: The items of the group.
-class Group (key, items) 
-{ 
+@Iterable
+class Group (const key, const items) 
+{
     /// Initializes a new group.
-    constructor(...); 
+    constructor(this.key?)
+    {
+        items = new List()
+    }
+
+    /// Gets an object that can iterate over the group items.
+    func getIterator() => items.getIterator()
 }
 
-/// A query expression which groups the items by a key.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @keySel: A function that returns the key of an item.
-/// @groups: The list of groups. Null until the first execution.
-/// @i: The index of the next group to return.
 @Internal
 class GroupByExpr (const next, const end, const keySel, groups, i)
 {
-    /// Initializes a new group-by expression.
-    constructor(this.next, this.end, this.keySel)
+    constructor(this.next, this.end, this.keySel);
+        
+    func reset()
     {
+        groups = null
         i = 0
     }
-    
-    /// Gets the next `Group`, or the end sentinel if there are no more groups.
-    /// On the first call, all of the items are loaded and grouped.
+
     func exec()
     {
         if groups == null
@@ -753,12 +943,9 @@ class GroupByExpr (const next, const end, const keySel, groups, i)
             return groups.array[i - 1]
         }
         
-        i = 0
-        groups = null
         return end
     }
     
-    /// Reads all of the items from the previous expression and distributes them into groups by key.
     func group()
     {
         while true
@@ -771,7 +958,7 @@ class GroupByExpr (const next, const end, const keySel, groups, i)
             
             if g == null
             {
-                g = new Group(key, new List())
+                g = new Group(key)
                 groups.add(g)
             }
             
@@ -780,19 +967,16 @@ class GroupByExpr (const next, const end, const keySel, groups, i)
     }
 }
 
-/// A query expression which reverses the order of the items.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @buffer: The list of loaded items. Null until the first execution.
-/// @i: The index of the next item to return.
 @Internal
 class ReverseExpr (const next, const end, buffer, i)
 {
-    /// Initializes a new reverse expression.
     constructor(this.next, this.end);
+        
+    func reset()
+    {
+        buffer = null
+    }
     
-    /// Gets the next item in reversed order, or the end sentinel if there are no more items.
-    /// On the first call, all of the items are loaded.
     func exec()
     {
         if buffer == null
@@ -807,12 +991,9 @@ class ReverseExpr (const next, const end, buffer, i)
             return buffer.get(i + 1)
         }
         
-        i = 0
-        buffer = null
         return end
     }
     
-    /// Reads all of the items from the previous expression into the buffer.
     func loadBuffer()
     {
         while true
@@ -826,19 +1007,16 @@ class ReverseExpr (const next, const end, buffer, i)
     }
 }
 
-/// A query expression which randomizes the order of the items.
-/// @next: The previous expression in the chain.
-/// @end: The sentinel value which marks the end of the query.
-/// @buffer: The list of items not yet returned. Null until the first execution.
-/// @blen: The number of items left in the buffer.
 @Internal
 class ShuffleExpr (const next, const end, buffer, blen)
 {
-    /// Initializes a new shuffle expression.
     constructor(this.next, this.end);
+        
+    func reset()
+    {
+        buffer = null
+    }
     
-    /// Gets a random item out of the items not yet returned, or the end sentinel if there are no more items.
-    /// On the first call, all of the items are loaded.
     func exec()
     {
         if buffer == null
@@ -856,11 +1034,9 @@ class ShuffleExpr (const next, const end, buffer, blen)
             return item
         }
         
-        buffer = null
         return end
     }
     
-    /// Reads all of the items from the previous expression into the buffer.
     func loadBuffer()
     {
         while true
@@ -871,5 +1047,210 @@ class ShuffleExpr (const next, const end, buffer, blen)
         }
         
         blen = buffer.count()
+    }
+}
+
+@Internal
+class SkipWhileExpr (const next, const end, const predicate, skipping)
+{
+    constructor(this.next, this.end, this.predicate);
+    
+    func reset() { skipping = true }
+    
+    func exec()
+    {
+        var x = next.exec()
+        
+        while skipping
+        {
+            if x == end { return x }
+            
+            if !predicate(x)
+            {
+                skipping = false
+            }
+            else
+            {
+                x = next.exec()
+            }
+        }
+        
+        return x
+    }
+}
+
+@Internal
+class TakeExpr (const next, const end, const startIndex, const endIndex, curr)
+{
+    constructor(this.next, this.end, this.startIndex, this.endIndex);
+    
+    func reset() { curr = 0 }
+    
+    func exec()
+    {
+        if curr > endIndex { return end }
+        
+        var x = next.exec()
+        
+        for (; curr < startIndex; curr++)
+        {
+            if x == end
+            {
+                /*
+                throw new Exception(
+                    Exception.INDEX_OUT_OF_RANGE,
+                    "The given start index (" + startIndex + ") was not lower than the collection length (" + curr + ")."
+                )
+                */
+                return x // dotnet's .Take(...) operator does not throw when the number
+                         // of requested items is higher than the number of items in the
+                         // collection
+            }
+            
+            x = next.exec()
+        }
+        
+        curr++
+        return x
+    }
+}
+
+
+@Internal
+class TakeWhileExpr (const next, const end, const predicate)
+{
+    constructor(...);
+    
+    func reset() { }
+    
+    func exec()
+    {
+        var x = next.exec()
+        
+        if x != end & predicate(x) { return x }
+        
+        return end
+    }
+}
+
+@Internal
+class DistinctExpr (const next, const end, const hashSet)
+{
+    constructor(this.next, this.end)
+    {
+        hashSet = new List()
+    }
+    
+    func reset() { hashSet.clear() }
+    
+    func exec()
+    {
+        while true
+        {
+            const x = next.exec()
+            
+            if x == end { return x }
+            if q(hashSet).contains(x)
+            {
+                continue
+            }
+            
+            hashSet.add(x)
+            return x
+        }
+    }
+}
+
+@Internal
+class ExceptExpr (const next, const end, const values)
+{
+    constructor(this.next, this.end);
+    
+    func reset() { }
+    
+    func exec()
+    {
+        while true
+        {
+            const x = next.exec()
+            
+            if x == end | !q(values).contains(x)
+                { return x }
+        }
+    }
+}
+
+@Internal
+class ZipExpr (const next, const end, const cols, const projector, const iterators)
+{
+    constructor(this.next, this.end, this.cols, this.projector)
+    {
+        iterators = new Array(cols.length())
+    }
+    
+    func reset()
+    {
+        foreach col in cols : counter c
+        {
+            iterators[c] = col.getIterator()
+        }
+    }
+    
+    func exec()
+    {
+        const x = next.exec()
+        
+        // if 1 of the collections is over, return end
+        if x == end | q(iterators).any(func(it) => !it.next())
+            { return end }
+            
+        // use reflection to call a func with a dynamic number of args
+        return reflection::invoke(projector, q(iterators).select(func(it) => it.getValue()).prepend(x).toArr())
+    }
+}
+
+@Internal
+class UnionExpr (const next, const end, const col, colIt, const seen)
+{
+    constructor(this.next, this.end, this.col)
+    {
+        seen = new List()
+    }
+    
+    func reset()
+    {
+        colIt = null
+        seen.clear()
+    }
+    
+    func exec()
+    {
+        var x, assigned = false
+        
+        while !assigned | q(seen).contains(x)
+        {
+            assigned = true
+            if colIt == null
+            {
+                x = next.exec()
+                if x == end
+                {
+                    colIt = col.getIterator()
+                    assigned = false
+                }
+            }
+            else
+            {
+                if !colIt.next()
+                {
+                    return end
+                }
+                
+                x = colIt.getValue()
+            }
+        }
+        
+        seen.add(x)
+        return x
     }
 }

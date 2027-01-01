@@ -8,13 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="libs\linq.txt" />
-    <None Remove="libs\reflection.txt" />
-    <None Remove="libs\web.txt" />
-    <None Remove="libs\xml.txt" />
-  </ItemGroup>
-
-  <ItemGroup>
     <EmbeddedResource Include="libs\linq.txt" />
     <EmbeddedResource Include="libs\reflection.txt" />
     <EmbeddedResource Include="libs\std.txt" />

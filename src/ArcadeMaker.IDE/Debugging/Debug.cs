@@ -75,9 +75,11 @@ internal static class Debug
             }));
 
             Interpreter.ParseDocumentationComments = true; // TODO: delete this one day (we use it for auto-completion items descriptions)
+            Interpreter.TryProvingMembersTypes = true;
             GameRunner = new(futileGame);
             GameRunner.Setup(removeEmptyEvents: false, (extraGameObject_class, extraGameObject.doc));
             Interpreter.ParseDocumentationComments = false;
+            Interpreter.TryProvingMembersTypes = false;
 
             // catch errors in event scripts
             futileGame.Objects.ForEach(model =>

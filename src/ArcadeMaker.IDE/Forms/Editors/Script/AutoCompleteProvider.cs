@@ -1,13 +1,13 @@
-﻿using ArcadeMaker.Core.ExpSrc;
-using ArcadeMaker.Core.Models;
-using ArcadeMaker.IDE.Items;
-using Exp;
-using Exp.Analysis;
-using Exp.Spans;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Text;
+using ArcadeMaker.Core.ExpSrc;
+using ArcadeMaker.Core.Models;
+using ArcadeMaker.IDE.Debugging;
+using ArcadeMaker.IDE.Items;
+using Exp;
+using Exp.Spans;
 
 namespace ArcadeMaker.IDE.Forms.Editors.Script;
 
@@ -30,7 +30,46 @@ class AutoCompleteProvider
             .Where(extrn => extrn is ExternEngineProperty or ExternEngineFunc { Static: false })
             .Select(extrn => new AutoCompleteSuggestion(extrn)).ToArray()
     ];
-    private readonly ObjectModel _gameObjectModel = new("GameObject", null, [], []);
+    private static readonly ObjectModel _gameObjectModel = new("GameObject", null, [], []);
+
+    static AutoCompleteProvider()
+    {
+        Debugging.Debug.OnDebugBuild += AddInstanceFuncsToPreviewGameObjectModel;
+
+        static void AddInstanceFuncsToPreviewGameObjectModel(object? s, HashSet<ProjectError> _)
+        {
+            if (ExpSrc.GameObjectInstanceFuncs is null)
+                return;
+
+            Debug.OnDebugBuild -= AddInstanceFuncsToPreviewGameObjectModel;
+
+            FuncDefSpan[] funcs = new FuncDefSpan[ExpSrc.GameObjectInstanceFuncs.Sum(info => info.Overloads.Length)];
+            int i = -1;
+            foreach (ExternFunc info in ExpSrc.GameObjectInstanceFuncs)
+            {
+                foreach (var overload in info.Overloads)
+                {
+                    i++;
+
+                    var @params = overload.ParamsAndSummaries
+                        .Select(pas =>
+                        {
+                            ArgumentSpan param = new(pas.Key.name, !pas.Key.nullable);
+                            param.SetSummary(pas.Value);
+                            return param;
+                        });
+
+                    FuncDefSpan func = funcs[i] = new(info.Name, [.. @params], [], _gameObjectModel.Class)
+                    {
+                        ProvenType = info.ReturnType
+                    };
+                    func.SetSummary(overload.Summary);
+                }
+            }
+
+            _gameObjectModel.Class.Funcs = _gameObjectModel.Class.Funcs.Concat(funcs).ToArray();
+        }
+    }
 
     public AutoCompleteProvider(SpansTextBox2 document, GameObject? gameObject)
     {
@@ -130,7 +169,7 @@ class AutoCompleteProvider
             // non-keyword word -> read
             else if (span.type is SpanType.Normal)
             {
-                if (prevWasWord || Filter.Keywords.Contains(span.text))
+                if (prevWasWord || Filter.Keywords.Except([ThisWordSpan.Keyword_Const]).Contains(span.text))
                     break;
                 prevWasWord = true;
             }
@@ -140,12 +179,14 @@ class AutoCompleteProvider
             exprSpans.Insert(0, span);
         }
 
-        // only reads the brackets and the commas of the list, so "(1, true, null)" becomes "(,,)". returns null for endless lists.
+        // only reads the brackets and the commas of the list, so "(1, true, null)" becomes "(,,,)"*.
+        // returns null for endless lists.
+        // *on the first arg a futile comma is added, bc it's not prepended by a comma
         List<TextSpan>? ReadArgList(int listEnd, out int openerIndex)
         {
             openerIndex = -1;
             List<TextSpan> onlyBraketsAndCommas = [spans[listEnd]];
-            int openers = 1, arrayOpeners = 0;
+            int openers = 1, arrayOpeners = 0, bodyOpeners = 0;
             bool firstArg = true;
             for (int i = listEnd - 1; i >= 0; i--)
             {
@@ -161,7 +202,7 @@ class AutoCompleteProvider
 
                 if (firstArg && spans[i].type is not SpanType.Space and not SpanType.Comment and not SpanType.MultiLineComment)
                 {
-                    // because when 1 argument is passed there're no commas, we'll add a futile comma for the first arg
+                    // because when 1 argument is passed there are no commas, we'll add a futile comma for the first arg
                     firstArg = false;
                     onlyBraketsAndCommas.Insert(0, new(-1) { type = SpanType.DotCom, text = "," });
                 }
@@ -174,8 +215,12 @@ class AutoCompleteProvider
                         arrayOpeners++;
                     else if (brace.text == "[")
                         arrayOpeners--;
+                    else if (brace.text == "}")
+                        bodyOpeners++;
+                    else if (brace.text == "{")
+                        bodyOpeners--;
                 }
-                else if (openers == 1 && arrayOpeners <= 0 && spans[i] is { type: SpanType.DotCom, text: "," } comma)
+                else if (openers == 1 && arrayOpeners <= 0 && bodyOpeners <= 0 && spans[i] is { type: SpanType.DotCom, text: "," } comma)
                 {
                     onlyBraketsAndCommas.Insert(0, comma);
                 }
@@ -312,6 +357,9 @@ class AutoCompleteProvider
             .Select(d => DefToSug(d, InsertNs(d))))
             .AppendRange(funcs)
 
+            // game object extra properties
+            .AppendRange(_gameObject is null || _gameObjectModel?.Class is null ? [] : _gameObject.ExtraProperties.Select(p => ClassMemberToSug(new ClassStaticVar(p.Name, null, _gameObjectModel.Class, cons: p.Constant), _gameObjectModel.Class)))
+
             // all keywords
             .AppendRange(Filter.Keywords.Select(kw => new AutoCompleteSuggestion("", kw)
             { DisplayTextColor = AutoCompleteSuggestion.Colors.Keyword, Description = $"{kw} keyword" }));
@@ -360,7 +408,19 @@ class AutoCompleteProvider
                         interpreter.Definations.Where(d => d.Namespace == nsFilter && d.Name == nextName);
                 if (!thereIsArgList)
                 {
-                    if (possibleDefs.Count() == 1 && possibleDefs.First() is ClassDefSpan cls)
+                    if (nsFilter is null && nextName is Exp.Spans.ThisWordSpan.Keyword_Const)
+                    {
+                        if (_gameObject is not null)
+                        {
+                            source = GetSourceFromClass(_gameObjectModel.Class, false);
+                            srcCls = _gameObjectModel.Class;
+                            
+                            if (++cursor >= expr.Count)
+                                goto Return;
+                        }
+                        return [];
+                    }
+                    else if (possibleDefs.Count() == 1 && possibleDefs.First() is ClassDefSpan cls)
                     {
                         source = GetSourceFromClass(cls, true);
                         srcCls = cls;
@@ -451,9 +511,19 @@ class AutoCompleteProvider
             return -1;
         }
 
-        static IEnumerable<IClassMember> GetSourceFromClass(ClassDefSpan cls, bool statics) =>
+        IEnumerable<IClassMember> GetSourceFromClass(ClassDefSpan cls, bool statics)
+        {
+            var q = 
             (statics ? cls.Vars.OfType<IClassMember>() : cls.Props)
             .AppendRange(cls.Funcs.Where(f => f.Static == statics && f is not ConstructorDefSpan)).DiscludeInternalsAndPrivates();
+            
+            if (cls == _gameObjectModel.Class && !statics && _gameObject is not null)
+            {
+                q = q.Concat(_gameObject.ExtraProperties.Select(p => new ClassStaticVar(p.Name, null, _gameObjectModel.Class, cons: p.Constant)));
+            }
+
+            return q;
+        }
     }
 
     private IEnumerable<IDefination> GetUsedDefs(InterpreterState interpreter) =>

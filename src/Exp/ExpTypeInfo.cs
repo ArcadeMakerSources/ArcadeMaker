@@ -10,7 +10,9 @@ public class ExpTypeInfo
     public static ExpTypeInfo Char { get; } = new();
     public static ExpTypeInfo Number { get; } = new();
     public static ExpTypeInfo FuncPntr { get; } = new();
-
+    
+    public static ExpTypeInfo Unknown { get; } = new();
+    
     public ExpTypeInfo() { }
 }
 

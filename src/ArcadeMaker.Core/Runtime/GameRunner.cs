@@ -27,14 +27,17 @@ public sealed class GameRunner<TGame> where TGame : IGame // we COULD use a non-
         Interpreter interpreter = new();
         try
         {
-            interpreter.Build(ScriptDocument.FromCode([], "main"));
-            CoreDefs.AddRange(interpreter.definations);
-            _builtCoreLibs = true;
+            interpreter.Build(addCoreLibs: true, ScriptDocument.FromCode([], "main"));
         }
         catch (BuildFailureException ex)
         {
             _coreLibsErrors.AddRange(ex.Errors);
         }
+
+        // if build failed, log the errors but it doesn't mean that
+        // we don't want to collect what we do have
+        CoreDefs.AddRange(interpreter.definations);
+        _builtCoreLibs = true;
     }
 
     public GameRunner(TGame game)

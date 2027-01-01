@@ -71,6 +71,9 @@ func getConstructor(type, paramsCount)
 func invoke(type?, name, inst?, args) {}
 
 @ExternImpl
+func invoke(funcPntr, args) {}
+
+@ExternImpl
 func getTypeByName(name) {}
 
 @ExternImpl

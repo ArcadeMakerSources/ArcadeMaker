@@ -23,6 +23,8 @@ namespace ArcadeMaker.Core.ExpSrc
 
         public static ExpTypeInfo GameObjectTypeInfo { get; } = new();
 
+        public static List<ExternFunc>? GameObjectInstanceFuncs { get; private set; } = null;
+
         internal static void CreatePropertiesInitializers<T>(GameRunner<T> runner) where T : IGame
         {
             List<ExpError> InitializersErrors = [];
@@ -139,27 +141,35 @@ namespace ArcadeMaker.Core.ExpSrc
 
         internal static void AddFuncsToInterpreter<T>(GameRunner<T> runner) where T : IGame
         {
+            bool initGameObjectInstFuncsList = GameObjectInstanceFuncs is null;
+            GameObjectInstanceFuncs ??= [];
+
             List<ExternFunc> funcs = [];
             var objClasses = runner.Game.Objects.Map(model => model.Class);
 
             // static classes to add
             //ClassDefSpan instanceStaticClass = new("Instance", [], []) { Namespace = EngineNamespace };
             //instanceStaticClass.Funcs = instanceStaticClass.Funcs.Append(new ConstructorDefSpan([], [], instanceStaticClass, runner.Interpreter) { Private = true }).ToArray();
-            ClassDefSpan spritesStaticClass = new("Sprites", [], []) { Namespace = EngineNamespace };
+            ClassDefSpan spritesStaticClass = new("Sprites", [], []) { Namespace = GameNamespace };
             spritesStaticClass.Funcs = spritesStaticClass.Funcs.Append(new ConstructorDefSpan([], [], spritesStaticClass, runner.Interpreter) { Private = true }).ToArray();
-            spritesStaticClass.Vars.AddRange(runner.Game.Sprites.Map(s => new Variable(s.Name, s.ID.ToExp(), cons: true)));
-            ClassDefSpan soundsStaticClass = new("Sounds", [], []) { Namespace = EngineNamespace };
+            spritesStaticClass.Vars.AddRange(runner.Game.Sprites.Map(s => new ClassStaticVar(s.Name, s.ID.ToExp(), spritesStaticClass, cons: true)));
+            spritesStaticClass.SetSummary("Contains the IDs of the game sprites.");
+            ClassDefSpan soundsStaticClass = new("Sounds", [], []) { Namespace = GameNamespace };
             soundsStaticClass.Funcs = soundsStaticClass.Funcs.Append(new ConstructorDefSpan([], [], soundsStaticClass, runner.Interpreter) { Private = true }).ToArray();
-            soundsStaticClass.Vars.AddRange(runner.Game.Sounds.Map(s => new Variable(s.Name, s.ID.ToExp(), cons: true)));
-            ClassDefSpan pathsStaticClass = new("Paths", [], []) { Namespace = EngineNamespace };
+            soundsStaticClass.Vars.AddRange(runner.Game.Sounds.Map(s => new ClassStaticVar(s.Name, s.ID.ToExp(), soundsStaticClass, cons: true)));
+            soundsStaticClass.SetSummary("Contains the IDs of the game sounds.");
+            ClassDefSpan pathsStaticClass = new("Paths", [], []) { Namespace = GameNamespace };
             pathsStaticClass.Funcs = pathsStaticClass.Funcs.Append(new ConstructorDefSpan([], [], pathsStaticClass, runner.Interpreter) { Private = true }).ToArray();
-            pathsStaticClass.Vars.AddRange(runner.Game.Paths.Map(p => new Variable(p.Name, p.ID.ToExp(), cons: true)));
-            ClassDefSpan roomsStaticClass = new("Rooms", [], []) { Namespace = EngineNamespace };
+            pathsStaticClass.Vars.AddRange(runner.Game.Paths.Map(p => new ClassStaticVar(p.Name, p.ID.ToExp(), pathsStaticClass, cons: true)));
+            pathsStaticClass.SetSummary("Contains the IDs of the game paths.");
+            ClassDefSpan roomsStaticClass = new("Rooms", [], []) { Namespace = GameNamespace };
             roomsStaticClass.Funcs = roomsStaticClass.Funcs.Append(new ConstructorDefSpan([], [], roomsStaticClass, runner.Interpreter) { Private = true }).ToArray();
-            roomsStaticClass.Vars.AddRange(runner.Game.Rooms.Map(r => new Variable(r.Name, r.ID.ToExp(), cons: true)));
-            ClassDefSpan fontsStaticClass = new("Fonts", [], []) { Namespace = EngineNamespace };
+            roomsStaticClass.Vars.AddRange(runner.Game.Rooms.Map(r => new ClassStaticVar(r.Name, r.ID.ToExp(), roomsStaticClass, cons: true)));
+            roomsStaticClass.SetSummary("Contains the IDs of the game rooms.");
+            ClassDefSpan fontsStaticClass = new("Fonts", [], []) { Namespace = GameNamespace };
             fontsStaticClass.Funcs = fontsStaticClass.Funcs.Append(new ConstructorDefSpan([], [], fontsStaticClass, runner.Interpreter) { Private = true }).ToArray();
-            fontsStaticClass.Vars.AddRange(runner.Game.FontsData.Map(f => new Variable(f.Name, f.ID.ToExp(), cons: true)));
+            fontsStaticClass.Vars.AddRange(runner.Game.FontsData.Map(f => new ClassStaticVar(f.Name, f.ID.ToExp(), fontsStaticClass, cons: true)));
+            fontsStaticClass.SetSummary("Contains the IDs of the game fonts.");
             runner.Interpreter.definations.AddRange([spritesStaticClass/*, instanceStaticClass*/, soundsStaticClass, pathsStaticClass, roomsStaticClass, fontsStaticClass, SoundPlaybackInstance.Class]);
 
             // add all methods with [EngineFunc] attribute
@@ -214,7 +224,12 @@ namespace ArcadeMaker.Core.ExpSrc
 
                         // add to interpreter
                         if (attr.IsNonStaticFuncOfGameObjects)
-                            objClasses.ForEach(objCls => runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName) { ReturnType = retType }, objCls));
+                        {
+                            ExternFunc finfo = new(invoker, overloads, invokerName) { ReturnType = retType };
+                            if (initGameObjectInstFuncsList)
+                                GameObjectInstanceFuncs?.Add(finfo); // it shouldn't be null, but lets not take the risk
+                            objClasses.ForEach(objCls => runner.Interpreter.AddExternFunc(finfo, objCls));
+                        }
                         else
                             runner.Interpreter.AddExternFunc(new(invoker, overloads, invokerName, EngineNamespace) { ReturnType = retType });
                     }

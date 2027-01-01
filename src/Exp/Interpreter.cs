@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
+using Exp.Analysis;
 using Exp.Converting;
 using Exp.Operations;
 using Exp.Spans;
@@ -166,6 +167,10 @@ namespace Exp
             def = definations.FirstOrDefault(d => d.Namespace == ns && d.Name == name);
             return def as T;
         }
+        public FuncDefSpan? GetFunc(string? ns, string name, int paramsCount = -1) =>
+            definations
+            .OfType<FuncDefSpan>()
+            .FirstOrDefault(f => f.Namespace == ns && f.Name == name && (paramsCount < 0 || f.Args.Length == paramsCount));
 
         private uint localFuncsCounter = 0;
 
@@ -179,6 +184,8 @@ namespace Exp
         internal event EventHandler CollectDefsCompleted;
         internal bool CollectedDefs { get; private set; } = false;
         public HashSet<string> AllNamespaces { get; } = [];
+        
+        public static bool TryProvingMembersTypes { get; set; }
 
         /// <summary>
         /// The document to run.
@@ -256,7 +263,6 @@ namespace Exp
             void OperateFunc(FuncDefSpan func)
             {
                 func.Operations ??= ReadOperations(func.InnerSource, func);
-                func.ProvenType ??= Analysis.FuncAnalysis.TryProvingReturnType(func);
             }
             definations.Except(defsToImport).OfType<FuncDefSpan>().ForEach(OperateFunc);
 
@@ -271,7 +277,10 @@ namespace Exp
                 }
             }
             ConstructorDefSpan.OperateAutoCtors(this, defsToIgnore: defsToImport);
-
+            
+            if (TryProvingMembersTypes)
+                ProveMembersTypes(except: defsToImport);
+            
             ResolveAttributes(defsToIgnore: defsToImport);
 
             ConstructorDefSpan.SetAutoCtorsParamsNullability(this, defsToIgnore: defsToImport);
@@ -337,9 +346,13 @@ namespace Exp
 
             ClassDefSpan CatchClass(string? ns, string name) => Catch<ClassDefSpan>(ns, name);
 
-            T Catch<T>(string? ns, string name) where T : class, IDefination, IExpItem =>
-                GetDef<T>(ns, name) ??
-                throw new Exception($"Core {T.ItemName} {ns ?? "<no-ns>"}{NamespaceSpecificationSpan.Symbol}{name} was not found.");
+            T Catch<T>(string? ns, string name) where T : class, IDefination, IExpItem
+            {
+                T? value = GetDef<T>(ns, name);
+                if (value is null)
+                    throw new Exception($"Core {T.ItemName} {ns ?? "<no-ns>"}{NamespaceSpecificationSpan.Symbol}{name} was not found.");
+                return value;
+            }
         }
 
         private void CollectNamespaces()
@@ -388,6 +401,22 @@ namespace Exp
                 if (staticCtor != null)
                     FuncCall(null, staticCtor, null, out bool _, []);
             }
+        }
+        
+        private void ProveMembersTypes(IEnumerable<IDefination> except)
+        {
+            foreach (var func in definations
+                .Except(except)
+                .OfType<FuncDefSpan>()
+                .AppendRange(definations.Except(except).OfType<ClassDefSpan>().SelectMany(c => c.Funcs)))
+            {
+                func.ProvenType ??= Analysis.FuncAnalysis.TryProvingReturnType(func);
+            }
+            foreach (var staticConstProp in staticPropsToInit.Where(p => p.Key.Const))
+            {
+                staticConstProp.Key.ProvenType ??= ExprAnalysis.TryProvingExprType(null, staticConstProp.Value);
+            }
+            
         }
 
         internal void ErrorIfLiteralNullPassedToNonNullableParam(FuncDefSpan func, IEnumerable<IReadingOperation> args, ILocatableSourceMark? sourceMark = null)
@@ -477,7 +506,10 @@ namespace Exp
                     ReadSpan();
                 }
                 else
+                {
                     Error($"Unexpected span in parameter list (Span: '{symb}').");
+                    break;
+                }
             }
             return new IValue[args.Count];
         }

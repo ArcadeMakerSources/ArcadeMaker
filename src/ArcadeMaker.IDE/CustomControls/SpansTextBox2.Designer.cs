@@ -62,7 +62,6 @@ namespace ArcadeMaker.IDE
             // 
             // completionBox
             // 
-            completionBox.Cursor = Cursors.Default;
             completionBox.DrawMode = DrawMode.OwnerDrawFixed;
             completionBox.FormattingEnabled = true;
             completionBox.Location = new Point(20, 230);
@@ -77,8 +76,8 @@ namespace ArcadeMaker.IDE
             // 
             // toolTip
             // 
-            toolTip.OwnerDraw = true;
-            toolTip.Draw += toolTip_Draw;
+            toolTip.BackColor = Color.FromArgb(40, 40, 40);
+            toolTip.ForeColor = Color.DarkGreen;
             toolTip.Popup += toolTip_Popup;
             // 
             // paramToolTip
@@ -89,6 +88,8 @@ namespace ArcadeMaker.IDE
             // 
             // completionToolTip
             // 
+            completionToolTip.BackColor = SystemColors.WindowFrame;
+            completionToolTip.ForeColor = Color.Green;
             completionToolTip.OwnerDraw = true;
             completionToolTip.Draw += toolTip_Draw;
             completionToolTip.Popup += toolTip_Popup;

@@ -15,12 +15,12 @@ static partial class Impl
     [Overrides(NS, "FunctionInfo", "invoke")]
     public static IValue InvokeFuncInfo(Instance? funcInfo, IValue?[] args)
     {
-        Interpreter.Activated.ThrowRuntime($"This function is not implemented yet. Use '{NS}::invoke(inst, name, args)' instead.", "NOT_IMPLEMENTED");
+        Interpreter.Activated.ThrowRuntime($"This function is not implemented yet. Use '{Interpreter.Activated.GetFunc(NS, "invoke", 4).GetSignature(true)}' instead.", "NOT_IMPLEMENTED");
         
         return Void.Return;
     }
 
-    [Overrides(NS, null)]
+    [Overrides(NS, null, Params = 4)]
     public static IValue Invoke(Instance _, IValue?[] args)
     {
         ClassDefSpan? cls = null;
@@ -28,9 +28,10 @@ static partial class Impl
         string? fname = null;
         FuncDefSpan? f = null;
         Instance? _args = null;
+        FuncPntr? fpntr = null;
         
         // get type
-        cls = args[0].Inst.GetClassFromExpTypeInstanceOrThrowRuntime(Interpreter.Activated);
+        cls = args[0]?.Inst.GetClassFromExpTypeInstanceOrThrowRuntime(Interpreter.Activated);
        
         // get instance
         input = args[2]?.Inst;
@@ -49,6 +50,15 @@ static partial class Impl
 
         // invoke
         return Interpreter.Activated.FuncCall(input, f, null, out bool _, _args.ArrayValues);
+    }
+    
+    [Overrides(NS, null, "invoke", Params = 2)]
+    public static IValue? InvokeFuncPntr(Instance? _, IValue?[] args)
+    {
+        FuncPntr fpntr = args[0]!.FuncPntr;
+        IValue?[] _args = args[1]!.Inst.ArrayValues;
+        
+        return fpntr.Call(Interpreter.Activated, _args);
     }
 
     private static ArrayInstance GetFunctionsOrCtors(bool ctors, IValue?[] args)
