@@ -129,7 +129,9 @@ public class ClassStaticVar : Variable, IClassMember, IExpItem
     public ExpTypeInfo? ProvenType { get; set; }
     internal Span[] InitValueCode { get; set; }
 
-    internal ClassStaticVar(string name, IValue value, ClassDefSpan def, Span settingSpan, bool prvt = false, bool cons = false) : base(name, value, settingSpan, prvt, cons) { this.Def = def; }
+    public ClassStaticVar(string name, IValue value, ClassDefSpan def, Span? settingSpan = null, bool prvt = false, bool cons = false) :
+        base(name, value, settingSpan, prvt, cons)
+        { this.Def = def; }
 }
 
 public class TypeVariable(string varName, IValue? initVal, Func<IValue?, bool> checker, string typeName, bool prvt = false, bool constant = false, bool skipCheckOnInit = false) : Variable(varName, initVal, null, prvt, constant)
