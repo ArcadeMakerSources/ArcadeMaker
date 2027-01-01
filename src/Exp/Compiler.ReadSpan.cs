@@ -1017,7 +1017,7 @@ public partial class Interpreter
                     Error($"The '{ClassDefSpan.Keyword}' keyword must appear here.");
 
                 // read ref name
-                string refName = ReadWord().FullText;
+                string refName = ReadWord()?.FullText ?? "<<missing-name>>";
 
                 Read<SetSymbolSpan>();
 

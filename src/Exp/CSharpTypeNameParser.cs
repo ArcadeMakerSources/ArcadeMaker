@@ -128,6 +128,7 @@ static class CSharpTypeNameParser
                         // parse type parameter
                         typeParams = ParseTypeParameters(spans, i, out int p_spansRead);
                         i += p_spansRead;
+                        spansRead += p_spansRead - 1;
 
                         if (mustReadAll && i == spans.Length - 1)
                             Error($"End of name was expected where \"{span.text}\" received.");
