@@ -1,7 +1,7 @@
-# Paths \(class\)
-**Namespace:** `ArcadeMaker`
+# Sprites \(class\)
+**Namespace:** `game`
 
-
+Contains the IDs of the game sprites\.
 
 ## Constructors:
 _This class does not define public constructors._

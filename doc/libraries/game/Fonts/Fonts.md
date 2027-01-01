@@ -1,7 +1,7 @@
 # Fonts \(class\)
-**Namespace:** `ArcadeMaker`
+**Namespace:** `game`
 
-
+Contains the IDs of the game fonts\.
 
 ## Constructors:
 _This class does not define public constructors._

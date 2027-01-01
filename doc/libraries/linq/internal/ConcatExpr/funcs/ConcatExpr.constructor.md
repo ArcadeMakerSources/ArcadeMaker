@@ -1,8 +1,8 @@
-# AppendRangeExpr Constructor
-**Constructor Of:** [linq::AppendRangeExpr](/doc/libraries/linq/internal/AppendRangeExpr/AppendRangeExpr.md)
+# ConcatExpr Constructor
+**Constructor Of:** [linq::ConcatExpr](/doc/libraries/linq/internal/ConcatExpr/ConcatExpr.md)
 
 ### constructor\(this\.next, this\.end, this\.col\)
-Initializes a new append expression\.
+
 
 **Parameters:**
 |Name|Nullable|Description|

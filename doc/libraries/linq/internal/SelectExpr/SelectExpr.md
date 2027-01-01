@@ -6,7 +6,7 @@
 ## [Constructors](/doc/libraries/linq/internal/SelectExpr/funcs/SelectExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.next, this.end, this.d)`|Initializes a new select expression.|
+|`constructor(this.next, this.end, this.d)`||
 
 
 
@@ -14,7 +14,7 @@
 |Name|Summary|
 |---------|---------|
 |[func reset()](/doc/libraries/linq/internal/SelectExpr/funcs/SelectExpr.reset.md)||
-|[func exec()](/doc/libraries/linq/internal/SelectExpr/funcs/SelectExpr.exec.md)|Gets the next projected item, or the end sentinel if there are no more items\.|
+|[func exec()](/doc/libraries/linq/internal/SelectExpr/funcs/SelectExpr.exec.md)||
 |`const d`||
 |`const end`||
 |`const next`||

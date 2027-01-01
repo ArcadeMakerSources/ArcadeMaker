@@ -6,7 +6,7 @@
 ## [Constructors](/doc/libraries/linq/internal/IntersectExpr/funcs/IntersectExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.next, this.end, this.other)`|Initializes a new intersect expression.|
+|`constructor(this.next, this.end, this.other)`||
 
 
 
@@ -14,7 +14,7 @@
 |Name|Summary|
 |---------|---------|
 |[func reset()](/doc/libraries/linq/internal/IntersectExpr/funcs/IntersectExpr.reset.md)||
-|[func exec()](/doc/libraries/linq/internal/IntersectExpr/funcs/IntersectExpr.exec.md)|Gets the next item that also appears in the other collection, or the end sentinel if there are no more items\.|
+|[func exec()](/doc/libraries/linq/internal/IntersectExpr/funcs/IntersectExpr.exec.md)||
 |`const end`||
 |`const next`||
 |`var other`||

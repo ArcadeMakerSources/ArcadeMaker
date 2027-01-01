@@ -1,7 +1,7 @@
-# Rooms \(class\)
-**Namespace:** `ArcadeMaker`
+# Sounds \(class\)
+**Namespace:** `game`
 
-
+Contains the IDs of the game sounds\.
 
 ## Constructors:
 _This class does not define public constructors._

@@ -6,15 +6,15 @@
 ## [Constructors](/doc/libraries/linq/internal/QueryIterator/funcs/QueryIterator.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.expr, this.end)`|Initializes a new iterator of a query.  |
+|`constructor(this.expr, this.end)`||
 
 
 
 ## Instance Members:
 |Name|Summary|
 |---------|---------|
-|[func next()](/doc/libraries/linq/internal/QueryIterator/funcs/QueryIterator.next.md)|Moves to the next item\. Returns whether there is a current item\.|
-|[func getValue()](/doc/libraries/linq/internal/QueryIterator/funcs/QueryIterator.getValue.md)|Gets the current item\.|
+|[func next()](/doc/libraries/linq/internal/QueryIterator/funcs/QueryIterator.next.md)||
+|[func getValue()](/doc/libraries/linq/internal/QueryIterator/funcs/QueryIterator.getValue.md)||
 
 
 ## Static Members:

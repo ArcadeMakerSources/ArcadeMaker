@@ -41,8 +41,9 @@ Usually created using `std::q(col)`\.
 |[func where(d)](/doc/libraries/linq/Query/funcs/Query.where.md)|Filters the items of the query by a condition\. |
 |[func ofType(type)](/doc/libraries/linq/Query/funcs/Query.ofType.md)|Filters the items of the query, keeping only items of the given type / primitive\. Example 1: `const enemies = q(gameObjects).ofType(<obj_enemy>).toList()`\. Example 2: `const numbers = q(inputs).ofType(Primitive._number).toList()`\. |
 |[func intersect(col)](/doc/libraries/linq/Query/funcs/Query.intersect.md)|Keeps only the items that also appear in the given collection\. Each item of the given collection can match only once\. |
+|[func prepend(val?)](/doc/libraries/linq/Query/funcs/Query.prepend.md)|Adds a value to the beginning of the sequence\. |
 |[func append(val?)](/doc/libraries/linq/Query/funcs/Query.append.md)|Appends a value to the end of the query\. |
-|[func appendRange(range)](/doc/libraries/linq/Query/funcs/Query.appendRange.md)|Appends a collection of values to the end of the query\. |
+|[func concat(range)](/doc/libraries/linq/Query/funcs/Query.concat.md)|Appends a sequence onto the end of the query\. |
 |[func orderBy(d) (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.orderBy.md)|Sorts the items of the query in ascending order, using the default comparison\. |
 |[func groupBy(keySel)](/doc/libraries/linq/Query/funcs/Query.groupBy.md)|Groups the items of the query by a key\. The query then yields `Group` objects\. |
 |[func take(num) (+1 overloads)](/doc/libraries/linq/Query/funcs/Query.take.md)|Returns a specified number of contiguous elements from the start of a sequence\. |

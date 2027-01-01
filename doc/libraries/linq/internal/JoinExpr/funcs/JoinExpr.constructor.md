@@ -2,7 +2,7 @@
 **Constructor Of:** [linq::JoinExpr](/doc/libraries/linq/internal/JoinExpr/JoinExpr.md)
 
 ### constructor\(this\.next, this\.end, this\.range2, this\.selector1, this\.selector2, this\.resultSel\)
-Initializes a new join expression\.
+
 
 **Parameters:**
 |Name|Nullable|Description|

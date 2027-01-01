@@ -6,7 +6,7 @@
 ## [Constructors](/doc/libraries/linq/internal/JoinExpr/funcs/JoinExpr.constructor.md):
 |Signature|Summary|
 |---------|---------|
-|`constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel)`|Initializes a new join expression.|
+|`constructor(this.next, this.end, this.range2, this.selector1, this.selector2, this.resultSel)`||
 
 
 
@@ -14,7 +14,7 @@
 |Name|Summary|
 |---------|---------|
 |[func reset()](/doc/libraries/linq/internal/JoinExpr/funcs/JoinExpr.reset.md)||
-|[func exec()](/doc/libraries/linq/internal/JoinExpr/funcs/JoinExpr.exec.md)|Gets the next joined result, or the end sentinel if there are no more items\.|
+|[func exec()](/doc/libraries/linq/internal/JoinExpr/funcs/JoinExpr.exec.md)||
 |`const end`||
 |`const next`||
 |`const range2`||

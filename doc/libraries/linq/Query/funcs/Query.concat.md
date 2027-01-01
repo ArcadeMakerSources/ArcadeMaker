@@ -1,8 +1,8 @@
-# Query\.appendRange \(Function\)
+# Query\.concat \(Function\)
 **Instance Function Of:** [linq::Query](/doc/libraries/linq/Query/Query.md)
 
-### appendRange\(range\)
-Appends a collection of values to the end of the query\.
+### concat\(range\)
+Appends a sequence onto the end of the query\.
 
 
 **Parameters:**
