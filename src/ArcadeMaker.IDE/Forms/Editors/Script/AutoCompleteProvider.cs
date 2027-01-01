@@ -357,6 +357,9 @@ class AutoCompleteProvider
             .Select(d => DefToSug(d, InsertNs(d))))
             .AppendRange(funcs)
 
+            // game object extra properties
+            .AppendRange(_gameObject is null || _gameObjectModel?.Class is null ? [] : _gameObject.ExtraProperties.Select(p => ClassMemberToSug(new ClassStaticVar(p.Name, null, _gameObjectModel.Class, cons: p.Constant), _gameObjectModel.Class)))
+
             // all keywords
             .AppendRange(Filter.Keywords.Select(kw => new AutoCompleteSuggestion("", kw)
             { DisplayTextColor = AutoCompleteSuggestion.Colors.Keyword, Description = $"{kw} keyword" }));
@@ -508,9 +511,19 @@ class AutoCompleteProvider
             return -1;
         }
 
-        static IEnumerable<IClassMember> GetSourceFromClass(ClassDefSpan cls, bool statics) =>
+        IEnumerable<IClassMember> GetSourceFromClass(ClassDefSpan cls, bool statics)
+        {
+            var q = 
             (statics ? cls.Vars.OfType<IClassMember>() : cls.Props)
             .AppendRange(cls.Funcs.Where(f => f.Static == statics && f is not ConstructorDefSpan)).DiscludeInternalsAndPrivates();
+            
+            if (cls == _gameObjectModel.Class && !statics && _gameObject is not null)
+            {
+                q = q.Concat(_gameObject.ExtraProperties.Select(p => new ClassStaticVar(p.Name, null, _gameObjectModel.Class, cons: p.Constant)));
+            }
+
+            return q;
+        }
     }
 
     private IEnumerable<IDefination> GetUsedDefs(InterpreterState interpreter) =>

@@ -506,7 +506,10 @@ namespace Exp
                     ReadSpan();
                 }
                 else
+                {
                     Error($"Unexpected span in parameter list (Span: '{symb}').");
+                    break;
+                }
             }
             return new IValue[args.Count];
         }

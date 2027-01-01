@@ -268,7 +268,7 @@ public partial class Interpreter
                         }
 
                         // read var name
-                        varname = ReadWord().FullText;
+                        varname = ReadWord()?.FullText ?? "<<missing-name>>";
 
                         // format "foreach x [from y] to z" is range loop
                         if (Spoiler()?.FullText == "from")

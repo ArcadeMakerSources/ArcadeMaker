@@ -109,16 +109,24 @@ class Query (const col, @Internal it, @Internal const expr, @Internal const end,
         addExpr(new IntersectExpr(lastExpr, end, col))
         return this
     }
+
+    /// Adds a value to the beginning of the sequence.
+    /// @val: The value to prepend.
+    func prepend(val?)
+    {
+        addExpr(new PrependExpr(lastExpr, end, val))
+        return this
+    }
     
     /// Appends a value to the end of the query.
     /// @val: The value to append.
     func append(val?) => appendRange([val])
     
-    /// Appends a collection of values to the end of the query.
+    /// Appends a sequence onto the end of the query.
     /// @range: The values to append.
-    func appendRange(range)
+    func concat(range)
     {
-        addExpr(new AppendRangeExpr(lastExpr, end, range))
+        addExpr(new ConcatExpr(lastExpr, end, range))
         return this
     }
     
@@ -736,7 +744,26 @@ class WhereExpr (const next, const end, const d)
 }
 
 @Internal
-class AppendRangeExpr (const next, const end, const col, colIt)
+class PrependExpr (const next, const end, const value, prepended)
+{
+    constructor(this.next, this.end, this.value);
+
+    func reset() { prepended = false }
+
+    func exec()
+    {
+        if !prepended
+        {
+            prepended = true
+            return value
+        }
+
+        return next.exec()
+    }
+}
+
+@Internal
+class ConcatExpr (const next, const end, const col, colIt)
 {
     constructor(this.next, this.end, this.col);
         
@@ -1178,8 +1205,7 @@ class ZipExpr (const next, const end, const cols, const projector, const iterato
             { return end }
             
         // use reflection to call a func with a dynamic number of args
-        // TODO: replace .append(x) with .prepend(x) after implementing Query.prepend(value)
-        return reflection::invoke(projector, q(iterators).select(func(it) => it.getValue()).append(x).toArr())
+        return reflection::invoke(projector, q(iterators).select(func(it) => it.getValue()).prepend(x).toArr())
     }
 }
 
