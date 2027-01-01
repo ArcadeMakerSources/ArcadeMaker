@@ -879,7 +879,7 @@ class IntersectExpr (const next, const end, other)
 /// @key: The key shared by the items of the group.
 /// @items: The items of the group.
 @Iterable
-class Group (const key, @Iterator const items) 
+class Group (const key, const items) 
 {
     /// Initializes a new group.
     constructor(this.key?)
